@@ -1383,5 +1383,19 @@ state.tier=vibeTier(computeVibe(summary())); state.items.forEach(i=>{delete i.dr
 window.HG={askCredit,openPlanner,payBills,rivalEvent,openDealer,dealerOffer,upgradePath,canSwap,openUpgrade,ruleFloor,get floor(){return night&&night.floor;},get prep(){return prep;},startNight,iso,playerPos(){return player.x.toFixed(1)+','+player.y.toFixed(1);},view,zoomStep,setRot,get rot(){return VR;},order(){return drawOrder.map(o=>o.it?(o.it.id||o.it.fix)+'['+[o.x0,o.y0,o.x1,o.y1]+']':'p').join(' ');},get state(){return state;},get night(){return night;},CATALOG,summary,refresh,start,hostNight,place(id,x,y,rot){hold={id,rot:rot||0,isNew:true};const p=iso(x+CATALOG[id].w/2,y+(CATALOG[id].d||1)/2,0);mouse.sx=p.x;mouse.sy=p.y;mouse.x=x+CATALOG[id].w/2;mouse.y=y+(CATALOG[id].d||1)/2;if(CATALOG[id].wall){mouse.sx=CAM.ox+(x+CATALOG[id].w/2)*16;}const ok=tryPlace();hold=null;return ok;},topper(){hold={id:'topper',rot:0,isNew:true};mouse.x=3;mouse.y=6;hover=null;const ok=tryPlace();hold=null;return ok;},buy,reset(){localStorage.removeItem(SAVE);location.reload();}};
 requestAnimationFrame(tick);
 </script>
+<script>
+/* ShysApps play stats (owner's private view): one anonymous id per browser, a visit + how long it stays open.
+   Sent to the Five Spot server's /hit, which saves it to the private stats repo. No ads, no third-party trackers. */
+(function(){try{
+  var APP='homegame',URL='https://five-spot.onrender.com/hit',K='shysapps.sid',id;
+  try{id=localStorage.getItem(K);if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem(K,id);}}catch(e){id=String(Math.random()).slice(2)+Date.now();}
+  function send(ev){var b=JSON.stringify({app:APP,id:id,ev:ev,page:location.pathname});
+    try{if(navigator.sendBeacon&&navigator.sendBeacon(URL,new Blob([b],{type:'text/plain'})))return;}catch(e){}
+    try{fetch(URL,{method:'POST',body:b,mode:'no-cors',keepalive:true});}catch(e){}}
+  send('open');
+  setInterval(function(){if(!document.hidden)send('ping');},120000);
+  addEventListener('pagehide',function(){send('close');});
+}catch(e){}})();
+</script>
 </body>
 </html>
