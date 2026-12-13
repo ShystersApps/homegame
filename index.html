@@ -128,6 +128,7 @@ kbd{font-family:inherit;font-size:11px;background:#0006;border:1px solid #fff3;b
   <button id="bRot" title="Rotate the room (Q, Shift+Q back)">⟳ N</button><button id="bZout" title="Zoom out (-)">−</button><button id="bZin" title="Zoom in (+)">+</button>
   <button id="bMusic" title="Sound on/off">♪ On</button>
   <button id="bWeek" title="This week's plan">Week</button>
+  <button id="bNew" title="Start over with a fresh save">↺ New</button>
   <button id="bDealer" hidden title="Your dealer's numbers">Dealer</button>
   <button id="bHost" class="go">Host game night<kbd>N</kbd></button>
   <button id="bShop" class="big">Shop<kbd>B</kbd></button>
@@ -699,7 +700,8 @@ const SAVE='homegame.toy.v1';
 function fresh(){ return {money:150,night:1,hosted:0,gear:[],goals:[],searched:false,squashed:0,sound:true,tier:0,
   items:[{id:'kitchen_table',x:2,y:5,rot:0},{id:'crate',x:2,y:4,rot:0},{id:'crate',x:4,y:6,rot:1},{id:'couch',x:6,y:1,rot:0}]}; }
 function load(){ try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.items){state=s;return;}}catch(e){} state=fresh(); }
-function save(){ try{localStorage.setItem(SAVE,JSON.stringify(state));}catch(e){} }
+let wiping=false;
+function save(){ if(wiping)return; try{localStorage.setItem(SAVE,JSON.stringify(state));}catch(e){} }
 load();
 if(state.rep==null)state.rep=3+state.hosted; state.sulk=state.sulk||{}; state.warned=state.warned||{}; if(!state.met){state.met={};for(const k in state.known)state.met[k]=true;} state.bring=state.bring||[]; state.poached=state.poached||{}; if(state.day==null)state.day=0; state.deckLife=state.deckLife||{}; state.debt=state.debt||{}; if(state.month==null)state.month=Math.floor(state.day/28); if(state.plan===undefined)state.plan=null; state.rakeCut=state.rakeCut||0; if(state.dealer===undefined)state.dealer=null; state.known=state.known||{}; if(state.bath==null)state.bath=25; state.lastPrep=state.lastPrep||{foods:['chips'],drinks:[],music:'punk'};
 const player={x:6.5,y:6.5,back:false,flip:false,walk:0,path:null,then:null};
@@ -917,6 +919,13 @@ function selectFix(it){ if(night&&!it.fix){toast("Not while the game's running!"
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function nearItem(){ let best=null,bd=1.1; for(const it of solidItems()){const dm=dims(it);const dx=Math.max(it.x-player.x,0,player.x-(it.x+dm.w)),dy=Math.max(it.y-player.y,0,player.y-(it.y+dm.d));const dd=Math.hypot(dx,dy);if(dd<bd){bd=dd;best=it;}} if(Math.hypot(player.x-.5,player.y-6.5)<Math.min(bd,.95))best=BATH; return best; }
 $('bShop').onclick=()=>{initAudio();openShop(!$('shop').classList.contains('open'));}; $('bClose').onclick=()=>openShop(false);
+function newGame(){ wiping=true; try{localStorage.removeItem(SAVE);}catch(e){} location.reload(); }
+function newGameAsk(){ if(night||prep||!$('modal').hidden)return; cancelHold(); clearSel(); openShop(false);
+  $('mbox').innerHTML=`<h2 class="disp" style="text-align:center">NEW GAME?</h2><div class="q" style="text-align:center">Fold the whole thing and go back to one wobbly table and two milk crates. Your cash, furniture and regulars are gone for good.</div>
+    <div style="text-align:center;margin-top:10px"><button class="big" id="bWipe" data-enter style="background:#ff6b8a;border-color:#ff6b8a">Start over</button> <button id="bNope">Keep playing</button></div>`;
+  $('bWipe').onclick=()=>{ SFX.err(); newGame(); }; $('bNope').onclick=()=>{$('modal').hidden=true;$('mbox').className='box';};
+  SFX.pick(); $('modal').hidden=false; }
+$('bNew').onclick=newGameAsk;
 $('bHost').onclick=()=>{initAudio();hostNight();}; $('bMusic').onclick=()=>{initAudio();toggleSound();};
 function toggleSound(){state.sound=!state.sound;if(master)master.gain.value=state.sound?.9:0;refresh();}
 $('bStart').onclick=start; $('goals').onclick=()=>{$('goals').classList.toggle('min');refresh();}; $('bRot').onclick=()=>{initAudio();setRot(VR+1);}; $('bZin').onclick=()=>zoomStep(1.5); $('bZout').onclick=()=>zoomStep(1/1.5);
@@ -1380,7 +1389,7 @@ function tick(now){ const dt=Math.min(.05,(now-last)/1000); last=now;
 // logo
 (function(){const c=$('logo').getContext('2d');R(c,4,1,18,24,'#f4ead8');R(c,5,2,16,22,'#fff');heart(c,13,13,7,'#ff4f8b');R(c,10,10,2,2,'#140e1e');R(c,14,10,2,2,'#140e1e');R(c,11,15,1,2,'#140e1e');R(c,13,15,1,2,'#140e1e');R(c,15,15,1,2,'#140e1e');R(c,6,3,2,3,'#ff4f8b');})();
 state.tier=vibeTier(computeVibe(summary())); state.items.forEach(i=>{delete i.drop;delete i.lit;}); refresh(); shownMoney=state.money; $('money').textContent='$'+state.money;
-window.HG={askCredit,openPlanner,payBills,rivalEvent,openDealer,dealerOffer,upgradePath,canSwap,openUpgrade,ruleFloor,get floor(){return night&&night.floor;},get prep(){return prep;},startNight,iso,playerPos(){return player.x.toFixed(1)+','+player.y.toFixed(1);},view,zoomStep,setRot,get rot(){return VR;},order(){return drawOrder.map(o=>o.it?(o.it.id||o.it.fix)+'['+[o.x0,o.y0,o.x1,o.y1]+']':'p').join(' ');},get state(){return state;},get night(){return night;},CATALOG,summary,refresh,start,hostNight,place(id,x,y,rot){hold={id,rot:rot||0,isNew:true};const p=iso(x+CATALOG[id].w/2,y+(CATALOG[id].d||1)/2,0);mouse.sx=p.x;mouse.sy=p.y;mouse.x=x+CATALOG[id].w/2;mouse.y=y+(CATALOG[id].d||1)/2;if(CATALOG[id].wall){mouse.sx=CAM.ox+(x+CATALOG[id].w/2)*16;}const ok=tryPlace();hold=null;return ok;},topper(){hold={id:'topper',rot:0,isNew:true};mouse.x=3;mouse.y=6;hover=null;const ok=tryPlace();hold=null;return ok;},buy,reset(){localStorage.removeItem(SAVE);location.reload();}};
+window.HG={askCredit,openPlanner,payBills,rivalEvent,openDealer,dealerOffer,upgradePath,canSwap,openUpgrade,ruleFloor,get floor(){return night&&night.floor;},get prep(){return prep;},startNight,iso,playerPos(){return player.x.toFixed(1)+','+player.y.toFixed(1);},view,zoomStep,setRot,get rot(){return VR;},order(){return drawOrder.map(o=>o.it?(o.it.id||o.it.fix)+'['+[o.x0,o.y0,o.x1,o.y1]+']':'p').join(' ');},get state(){return state;},get night(){return night;},CATALOG,summary,refresh,start,hostNight,place(id,x,y,rot){hold={id,rot:rot||0,isNew:true};const p=iso(x+CATALOG[id].w/2,y+(CATALOG[id].d||1)/2,0);mouse.sx=p.x;mouse.sy=p.y;mouse.x=x+CATALOG[id].w/2;mouse.y=y+(CATALOG[id].d||1)/2;if(CATALOG[id].wall){mouse.sx=CAM.ox+(x+CATALOG[id].w/2)*16;}const ok=tryPlace();hold=null;return ok;},topper(){hold={id:'topper',rot:0,isNew:true};mouse.x=3;mouse.y=6;hover=null;const ok=tryPlace();hold=null;return ok;},buy,reset:newGame,newGameAsk};
 requestAnimationFrame(tick);
 </script>
 <script>
