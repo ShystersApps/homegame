@@ -143,7 +143,7 @@ input.name{font-family:inherit;font-size:18px;padding:6px 10px;border-radius:8px
 <div id="top">
   <div class="pill" id="brand"><canvas id="logo" width="26" height="26" style="width:34px;image-rendering:pixelated"></canvas><div><b class="disp">THE HOME GAME</b><small id="nightlbl">Night 1 · Apt 3B</small></div></div>
   <div class="pill disp" id="money">$0</div>
-  <div class="pill" id="clock" title="Time of day. Guests ring the bell at 8 PM, ready or not."><i id="clkFace"><b id="clkH"></b><b id="clkM"></b></i><b id="clkT">12:00 PM</b><small id="clkS" hidden></small><button id="bPause" title="Pause the clock to think (P)">II</button></div>
+  <div class="pill" id="clock" title="Time of day. Guests usually roll in around 8 PM."><i id="clkFace"><b id="clkH"></b><b id="clkM"></b></i><b id="clkT">12:00 PM</b><small id="clkS" hidden></small></div>
   <div class="pill" id="vibe"><div class="row"><span>VIBE <b id="vnum">0</b></span><span id="vdesc"></span></div><div id="vbar"><div id="vfill"></div></div><div class="row" style="margin-top:3px;color:var(--dim)"><span id="seats">Seats 0</span><span id="stats"></span></div></div>
   <div class="sp"></div>
   <button id="bWeek" title="This week's plan">Week</button>
@@ -965,7 +965,6 @@ const keys={};
 addEventListener('keydown',e=>{ if(!started){ if(e.key==='Enter'||e.key===' ')start(); return; } const k=e.key.toLowerCase(); keys[k]=true;
   if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();
   if(!$('modal').hidden){ if(k==='enter')$('mbox').querySelector('[data-enter]:not([disabled])')?.click(); if(k==='escape')$('bNope')?.click(); return; }
-  if(k==='p'){setPause(!paused);return;}
   if(k==='b'||k==='tab')openShop(!$('shop').classList.contains('open'));
   if(k==='escape'){cancelHold();clearSel();openShop(false);}
   if(k==='r'&&hold&&CATALOG[hold.id].rot){hold.rot=(hold.rot+1)%4;hold.rotated=true;SFX.rot();}
@@ -1004,7 +1003,7 @@ $('bHost').onclick=()=>{initAudio();hostNight();}; $('bMusic').onclick=()=>{init
 function toggleSound(){state.sound=!state.sound;if(master)master.gain.value=state.sound?.9:0;refresh();}
 $('bStart').onclick=start; $('goals').onclick=e=>{ if(!e.target.closest('#goalsH'))return; state.goalsMin=!state.goalsMin; save(); refresh(); }; $('bRot').onclick=()=>{initAudio();setRot(VR+1);}; $('bZin').onclick=()=>zoomStep(1.5); $('bZout').onclick=()=>zoomStep(1/1.5);
 function start(){ if(started)return; initAudio(); started=true; startT=performance.now(); setTimeout(()=>{tone(60,.5,'sawtooth',.05);noise(.25,.05,4000);},500); $('title').hidden=true; SFX.vibe(); refresh(); shownMoney=0;
-  setTimeout(()=>toast(state.hosted?`Back at ${clubName()}. Guests ring at 8. Shopping and cleaning take time (P pauses).`:'Welcome to 3B. The crew rings the bell at 8 PM. Open the Shop (B) and get ready. P pauses the clock.',4600),400);
+  setTimeout(()=>toast(state.hosted?`Back at ${clubName()}. Host whenever you are ready.`:'Welcome to 3B. Open the Shop (B) and make this dump a card room.',4200),400);
   if(state.legacy&&!state.named&&state.hosted>=3)setTimeout(()=>{ if(!night&&$('modal').hidden)nameClub(true); },5200); }
 
 // ===================== movement + pathing =====================
@@ -1458,21 +1457,19 @@ cv.addEventListener('pointermove',e=>{ if(ptrs.has(e.pointerId))ptrs.set(e.point
 const endPtr=e=>{ptrs.delete(e.pointerId); if(ptrs.size<2)pinch=null; pan=null;};
 cv.addEventListener('pointerup',endPtr,true); cv.addEventListener('pointercancel',endPtr,true);
 // ===================== time of day (light planning pressure; nothing happens at 8 PM yet) =====================
-const TOD_START=12*60, TOD_GAME=20*60, TOD_RATE=1.5; // game minutes per real second while the room is idle
+const TOD_START=12*60, TOD_GAME=20*60, TOD_RATE=1; // game minutes per real second while the room is idle
 let todShown='', todNudged=-1;
 function fmtTod(m){ m=Math.floor(m)%(24*60); const h=Math.floor(m/60), mm=m%60; return ((h+11)%12+1)+':'+String(mm).padStart(2,'0')+(h<12?' AM':' PM'); }
 function clockTick(dt){
   // keep the clock on a planned game day: plan the week first, then skip ahead to the next night you are hosting
-  if(started&&!night&&!prep&&!hold&&$('modal').hidden){ const wk=Math.floor(state.day/7); if(!state.plan||state.plan.week!==wk||!state.plan.host){ openPlanner(); return; } const pl=state.plan, today=state.day%7; if(!pl.host.includes(today)||pl.done.includes(today)){ nextGameDay(); return; } }
   if(state.todDay!==state.day){ state.todDay=state.day; state.tod=TOD_START; }
   const played=!!(state.plan&&state.plan.done&&state.plan.done.includes(state.day%7));
   if(!night&&!played&&started&&$('modal').hidden&&!paused) state.tod=Math.min(TOD_GAME,(state.tod||TOD_START)+dt*TOD_RATE);
-  if(!night&&!played&&started&&state.tod>=TOD_GAME&&state.bellDay!==state.day&&$('modal').hidden&&!hold){ state.bellDay=state.day; doorbell(); }
   const m=night?TOD_GAME+Math.min(5*60,(night.t||0)*6):played?27*60:state.tod, sub=night?'game on':played?'after hours':m<17*60?'afternoon':m<TOD_GAME-30?'evening':'guests soon';
   const key=fmtTod(m)+sub; if(key===todShown)return; todShown=key;
-  $('clkT').textContent=fmtTod(m); $('clkS').textContent=sub; $('clock').title=fmtTod(m)+', '+sub+'. The crew rings the bell at 8 PM, ready or not. Shopping, cleaning and selling all take time.'; $('clock').classList.toggle('late',!night&&!played&&m>=TOD_GAME-30);
+  $('clkT').textContent=fmtTod(m); $('clkS').textContent=sub; $('clock').title=fmtTod(m)+', '+sub+'. Guests usually roll in around 8 PM. Host whenever you are ready.'; $('clock').classList.toggle('late',!night&&!played&&m>=TOD_GAME-30);
   const hh=(m/60)%12, mi=m%60; $('clkH').style.transform=`rotate(${hh*30}deg)`; $('clkM').style.transform=`rotate(${mi*6}deg)`;
-  if(!night&&!played&&m>=TOD_GAME-30&&todNudged!==state.day){ todNudged=state.day; toast('Almost 8. The crew rings the bell at 8 sharp, ready or not. (P pauses the clock.)',3600); } }
+  if(!night&&!played&&m>=TOD_GAME-30&&todNudged!==state.day){ todNudged=state.day; toast('Almost 8. Guests usually roll in around now. Host whenever you are ready.',3600); } }
 // ===================== loop =====================
 let last=performance.now(), roachT=8;
 function tick(now){ const dt=Math.min(.05,(now-last)/1000); last=now;
@@ -1519,14 +1516,15 @@ function openRestore(){ $('menu').hidden=true; cancelHold(); clearSel(); openSho
   $('bLoad').onclick=()=>{ const raw=$('codeIn').value.trim().replace(/\s+/g,''); try{ if(!raw.startsWith('HG1.'))throw 0; const st=JSON.parse(decodeURIComponent(escape(atob(raw.slice(4))))); if(!st||!Array.isArray(st.items)||typeof st.money!=='number')throw 0; wiping=true; localStorage.setItem(SAVE,JSON.stringify(st)); location.reload(); }catch(e){ SFX.err(); $('codeErr').textContent="That code didn't work. Copy the whole thing, starting with HG1."; } };
   $('bNope').onclick=()=>{$('modal').hidden=true;$('mbox').className='box';}; }
 let paused=false;
-function setPause(v){ paused=v; $('bPause').classList.toggle('on',v); $('bPause').textContent=v?'▶':'II'; $('paused').hidden=!v; }
-$('bPause').onclick=e=>{e.stopPropagation();setPause(!paused);};
+function setPause(v){ paused=false; }
+
 $('bMenu').onclick=()=>{ $('menu').hidden=!$('menu').hidden; };
 $('bName').onclick=()=>nameClub(false); $('bBackup').onclick=openBackup; $('bRestore').onclick=openRestore;
 addEventListener('pointerdown',e=>{ if(!$('menu').hidden&&!e.target.closest('#menu')&&!e.target.closest('#bMenu'))$('menu').hidden=true; },true);
 // ===================== prep clock: getting ready costs time =====================
 const TIME_COST={furniture:45,gear:15,clean:30,search:10,sell:15,upgrade:45};
-function spendTime(kind){ if(night||!started)return; const add=TIME_COST[kind]||0; if(!add)return; const before=state.tod||TOD_START; state.tod=Math.min(TOD_GAME,before+add); floatText(player.x,player.y,70,'+'+(add>=60?(add/60)+'h':add+'m'),'#9fd8ff'); }
+function spendTime(kind){ return; // time costs dropped 2026-12-14 (owner): prep stays cozy, no countdown
+  if(night||!started)return; const add=TIME_COST[kind]||0; if(!add)return; const before=state.tod||TOD_START; state.tod=Math.min(TOD_GAME,before+add); floatText(player.x,player.y,70,'+'+(add>=60?(add/60)+'h':add+'m'),'#9fd8ff'); }
 function doorbell(){ if(night||prep||hold)return; if(!$('modal').hidden)return; setPause(false); SFX.door(); setTimeout(()=>SFX.door(),260); toast('Ding dong. It is 8 and the crew is at the door, ready or not.',3600); hostNight(); }
 // ===================== the sheet: who owes you =====================
 function relOf(id){ const r=GUESTS[id].rel; return r>=.75?['good','Good for it']:r>=.5?['slow','Slow pay']:['shady','Shady']; }
