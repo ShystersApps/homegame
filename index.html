@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>The Home Game · pre-alpha toy · Suited Ace</title>
-<meta name="description" content="A pre-alpha toy: grow a poker home game from a wobbly kitchen table. Not even a beta.">
+<meta name="description" content="A pre-alpha toy: grow a poker home game from a fold-up card table. Not even a beta.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -54,14 +54,33 @@ button.big{background:linear-gradient(#ff6a9c,#e03874);border-color:#ffb1cb;colo
 button.go{background:linear-gradient(#3fbf86,#23855a);border-color:#9be8c4;color:#fff}
 button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
 kbd{font-family:inherit;font-size:11px;background:#0006;border:1px solid #fff3;border-radius:4px;padding:0 4px;margin-left:4px}
-#goals{position:absolute;left:10px;bottom:34px;width:250px;font-size:13px;pointer-events:auto;cursor:pointer}
+#goals{position:absolute;left:10px;bottom:34px;width:260px;font-size:13px;pointer-events:auto}
+#goals h4{cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+#goals .stg{font-size:11px;color:var(--dim);margin:0 0 5px;border-bottom:1px dashed #ffffff22;padding-bottom:4px}
+#goals .stg b{color:var(--gold);font-weight:400}
+#goals.min .stg{display:none}
+#bPause{padding:1px 6px;font-size:12px;box-shadow:none;margin-left:2px}
+#bPause.on{background:var(--gold);color:#1b1424;border-color:var(--gold)}
+#menu{position:absolute;right:10px;top:62px;display:flex;flex-direction:column;gap:6px;z-index:6}
+#menu button{text-align:left}
+#mapctl{position:absolute;right:10px;bottom:34px;display:flex;gap:5px;pointer-events:auto}
+#mapctl button{padding:4px 9px;font-size:13px;opacity:.85}
+#paused{position:absolute;left:50%;top:76px;transform:translateX(-50%);background:#140e1ee6;border:2px solid var(--gold);border-radius:10px;padding:4px 14px;display:flex;gap:10px;align-items:center;pointer-events:none;font-size:12px;color:var(--dim)}
+#paused b{color:var(--gold);font-size:15px;font-weight:400}
+#paused[hidden],#menu[hidden]{display:none}
+#bSheet b{color:var(--gold);font-weight:400}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl td{padding:5px 4px;border-bottom:1px solid #ffffff14;vertical-align:top}
+.tbl .acts{display:flex;flex-wrap:wrap;gap:4px}.tbl .acts button{font-size:11px;padding:3px 7px;box-shadow:none}
+.rel{font-size:11px;padding:1px 6px;border-radius:6px;background:#0005}.rel.good{color:#7dffb0}.rel.slow{color:#ffd166}.rel.shady{color:#ff7a7a}
+textarea.code{width:100%;height:90px;font-family:monospace;font-size:11px;background:#0008;color:var(--cream);border:1px solid var(--line);border-radius:8px;padding:6px;box-sizing:border-box}
+input.name{font-family:inherit;font-size:18px;padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:#0008;color:var(--cream);width:90%;text-align:center}
 #goals.min .g{display:none}
 #goals.min{width:auto}
 #goals h4{margin:0 0 4px;font-size:12px;color:var(--cyan);font-weight:400}
 #goals .g{display:flex;gap:6px;margin:3px 0;align-items:flex-start}
 #goals .g i{font-style:normal;color:var(--gold);white-space:nowrap}
 #goals .g.done{color:#7dffb0;animation:pop .5s}
-#hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:13px;color:var(--dim);pointer-events:none;text-shadow:0 1px 0 #000}
+#hint{position:absolute;left:280px;right:200px;bottom:8px;text-align:center;font-size:12px;color:var(--dim);pointer-events:none;text-shadow:0 1px 0 #000}
 #shop{position:absolute;right:8px;top:70px;bottom:34px;width:372px;background:linear-gradient(#241a3cf5,#17102af5);border:2px solid var(--line);border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 30px #000a;transform:translateX(110%);transition:transform .25s cubic-bezier(.2,1.2,.4,1)}
 #shop.open{transform:none}
 #shop header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:2px solid var(--line)}
@@ -73,6 +92,8 @@ kbd{font-family:inherit;font-size:11px;background:#0006;border:1px solid #fff3;b
 .card{background:#2a2042;border:2px solid #45366c;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;transition:transform .1s}
 .card:hover{transform:translateY(-2px);border-color:var(--pink)}
 .card.no{opacity:.55}
+.card.lock{filter:grayscale(.85);border-style:dashed}
+.card.lock .d{color:#ffd166}
 .card canvas{width:100%;image-rendering:pixelated;background:radial-gradient(#3a2d5a,#221838);border-radius:6px}
 .card .n{font-size:13px;color:#fff}.card .d{font-size:11px;color:var(--dim);min-height:38px}
 .card .s{font-size:11px;color:var(--cyan)}
@@ -112,7 +133,7 @@ kbd{font-family:inherit;font-size:11px;background:#0006;border:1px solid #fff3;b
 #title .links a,#toyTag a{color:var(--cyan)}
 #toyTag{position:absolute;right:8px;bottom:6px;z-index:5;font-size:11px;color:var(--dim);background:#140e1ecc;border:1px solid var(--line);border-radius:8px;padding:3px 8px;pointer-events:auto}
 #toyTag b{color:var(--gold)}
-#hint{padding:0 190px}
+#hint{padding:0}
 #stage.sm #hint{padding:0 8px 26px}
 </style>
 </head>
@@ -122,18 +143,20 @@ kbd{font-family:inherit;font-size:11px;background:#0006;border:1px solid #fff3;b
 <div id="top">
   <div class="pill" id="brand"><canvas id="logo" width="26" height="26" style="width:34px;image-rendering:pixelated"></canvas><div><b class="disp">THE HOME GAME</b><small id="nightlbl">Night 1 · Apt 3B</small></div></div>
   <div class="pill disp" id="money">$0</div>
-  <div class="pill" id="clock" title="Time of day. Guests usually roll in around 8 PM."><i id="clkFace"><b id="clkH"></b><b id="clkM"></b></i><b id="clkT">12:00 PM</b><small id="clkS" hidden></small></div>
+  <div class="pill" id="clock" title="Time of day. Guests ring the bell at 8 PM, ready or not."><i id="clkFace"><b id="clkH"></b><b id="clkM"></b></i><b id="clkT">12:00 PM</b><small id="clkS" hidden></small><button id="bPause" title="Pause the clock to think (P)">II</button></div>
   <div class="pill" id="vibe"><div class="row"><span>VIBE <b id="vnum">0</b></span><span id="vdesc"></span></div><div id="vbar"><div id="vfill"></div></div><div class="row" style="margin-top:3px;color:var(--dim)"><span id="seats">Seats 0</span><span id="stats"></span></div></div>
   <div class="sp"></div>
-  <button id="bRot" title="Rotate the room (Q, Shift+Q back)">⟳ N</button><button id="bZout" title="Zoom out (-)">−</button><button id="bZin" title="Zoom in (+)">+</button>
-  <button id="bMusic" title="Sound on/off">♪ On</button>
   <button id="bWeek" title="This week's plan">Week</button>
-  <button id="bNew" title="Start over with a fresh save">↺ New</button>
   <button id="bDealer" hidden title="Your dealer's numbers">Dealer</button>
+  <button id="bSheet" hidden title="Who owes you money">Sheet <b id="sheetN"></b></button>
+  <button id="bMenu" title="Sound, save backup, club name, new game">☰</button>
   <button id="bHost" class="go">Host game night<kbd>N</kbd></button>
   <button id="bShop" class="big">Shop<kbd>B</kbd></button>
 </div>
 <div class="pill" id="goals"></div>
+<div class="pill" id="menu" hidden><button id="bMusic" title="Sound on/off">♪ On</button><button id="bName">Name your club</button><button id="bBackup">Back up save</button><button id="bRestore">Load a backup</button><button id="bNew" title="Start over with a fresh save">↺ New game</button></div>
+<div id="mapctl"><button id="bRot" title="Rotate the room (Q, Shift+Q back)">⟳ N</button><button id="bZout" title="Zoom out (-)">−</button><button id="bZin" title="Zoom in (+)">+</button></div>
+<div id="paused" hidden><b class="disp">PAUSED</b><span>Take your time. The clock is stopped.</span></div>
 <div id="shop"><header><b class="disp">STOOP SALE</b><button id="bClose">✕</button></header><div id="tabs"></div><div id="list"></div></div>
 <div id="act"></div>
 <div id="toast"></div>
@@ -143,7 +166,7 @@ kbd{font-family:inherit;font-size:11px;background:#0006;border:1px solid #fff3;b
 <div class="overlay" id="title">
   <div class="toy">Pre-alpha toy · not even a beta</div>
   <div class="logo disp">THE<br><em>HOME</em><br>GAME</div>
-  <p>One wobbly kitchen table. Two milk crates. A dream.<br>Turn apartment 3B into the best card room in the borough.</p>
+  <p>One fold-up card table. Four milk crates. Four friends. A dream.<br>Turn apartment 3B into the best card room in the borough.</p>
   <button class="big" id="bStart" style="font-size:20px;padding:12px 26px">Shuffle up and deal</button>
   <p class="sub">Move: WASD / arrows or click the floor · Drag furniture to rearrange · B: shop · E: use · N: host</p>
   <p class="links">This is a toy we're building in the open. Things will break, prices are made up, and your save may get wiped between versions.<br>
@@ -157,9 +180,12 @@ kbd{font-family:inherit;font-size:11px;background:#0006;border:1px solid #fff3;b
 /*ENGINE-START*/
 // ===== Pure rules: catalog stats, vibe, night economics, hold'em showdown. No DOM in this block (Node tests load it). =====
 const CATALOG = {
-  kitchen_table:{line:'table',name:"Grandma's kitchen table",cat:'tables',price:25,w:2,d:2,table:true,capBare:4,capTop:8,multBare:0.8,multTop:1.2,desc:'Wobbles. Always has. Matchbook under the leg.'},
-  topper:{name:'Fold-up poker topper',cat:'tables',price:40,special:'topper',desc:'Felt octagon from a garage sale. Cupholders! Smells like the garage.'},
-  poker_table:{line:'table',name:'Real poker table',cat:'tables',price:450,w:3,d:2,table:true,capBare:9,capTop:9,multBare:1.6,multTop:1.6,cls:3,desc:"Padded rail, speed cloth. Bought off a guy in Bay Ridge. Don't ask."},
+  card_table:{line:'table',name:'Fold-up card table',cat:'tables',price:20,w:2,d:2,table:true,topperable:true,capBare:4,capTop:6,multBare:0.8,multTop:1.1,desc:'Vinyl top, wobbly legs, seats four if nobody has elbows. Every great game starts here.'},
+  kitchen_table:{line:'table',topperable:true,name:"Grandma's kitchen table",cat:'tables',price:25,w:2,d:2,table:true,capBare:4,capTop:8,multBare:0.8,multTop:1.2,desc:'Wobbles. Always has. Matchbook under the leg.'},
+  topper:{name:'Fold-up poker topper',cat:'tables',price:40,special:'topper',desc:'Felt octagon from a garage sale. Snaps on the card table and seats six. Cupholders! Smells like the garage.'},
+  foldup_poker:{line:'table',name:'Fold-up poker table',cat:'tables',price:180,w:3,d:2,table:true,capBare:9,capTop:9,multBare:1.3,multTop:1.3,cls:1,desc:'Full size, nine seats, legs fold flat and lock (mostly). Thin felt, honest rail.'},
+  poker_table:{line:'table',name:'Real poker table',cat:'tables',price:450,w:3,d:2,table:true,capBare:9,capTop:9,multBare:1.6,multTop:1.6,cls:3,desc:"Pedestal legs, padded rail, speed cloth. It does not fold. Bought off a guy in Bay Ridge. Don't ask."},
+  custom_felt:{name:'Custom felt',cat:'tables',price:160,gear:true,mult:0.05,cls:2,fun:1,desc:'Midnight-blue speed cloth with your own logo in the middle. Now it is your table.'},
   chargers:{name:'Built-in phone chargers',cat:'tables',price:60,gear:true,mult:0.05,chargers:true,desc:'USB ports under the rail. Nobody leaves early for a dead battery.'},
   rail_neon:{name:'Neon in the rail',cat:'tables',price:140,gear:true,mult:0.1,fun:2,light:1,desc:'Pink glow under the rail. The table looks like money.'},
   crate:{line:'chair',name:'Milk crate',cat:'chairs',price:5,w:1,d:1,seat:true,rot:true,comfort:0,up:'folding',desc:'Liberated from behind the bodega. Leaves a waffle print.'},
@@ -222,7 +248,8 @@ const CATALOG = {
   record_wall:{name:'Framed records',cat:'walls',price:40,w:2,wall:true,fun:2,cls:2,desc:'Three albums that changed your life, and one that came with the frame.'},
   trophy_shelf:{name:'Trophy shelf',cat:'walls',price:35,w:2,wall:true,cls:2,fun:1,desc:'Bowling, softball, and one chip from a real casino.'},
   transit_map:{name:'Subway map',cat:'walls',price:28,w:2,wall:true,cls:2,desc:'Framed. Useful for explaining to guests which train they missed.'},
-  bodega_deck:{life:1,name:'Bodega deck',cat:'gear',price:3,gear:true,deck:true,mult:0,desc:'Paper. Slightly sticky. Good for one night, then it is marked, bent and done.'},
+  bodega_deck:{life:2,paper:true,name:'Bodega cards (2-pack)',cat:'gear',price:4,gear:true,deck:true,mult:0,desc:'Two paper decks from behind the register. Slightly sticky. A paper deck never makes it through a whole night.'},
+  plastic_chips:{name:'Plastic chip set',cat:'gear',price:12,gear:true,mult:0.05,desc:'Lightweight, rattly, 300 chips in a plastic caddy. Way better than playing for pennies.'},
   four_color_deck:{life:1,name:'Four-color deck',cat:'gear',price:5,gear:true,deck:true,mult:0.05,colors:4,desc:'Green clubs, blue diamonds. No more misread flushes. Purists hate it.'},
   jumbo_deck:{life:1,name:'Jumbo index deck',cat:'gear',price:5,gear:true,deck:true,mult:0.05,index:'jumbo',desc:'Numbers you can read from the hallway.'},
   bridge_deck:{life:1,name:'Bridge-size deck',cat:'gear',price:5,gear:true,deck:true,mult:0.05,size:'bridge',desc:'Narrower cards. Easier to hold, harder to explain.'},
@@ -256,15 +283,15 @@ function computeNight(s, rng){
 }
 // --- Guests: what each regular needs to have a good night ---
 const GUESTS = {
-  sal:  { splash:0.4, pinch:0.5, rules:0.5, diet:'any',    drink:'beer', likes:{ index:'jumbo' }, fan:true,  tip:1, music:{love:'oldies',hate:'punk'} },
-  dina: { splash:0.3, pinch:0.6, rules:0.2, diet:'vegan',  drink:'soda', likes:{},                fan:false, tip:1.2, music:{love:'punk'} },
-  mike: { splash:0.7, pinch:0.2, rules:0.35, diet:'halal',  drink:'soda', likes:{},                fan:true,  tip:1, music:'headphones' },
-  priya:{ via:'dina', splash:0.5, pinch:0.8, rules:0.8, diet:'any',    drink:'beer', likes:{ colors:4 },      fan:false, tip:1, music:{love:'hiphop',hate:'oldies'} },
-  tommy:{ splash:0.9, pinch:0.1, rules:0.1, diet:'any',    drink:'beer', likes:{ size:'bridge' }, fan:true,  tip:1.3, music:{love:'oldies'} },
-  lou:  { via:'tommy', splash:0.3, pinch:0.9, rules:0.95, diet:'any',    drink:'any',  likes:{ colors:2 },      fan:false, tip:0.8, music:'headphones' },
-  ziggy:{ via:'fitz', splash:0.6, pinch:0.7, rules:0.7, diet:'any',    drink:'beer', likes:{},                fan:true,  tip:0, music:{love:'hiphop',hate:'punk'} },
-  rosa: { via:'mike', splash:0.4, pinch:0.4, rules:0.3, diet:'kosher', drink:'soda', likes:{},                fan:false, tip:1.2, music:{love:'punk',hate:'hiphop'} },
-  fitz: { via:'sal', splash:0.2, pinch:0.7, rules:0.6, diet:'any',    drink:'any',  likes:{ index:'jumbo' }, fan:false, tip:1, music:{love:'oldies',hate:'hiphop'} },
+  sal:  { rel:0.8, splash:0.4, pinch:0.5, rules:0.5, diet:'any',    drink:'beer', likes:{ index:'jumbo' }, fan:true,  tip:1, music:{love:'oldies',hate:'punk'} },
+  dina: { rel:0.9, splash:0.3, pinch:0.6, rules:0.2, diet:'vegan',  drink:'soda', likes:{},                fan:false, tip:1.2, music:{love:'punk'} },
+  mike: { rel:0.6, splash:0.7, pinch:0.2, rules:0.35, diet:'halal',  drink:'soda', likes:{},                fan:true,  tip:1, music:'headphones' },
+  priya:{ rel:0.95, via:'dina', splash:0.5, pinch:0.8, rules:0.8, diet:'any',    drink:'beer', likes:{ colors:4 },      fan:false, tip:1, music:{love:'hiphop',hate:'oldies'} },
+  tommy:{ rel:0.3, splash:0.9, pinch:0.1, rules:0.1, diet:'any',    drink:'beer', likes:{ size:'bridge' }, fan:true,  tip:1.3, music:{love:'oldies'} },
+  lou:  { rel:0.85, via:'tommy', splash:0.3, pinch:0.9, rules:0.95, diet:'any',    drink:'any',  likes:{ colors:2 },      fan:false, tip:0.8, music:'headphones' },
+  ziggy:{ rel:0.2, via:'fitz', splash:0.6, pinch:0.7, rules:0.7, diet:'any',    drink:'beer', likes:{},                fan:true,  tip:0, music:{love:'hiphop',hate:'punk'} },
+  rosa: { rel:0.7, via:'mike', splash:0.4, pinch:0.4, rules:0.3, diet:'kosher', drink:'soda', likes:{},                fan:false, tip:1.2, music:{love:'punk',hate:'hiphop'} },
+  fitz: { rel:0.55, via:'sal', splash:0.2, pinch:0.7, rules:0.6, diet:'any',    drink:'any',  likes:{ index:'jumbo' }, fan:false, tip:1, music:{love:'oldies',hate:'hiphop'} },
 };
 const FOODS = {
   chips:    { name:'Chips & pretzels',        cost:1, q:4,  ok:['any','kosher','halal','vegan'], desc:'Everybody can eat it. Nobody is excited.' },
@@ -397,7 +424,7 @@ function floorReaction(g, role, opt, warned){
 
 // ---- Upgrade paths: anything in the same line that is better (chairs by comfort, the rest by price).
 function upgradePath(id){ const d = CATALOG[id]; if (!d || !d.line) return [];
-  return Object.keys(CATALOG).filter(k => k !== id && CATALOG[k].line === d.line && (d.seat ? CATALOG[k].comfort > d.comfort : CATALOG[k].price > d.price)).sort((x, y) => CATALOG[x].price - CATALOG[y].price); }
+  return Object.keys(CATALOG).filter(k => k !== id && CATALOG[k].line === d.line && (typeof unlocked !== 'function' || unlocked(k)) && (d.seat ? CATALOG[k].comfort > d.comfort : CATALOG[k].price > d.price)).sort((x, y) => CATALOG[x].price - CATALOG[y].price); }
 // ---- Dealers. skill 0..1. A green dealer is slow and makes mistakes; mistakes become floor calls.
 const DEALER_CALLS = [
   { id:'misdeal', dealer:true, title:'Misdeal', text:(a,b)=>`${a} pitched two cards to the same seat and the button got skipped. ${b} wants the whole thing redealt.`,
@@ -554,6 +581,11 @@ const VIS={
   kitchen_table:it=>{ const ps=[]; [[.12,.12],[1.78,.12],[.12,1.78],[1.78,1.78]].forEach(([x,y])=>ps.push(P(x,y,0,.1,.1,20,'#aab2bd')));
     ps.push(P(.05,.05,20,1.9,1.9,3,['#efe2c4','#b9c0c9','#8d949d'],{top:(c,w,h)=>{c.strokeStyle='rgba(120,80,40,.35)';c.lineWidth=.8;c.beginPath();c.arc(w*.7,h*.3,3,0,7);c.stroke();R(c,2,2,w-4,1,'rgba(255,255,255,.35)');}}));
     ps.push(CU(-.25,-.25,2.5,2.5,(c,it)=>tableTop(c,it,octPts(-.22,-.22,2.22,2.22,.7),octPts(.05,.05,1.95,1.95,.55),1,1),23,6)); return ps; },
+  card_table:it=>{ const ps=[]; [[.1,.1],[1.84,.1],[.1,1.84],[1.84,1.84]].forEach(([x,y])=>ps.push(P(x,y,0,.06,.06,20,'#2a2a30')));
+    ps.push(P(.04,.04,20,1.92,1.92,2,['#2b2b33','#1d1d24','#16161c'],{top:(c,w,h)=>{c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=.6;c.strokeRect(2,2,w-4,h-4);R(c,3,3,w*.35,1,'rgba(255,255,255,.18)');c.fillStyle='rgba(255,255,255,.06)';c.beginPath();c.arc(w*.3,h*.65,2.6,0,7);c.fill();}}));
+    ps.push(CU(-.25,-.25,2.5,2.5,(c,it)=>tableTop(c,it,octPts(-.22,-.22,2.22,2.22,.7),octPts(.05,.05,1.95,1.95,.55),1,1),22,6)); return ps; },
+  foldup_poker:it=>{ const ps=[]; [[.25,.15],[2.68,.15],[.25,1.78],[2.68,1.78]].forEach(([x,y])=>ps.push(P(x,y,0,.07,.07,16,'#8a9099'))); [[.28,.2,2.4],[.28,1.8,2.4]].forEach(([x,y,w])=>ps.push(P(x,y,6,w,.04,.8,'#8a9099')));
+    ps.push(CU(0,0,3,2,(c,it)=>tableTop(c,{...it,topper:true,real:true,cheap:true},stadiumPts(.02,.02,2.98,1.98),stadiumPts(.22,.22,2.78,1.78),1.5,1),16,7)); return ps; },
   poker_table:it=>[P(.5,.6,0,.5,.8,16,'#2a2230'),P(2,.6,0,.5,.8,16,'#2a2230'),
     CU(0,0,3,2,(c,it)=>tableTop(c,{...it,topper:true,real:true},stadiumPts(.02,.02,2.98,1.98),stadiumPts(.26,.26,2.74,1.74),1.5,1),16,7)],
   crate:it=>[P(.15,.15,0,.7,.7,13,'#3f7fd0',allSides(grid('rgba(10,30,70,.55)'))),P(.15,.15,13,.7,.7,0,'#2d5fa3',{top:grid('rgba(10,30,70,.5)')})],
@@ -621,15 +653,16 @@ function tableTop(c,it,rail,felt,cxm,cym){
   const real=it.real; if(!it.topper)return gearOnTable(c,it,23,1,1);
   const z=real?16:23;
   if(!real){ // fold seam + overhang shadow
-    prism(c,rail,z,4,'#2a2230','#1c1622'); } else prism(c,rail,z,7,'#241c2a','#191320');
-  const zt=z+(real?7:4);
-  const fp=felt.map(p=>iso(p[0],p[1],zt)); poly(c,fp,real?'#1f8a66':'#2f9a6a','rgba(0,0,0,.5)');
+    prism(c,rail,z,4,'#2a2230','#1c1622'); } else if(it.cheap) prism(c,rail,z,5,'#1b1b20','#111115'); else prism(c,rail,z,7,'#241c2a','#191320');
+  const zt=z+(it.cheap?5:real?7:4);
+  const fp=felt.map(p=>iso(p[0],p[1],zt)); poly(c,fp,it.cheap?'#3d7a4e':real&&state.gear.includes('custom_felt')&&!it.cheap?'#2a4fa0':real?'#1f8a66':'#2f9a6a','rgba(0,0,0,.5)');
   c.save();c.beginPath();c.moveTo(fp[0].x,fp[0].y);fp.forEach(p=>c.lineTo(p.x,p.y));c.clip();
   const m=iso(cxm,cym,zt);const gr=c.createRadialGradient(m.x,m.y,2,m.x,m.y,40);gr.addColorStop(0,'rgba(255,255,220,.22)');gr.addColorStop(1,'rgba(0,0,0,.12)');c.fillStyle=gr;c.fillRect(m.x-60,m.y-40,120,80);
   if(!real){const a=iso(cxm,.05,zt),b=iso(cxm,1.95,zt);c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=.7;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();}
   // ace-heart logo on felt
   c.fillStyle='rgba(255,79,139,.5)';const h=iso(cxm,cym,zt);c.beginPath();c.arc(h.x-1.6,h.y-1,1.7,0,7);c.arc(h.x+1.6,h.y-1,1.7,0,7);c.fill();c.beginPath();c.moveTo(h.x-3.2,h.y-.4);c.lineTo(h.x+3.2,h.y-.4);c.lineTo(h.x,h.y+3);c.fill();
   c.restore();
+  if(real&&!it.cheap&&state.gear.includes('custom_felt')){c.save();c.beginPath();c.moveTo(fp[0].x,fp[0].y);fp.forEach(p=>c.lineTo(p.x,p.y));c.clip();const h2=iso(cxm,cym,zt);c.strokeStyle='rgba(255,209,102,.55)';c.lineWidth=.8;c.beginPath();c.ellipse(h2.x,h2.y,16,8,0,0,7);c.stroke();c.restore();}
   rail.forEach((p,i)=>{ if(i%(real?4:2)===0){const q=rail[(i+1)%rail.length];disc(c,(p[0]+q[0])/2*.93+cxm*.07,(p[1]+q[1])/2*.93+cym*.07,zt+.3,.055,'#0c0810');} });
   gearOnTable(c,it,zt,cxm,cym);
 }
@@ -638,6 +671,7 @@ function gearOnTable(c,it,z,cx,cy){
   const card=(x,y,col)=>{const p=[iso(x,y,z+.6),iso(x+.2,y,z+.6),iso(x+.2,y+.3,z+.6),iso(x,y+.3,z+.6)];poly(c,p,col,'rgba(0,0,0,.5)');};
   if(G.includes('plastic_deck')){card(cx+.15,cy-.45,'#d23a44');card(cx+.42,cy-.42,'#3f7fd0');} else if(G.includes('bodega_deck'))card(cx+.2,cy-.45,'#c9c2b2');
   if(G.includes('clay_chips')){[[-.55,-.1,'#d23a44',5],[-.42,.02,'#3f7fd0',7],[-.6,.1,'#1b1424',4],[.5,.35,'#f4ead8',6],[.35,.5,'#2f9a6a',3],[-.1,.55,'#d23a44',4]].forEach(([dx,dy,col,n])=>{for(let i=0;i<n;i++)disc(c,cx+dx,cy+dy,z+i*.9+.5,.065,i%2?shade(col,.8):col);});}
+  if(G.includes('plastic_chips')&&!G.includes('clay_chips')){[[-.5,-.05,'#e04848',4],[-.38,.1,'#3f7fd0',5],[.45,.4,'#2f9a6a',3]].forEach(([dx,dy,col,n])=>{for(let i=0;i<n;i++)disc(c,cx+dx,cy+dy,z+i*.7+.5,.06,i%2?shade(col,.85):col);});}
   if(G.includes('shuffler')){box(c,cx-.75,cy-.6,z,.3,.24,5,'#3a3a44');}
   if(night&&night.pot>0){for(let i=0;i<Math.min(8,2+night.pot/4);i++)disc(c,cx+Math.sin(i*2.4)*.16,cy+Math.cos(i*1.7)*.16,z+.5+(i%3)*.8,.06,['#d23a44','#f4ead8','#3f7fd0'][i%3]);}
 }
@@ -689,6 +723,36 @@ const FIX={
   radiator:{w:2,d:1,parts:()=>[P(.1,.02,3,1.8,.26,15,'#d6cdb8',{front:(c,w,h)=>{for(let u=1;u<w;u+=2.6)R(c,u,1,1,h-2,'rgba(0,0,0,.28)');}}),P(.2,.05,0,.1,.2,3,'#8e877a'),P(1.7,.05,0,.1,.2,3,'#8e877a')]},
   bucket:{w:1,d:1,parts:()=>[CU(.25,.25,.5,.5,c=>{cone(c,.5,.5,0,.17,.22,10,'#5d7fa3','#2c4a6a');const t=(performance.now()/1400)%1,p=iso(.5,.5,10+ (1-t*t)*120);if(t<.92)R(c,p.x-.5,p.y,1,2.4,'#9fd8ff');else{c.strokeStyle='rgba(159,216,255,.8)';c.lineWidth=.6;c.beginPath();c.ellipse(p.x,iso(.5,.5,10).y,3*(t-.9)*10,1.5*(t-.9)*10,0,0,7);c.stroke();}},0,12)]},
 };
+// ---- Shop unlocks (2026-12-14, owner): new games start small and the shop opens up in stages.
+// A stage opens when its test passes; stages never close again. Saves from before this (no state.v) keep everything unlocked.
+const STAGES=[
+  {name:'Four friends and a card table', need:'', test:()=>true},
+  {name:'Six-handed', need:'snap the topper on and host 2 nights', test:s=>s.cap>=6&&state.hosted>=2},
+  {name:'Friends of friends', need:'6 regulars and Vibe 30', test:s=>regulars()>=6&&computeVibe(s)>=30},
+  {name:'A real card room', need:'a 9-seat table, 8 regulars and Vibe 50', test:s=>s.cap>=9&&regulars()>=8&&computeVibe(s)>=50},
+  {name:'Make it yours', need:'own the pedestal poker table', test:s=>state.items.some(i=>i.id==='poker_table')},
+];
+const GATE={};
+[[0,'card_table topper crate folding clamp_lamp couch side_crate dead_plant rug_mat tv_tray roach_motel crt_tv boombox poster cooler pennant bodega_deck plastic_chips plastic_deck'],
+ [1,'padded floor_lamp string_lights rug_ugly rug_check rug_runner end_table futon beanbag coat_rack dartboard wall_clock house_rules tiger_velvet snake_plant transit_map ace_print four_color_deck jumbo_deck bridge_deck clay_chips'],
+ [2,'foldup_poker diner lava_lamp mini_fridge rolling_cart cable_box ficus rug_nice rug_shag rug_felt rug_round rug_kilim bookshelf velvet_couch popcorn neon_spade bar_cart beer_mirror record_wall trophy_shelf'],
+ [3,'poker_table shuffler flat_tv turntable neon_ace leather_couch aquarium gamer rug_big arcade'],
+ [4,'chargers rail_neon custom_felt jukebox chesterfield']].forEach(([n,ids])=>ids.split(' ').forEach(id=>GATE[id]=n));
+GATE.kitchen_table=99;
+// Early-game cash bumps (owner, 2026-12-14): the start is tight on purpose, and a couple of small windfalls nudge you past the first walls.
+const WINDFALLS=[
+  {id:'rebate',after:3,amt:110,text:'A rebate check you completely forgot about showed up in the mail.'},
+  {id:'sweeps',after:7,amt:150,text:'You won a bodega scratch-off sweepstakes. The guy behind the counter is more excited than you are.'},
+  {id:'deposit',after:12,amt:250,text:'Your old landlord finally sent back the security deposit. With interest, somehow.'},
+];
+function windfallHint(){ const s=summary(), fix=[]; if(!state.gear.includes('plastic_deck'))fix.push('plastic cards that survive a whole night'); if(s.cap<6)fix.push('a poker topper so six can sit'); if(s.light<3)fix.push('a lamp so nobody misreads a card'); if(Math.min(...s.comforts)<1)fix.push('chairs that are not milk crates');
+  return fix.length?'Spend it on what hurt: '+fix.slice(0,2).join(' and ')+'.':'Put it back into the game.'; }
+function regulars(){ return Object.keys(state.met||{}).length; }
+function unlocked(id){ if(state.legacy)return true; const g=GATE[id]; return g==null?state.stage>=1:g<=state.stage; }
+function lockText(id){ const g=GATE[id]; if(g==null||g>=STAGES.length)return 'Not sold here'; return 'Unlocks at “'+STAGES[g].name+'”: '+STAGES[g].need; }
+function checkStages(s){ if(state.legacy)return; let opened=null; while(state.stage+1<STAGES.length&&STAGES[state.stage+1].test(s)){ state.stage++; opened=state.stage; }
+  if(opened!=null&&started){ const fresh=Object.keys(GATE).filter(k=>GATE[k]===opened).map(k=>CATALOG[k].name); $('bantxt').textContent='NEW IN THE SHOP: '+STAGES[opened].name; const b=$('banner');b.classList.remove('on');void b.offsetWidth;b.classList.add('on'); SFX.vibe(); confetti();
+    toast('Shop unlocked: '+fresh.slice(0,4).join(', ')+(fresh.length>4?' and '+(fresh.length-4)+' more':'')); save(); if(opened>=1&&!state.named)setTimeout(()=>{ if(!night&&!prep&&$('modal').hidden)nameClub(true); },2600); } }
 const FIXTURES=[{fix:'fridge',x:0,y:0,rot:3},{fix:'counter',x:0,y:1,rot:3},{fix:'stove',x:0,y:3,rot:3},{fix:'counter2',x:0,y:4,rot:3},{fix:'radiator',x:6,y:0,rot:0},{fix:'bucket',x:13,y:3,rot:0}];
 const DOOR=[[11,0],[12,0],[11,1],[12,1],[0,6]];
 FIX.bath={w:1,d:1,parts:()=>[]}; const BATH={fix:'bath',x:0,y:6};
@@ -697,9 +761,10 @@ const WALL_FREE=x=>x>=1&&x<5||x>=9&&x<11||x>=13&&x<14;
 // ===================== state =====================
 let state, night=null, hold=null, sel=null, hover=null, started=false;
 const SAVE='homegame.toy.v1';
-function fresh(){ return {money:150,night:1,hosted:0,gear:[],goals:[],searched:false,squashed:0,sound:true,tier:0,
-  items:[{id:'kitchen_table',x:2,y:5,rot:0},{id:'crate',x:2,y:4,rot:0},{id:'crate',x:4,y:6,rot:1},{id:'couch',x:6,y:1,rot:0}]}; }
-function load(){ try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.items){state=s;return;}}catch(e){} state=fresh(); }
+// v2 start (owner, 2026-12-14): a fold-up card table, four milk crates, and just enough cash for a light, a chip set and a 2-pack of cards.
+function fresh(){ return {v:2,stage:0,money:30,night:1,hosted:0,gear:[],goals:[],searched:false,squashed:0,sound:true,tier:0,
+  items:[{id:'card_table',x:2,y:5,rot:0},{id:'crate',x:2,y:4,rot:0},{id:'crate',x:4,y:6,rot:1},{id:'crate',x:1,y:5,rot:3},{id:'crate',x:3,y:7,rot:2},{id:'couch',x:6,y:1,rot:0}]}; }
+function load(){ try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.items){state=s;if(!s.v){s.legacy=true;s.v=2;}if(s.stage==null)s.stage=0;if(s.heat==null)s.heat=0;return;}}catch(e){} state=fresh(); }
 let wiping=false;
 function save(){ if(wiping)return; try{localStorage.setItem(SAVE,JSON.stringify(state));}catch(e){} }
 load();
@@ -777,11 +842,14 @@ function confetti(){for(let i=0;i<70;i++)parts.push({x:rnd(60,LW-60),y:rnd(-30,2
 let lastVibe=-1, shownMoney=0;
 function addMoney(n,x,y,z){state.money+=n; if(x!=null)floatText(x,y,z||20,(n>=0?'+$':'-$')+Math.abs(n),n>=0?'#7dffb0':'#ff7a7a'); const m=$('money');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash');}
 const GOALS=[
-  ['topper','Buy the fold-up poker topper',10,s=>s.table&&(s.table.topper||s.table.id==='poker_table')],
-  ['deck','Grab a deck of cards',5,s=>s.hasDeck],
-  ['seats','Get 4 seats around the table',10,s=>s.seats>=4],
   ['light','Let there be light: add a lamp',10,s=>s.light>=3],
+  ['chips','Buy a chip set',5,s=>state.gear.some(g=>/chips/.test(g))],
+  ['deck','Grab some cards',5,s=>s.hasDeck],
   ['host','Host your first game night',25,s=>state.hosted>=1],
+  ['plastic','Switch to plastic cards',10,s=>state.gear.includes('plastic_deck')],
+  ['topper','Snap a poker topper on the card table',10,s=>s.table&&(s.table.topper||s.cap>=6)],
+  ['seats','Get 6 seats around the table',15,s=>s.seats>=6],
+  ['nine','Get a full-size 9-seat table',40,s=>s.cap>=9],
   ['clean','Clean the bathroom',5,s=>state.cleaned],
   ['music','Get some music going',15,s=>s.music>=1],
   ['happy','Send every guest home happy (60+)',30,s=>state.allHappy],
@@ -791,7 +859,7 @@ const GOALS=[
   ['v80','Reach Vibe 80: legendary',150,s=>computeVibe(s)>=80],
 ];
 function hudStats(s){ s=s||summary(); const b=state.bath; $('stats').innerHTML=`☀${s.light} ♫${s.fun} ♠${s.cls} · <span style="color:${b>60?'#ff7a7a':b>=30?'#ffd166':'#7dffb0'}">WC ${b>60?'GROSS':b>=30?'meh':'clean'}</span>`; }
-function refresh(){ OCC=occ(); $('bDealer').hidden=!state.dealer; $('bDealer').onclick=openDealer; const s=summary(), v=computeVibe(s);
+function refresh(){ OCC=occ(); $('bDealer').hidden=!state.dealer; $('bDealer').onclick=openDealer; const s=summary(), v=computeVibe(s); checkStages(s);
   musicLevel=s.music;
   $('vnum').textContent=v; $('vfill').style.width=v+'%'; const tier=vibeTier(v); $('vdesc').textContent='“'+VIBE_TIERS[tier][1]+'”';
   $('seats').textContent=`Seats ${s.seats}/${s.cap||0}`; hudStats(s);
@@ -803,8 +871,10 @@ function refresh(){ OCC=occ(); $('bDealer').hidden=!state.dealer; $('bDealer').o
   // goals
   if(started)for(const [id,label,reward,test] of GOALS){ if(!state.goals.includes(id)&&test(s)){state.goals.push(id);addMoney(reward,player.x,player.y,56);SFX.goal();toast(`Goal done: ${label}  (+$${reward})`);sparkle(player.x,player.y,30,18);} }
   const open=GOALS.filter(q=>!state.goals.includes(q[0])).slice(0,3);
-  $('goals').innerHTML=`<h4>TO-DO  (${state.goals.length}/${GOALS.length})  <span style="color:var(--dim)">${$('goals').classList.contains('min')?'▸ show':'▾ hide'}</span></h4>`+(open.length?open.map(q=>`<div class="g"><span>☐</span><span style="flex:1">${q[1]}</span><i>+$${q[2]}</i></div>`).join(''):'<div class="g done">Apartment 3B is maxed out. The next venue is coming soon.</div>');
-  $('bMusic').textContent=state.sound?'♪ On':'♪ Off';
+  $('goals').classList.toggle('min',!!state.goalsMin);
+  const nx=!state.legacy&&state.stage+1<STAGES.length?STAGES[state.stage+1]:null;
+  $('goals').innerHTML=`<h4 id="goalsH"><span>TO-DO (${state.goals.length}/${GOALS.length})</span><span style="color:var(--dim)">${state.goalsMin?'▸ show':'▾ hide'}</span></h4>`+(state.legacy?'':`<div class="stg">Stage ${state.stage+1}: <b>${STAGES[state.stage].name}</b>${nx?`<br>Next shop unlock: ${nx.need}`:''}</div>`)+(open.length?open.map(q=>`<div class="g"><span>☐</span><span style="flex:1">${q[1]}</span><i>+$${q[2]}</i></div>`).join(''):'<div class="g done">Apartment 3B is maxed out. The next venue is coming soon.</div>');
+  $('bMusic').textContent=state.sound?'♪ Sound on':'♪ Sound off'; $('brand').querySelector('b').textContent=clubName().toUpperCase(); const sc=sheetCount(); $('bSheet').hidden=!sc; $('sheetN').textContent=sc?'$'+sheetTotal():'';
   save(); }
 function tickMoney(dt){ if(shownMoney!==state.money){const d=state.money-shownMoney;shownMoney+=Math.abs(d)<1?d:d*Math.min(1,dt*10);if(Math.abs(state.money-shownMoney)<.5)shownMoney=state.money;$('money').textContent='$'+Math.round(shownMoney);} }
 
@@ -814,28 +884,31 @@ let shopCat='tables';
 function previewCanvas(id){ const c=mk(96,64),pc=c.getContext('2d'),d=CATALOG[id],save=[CAM.ox,CAM.oy,VR]; VR=0;
   if(d.gear||d.special){ pc.translate(48,34); if(id==='topper'){CAM.ox=0;CAM.oy=-10+0;pc.translate(0,-14);const it={topper:true};const sg=state.gear;state.gear=[];prism(pc,octPts(-.22,-.22,2.22,2.22,.7),0,4,'#2a2230','#1c1622');poly(pc,octPts(.05,.05,1.95,1.95,.55).map(p=>iso(p[0],p[1],4)),'#2f9a6a');state.gear=sg;}
     else{ const cols={bodega_deck:'#c9c2b2',plastic_deck:'#d23a44',clay_chips:'#3f7fd0',shuffler:'#3a3a44'}[id]; if(id==='clay_chips'){CAM.ox=0;CAM.oy=0;[['#d23a44',-.5,8],['#3f7fd0',0,11],['#f4ead8',.5,6],['#1b1424',.1,5]].forEach(([col,x,n],k)=>{for(let i=0;i<n;i++)disc(pc,x+k*.2,-x+k*.3-.2,i*1.6,.22,i%2?shade(col,.8):col);});}
+      else if(id==='plastic_chips'){CAM.ox=0;CAM.oy=0;box(pc,-.8,-.5,0,1.6,1,5,'#d9d4c8');[['#e04848',-.5],['#3f7fd0',-.1],['#2f9a6a',.3]].forEach(([col,x])=>{for(let i=0;i<6;i++)disc(pc,x,-.05,5+i*1.3,.17,i%2?shade(col,.8):col);});}
+      else if(id==='custom_felt'){CAM.ox=0;CAM.oy=0;pc.translate(-24,-14);poly(pc,stadiumPts(0,0,3,2).map(p=>iso(p[0],p[1],0)),'#2a4fa0','rgba(0,0,0,.5)');const h=iso(1.5,1,0);heart(pc,h.x,h.y,4,'#ffd166');}
       else if(id==='shuffler'){CAM.ox=0;CAM.oy=0;box(pc,-.7,-.5,0,1.4,1,14,'#3a3a44');box(pc,-.4,-.3,14,.8,.6,2,'#f4ead8');}
       else{pc.rotate(-.2);R(pc,-11,-15,22,30,'#f4ead8');R(pc,-9,-13,18,26,cols);heart(pc,0,0,6,id==='bodega_deck'?'#d23a44':'#fff');} }
   } else if(d.wall){ pc.translate(48-d.w*16,-6);pc.scale(2,2);WALLVIS[id](pc,performance.now()); }
   else { const w=d.w,dd=d.d; CAM.ox=48-(w-dd)*8; CAM.oy=40-(w+dd)*4+ (d.rug?0:8); if(w+dd>3){pc.translate(48,0);pc.scale(.8,.8);pc.translate(-48,6);} drawItem(pc,{id,x:0,y:0,rot:0,topper:false},true); }
   CAM.ox=save[0];CAM.oy=save[1];VR=save[2]; return c; }
-function statLine(d){const o=[];if(d.seat)o.push('comfort '+d.comfort+' (at the table)');if(d.lounge)o.push('lounge '+d.lounge);if(d.light)o.push('☀ '+d.light);if(d.fun)o.push('♫ '+d.fun);if(d.cls)o.push('♠ '+d.cls);if(d.speed)o.push('+'+d.speed+' hands an hour');if(d.deck)o.push(d.life>1?'lasts about '+d.life+' nights':'lasts one night');if(d.table)o.push('seats up to '+d.capTop);if(d.special)o.push('seats 8');if(d.noRoach)o.push('no more roaches');return o.join(' · ');}
+function statLine(d){const o=[];if(d.seat)o.push('comfort '+d.comfort+' (at the table)');if(d.lounge)o.push('lounge '+d.lounge);if(d.light)o.push('☀ '+d.light);if(d.fun)o.push('♫ '+d.fun);if(d.cls)o.push('♠ '+d.cls);if(d.speed)o.push('+'+d.speed+' hands an hour');if(d.deck)o.push(d.life>1?'lasts about '+d.life+' nights':'lasts one night');if(d.table)o.push(d.topperable&&d.capTop>d.capBare?'seats '+d.capBare+' ('+d.capTop+' with a topper)':'seats up to '+d.capTop);if(d.special)o.push(state.legacy?'seats 8':'seats 6');if(d.noRoach)o.push('no more roaches');return o.join(' · ');}
 function renderShop(){ $('tabs').innerHTML=''; CATS.forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;if(k===shopCat)b.className='on';b.onclick=()=>{shopCat=k;SFX.rot();renderShop();};$('tabs').appendChild(b);});
   const L=$('list');L.innerHTML='';
-  for(const id in CATALOG){const d=CATALOG[id]; if(d.cat!==shopCat)continue; const owned=d.gear&&state.gear.includes(id); const no=state.money<d.price&&!owned;
-    const el=document.createElement('div');el.className='card'+(no?' no':'');el.appendChild(previewCanvas(id));
-    el.insertAdjacentHTML('beforeend',`<div class="n">${d.name}</div><div class="d">${d.desc}</div><div class="s">${statLine(d)}</div><div class="p"><span class="${owned?'own':''}">${owned?'OWNED':'$'+d.price}</span><span>${owned?'':no?'':'Buy ▸'}</span></div>`);
+  const ids=Object.keys(CATALOG).filter(id=>CATALOG[id].cat===shopCat&&(state.legacy?GATE[id]!==99||state.items.some(i=>i.id===id):GATE[id]!==99)).sort((a,b)=>unlocked(b)-unlocked(a));
+  for(const id of ids){const d=CATALOG[id]; const lock=!unlocked(id); const owned=d.gear&&state.gear.includes(id); const no=(state.money<d.price&&!owned)||lock;
+    const el=document.createElement('div');el.className='card'+(no?' no':'')+(lock?' lock':'');el.appendChild(previewCanvas(id));
+    el.insertAdjacentHTML('beforeend',`<div class="n">${lock?'🔒 ':''}${d.name}</div><div class="d">${lock?lockText(id):d.desc}</div><div class="s">${lock?'':statLine(d)}</div><div class="p"><span class="${owned?'own':''}">${owned?'OWNED':'$'+d.price}</span><span>${owned||no?'':'Buy ▸'}</span></div>`);
     el.onclick=()=>buy(id); L.appendChild(el);} }
 function openShop(o){ if(night)return; $('shop').classList.toggle('open',o); if(o){renderShop();clearSel();} }
-function buy(id){ const d=CATALOG[id]; if(d.gear){ if(state.gear.includes(id))return; if(state.money<d.price){SFX.err();toast("Can't afford that yet. Host a game.");return;} addMoney(-d.price,player.x,player.y,40);state.gear.push(id);if(d.deck){state.deck=id;state.deckLife[id]=deckLife(id);}SFX.buy();const t=bestTable().table;if(t){const dm=dims(t);sparkle(t.x+dm.w/2,t.y+dm.d/2,30);}toast(d.name+' is on the table.');refresh();renderShop();return; }
+function buy(id){ const d=CATALOG[id]; if(!unlocked(id)){SFX.err();toast('🔒 '+lockText(id));return;} if(d.gear){ if(state.gear.includes(id))return; if(state.money<d.price){SFX.err();toast("Can't afford that yet. Host a game.");return;} addMoney(-d.price,player.x,player.y,40);state.gear.push(id);spendTime('gear');if(d.deck){state.deck=id;state.deckLife[id]=deckLife(id);}SFX.buy();const t=bestTable().table;if(t){const dm=dims(t);sparkle(t.x+dm.w/2,t.y+dm.d/2,30);}toast(d.name+' is on the table.');refresh();renderShop();return; }
   if(state.money<d.price){SFX.err();toast("Can't afford that yet. Host a game.");return;}
   hold={id,rot:0,isNew:true,drag:false}; SFX.pick(); openShop(false);
-  toast(d.special?'Click the kitchen table to snap the topper on.':d.wall?'Click the back wall to hang it.':'Click the floor to drop it.  R rotates · Esc cancels'); }
+  toast(d.special?'Click the card table to snap the topper on.':d.wall?'Click the back wall to hang it.':'Click the floor to drop it.  R rotates · Esc cancels'); }
 
 // ===================== placement =====================
 const mouse={sx:0,sy:0,x:0,y:0,down:false,pending:null};
 function wallU(){const sd=wallSide('N');if(!sd)return null;const o=wallOrigin(sd),u=mouse.sx-o.x;return {u,top:o.y+u*(sd==='R'?.5:-.5)};}
-function ghostPos(){ const d=CATALOG[hold.id]; if(d.special){ const t=hover&&hover.id==='kitchen_table'?hover:state.items.find(i=>i.id==='kitchen_table'&&!i.topper&&mouse.x>=i.x-1&&mouse.x<i.x+3&&mouse.y>=i.y-1&&mouse.y<i.y+3); return {table:t&&!t.topper?t:null}; }
+function ghostPos(){ const d=CATALOG[hold.id]; if(d.special){ const t=hover&&CATALOG[hover.id]&&CATALOG[hover.id].topperable?hover:state.items.find(i=>CATALOG[i.id].topperable&&!i.topper&&mouse.x>=i.x-1&&mouse.x<i.x+3&&mouse.y>=i.y-1&&mouse.y<i.y+3); return {table:t&&!t.topper?t:null}; }
   if(d.wall){ const wu=wallU(); if(!wu)return {x:0,y:0,ok:false,hidden:true}; const x=Math.round(wu.u/16-d.w/2); let ok=true; for(let i=0;i<d.w;i++){ if(!WALL_FREE(x+i))ok=false; if(state.items.some(o=>o!==hold.item&&CATALOG[o.id].wall&&x+i>=o.x&&x+i<o.x+CATALOG[o.id].w))ok=false; } return {x,y:0,ok}; }
   const dm=dims({id:hold.id,rot:hold.rot}); const x=Math.round(mouse.x-dm.w/2), y=Math.round(mouse.y-dm.d/2); let ok=x>=0&&y>=0&&x+dm.w<=GX&&y+dm.d<=GY;
   if(ok){ if(d.rug){ ok=!state.items.some(o=>{if(o===hold.item||!CATALOG[o.id].rug)return false;const od=dims(o);return x<o.x+od.w&&x+dm.w>o.x&&y<o.y+od.d&&y+dm.d>o.y;}); }
@@ -844,16 +917,16 @@ function ghostPos(){ const d=CATALOG[hold.id]; if(d.special){ const t=hover&&hov
 function faceTable(it){ if(!CATALOG[it.id].seat)return; for(const t of tables()){const {w,d}=dims(t); const ax=it.x>=t.x&&it.x<t.x+w, ay=it.y>=t.y&&it.y<t.y+d;
   if(ax&&it.y===t.y-1)it.rot=0; else if(ax&&it.y===t.y+d)it.rot=2; else if(ay&&it.x===t.x-1)it.rot=3; else if(ay&&it.x===t.x+w)it.rot=1; } }
 function tryPlace(){ if(!hold)return false; const d=CATALOG[hold.id], gp=ghostPos();
-  if(d.special){ if(!gp.table){SFX.err();toast('The topper goes on the kitchen table.');return false;} gp.table.topper=true; addMoney(-d.price,gp.table.x+1,gp.table.y+1,40); gp.table.drop=0; SFX.buy();SFX.drop(); sparkle(gp.table.x+1,gp.table.y+1,30,26); hold=null; refresh(); return true; }
+  if(d.special){ if(!gp.table){SFX.err();toast('The topper snaps onto the card table.');return false;} gp.table.topper=true; addMoney(-d.price,gp.table.x+1,gp.table.y+1,40); spendTime('gear'); gp.table.drop=0; SFX.buy();SFX.drop(); sparkle(gp.table.x+1,gp.table.y+1,30,26); hold=null; refresh(); return true; }
   if(!gp.ok){SFX.err();if(gp.hidden)toast('That wall is behind the camera. Rotate the room (Q) to hang it.');return false;}
-  let it=hold.item; if(hold.isNew){ it={id:hold.id,x:gp.x,y:gp.y,rot:hold.rot}; if(d.light)it.lit=0; state.items.push(it); addMoney(-d.price,gp.x+.5,gp.y+.5,36); SFX.buy(); } else { it.x=gp.x;it.y=gp.y;it.rot=hold.rot; }
+  let it=hold.item; if(hold.isNew){ it={id:hold.id,x:gp.x,y:gp.y,rot:hold.rot}; if(d.light)it.lit=0; state.items.push(it); addMoney(-d.price,gp.x+.5,gp.y+.5,36); SFX.buy(); spendTime('furniture'); } else { it.x=gp.x;it.y=gp.y;it.rot=hold.rot; }
   if(hold.isNew||!hold.rotated)faceTable(it); if(it.id==='crate'||CATALOG[it.id].seat)state.items.filter(o=>CATALOG[o.id].seat&&o!==it).forEach(()=>{});
   if(CATALOG[it.id].table)state.items.forEach(faceTable);
   if(CATALOG[it.id].seat&&!tables().some(t=>seatsOf(t).includes(it)))setTimeout(()=>{floatText(it.x+.5,it.y+.5,34,'not at a table','#c9bfe0');toast('Chairs only count as seats (and add vibe) when they touch the table. Look for the glowing spots.');},350);
   it.drop=0; hold=null; setTimeout(()=>{SFX.drop();shakeT=.12; if(!d.wall)dust(it.x,it.y,gp.w||1,gp.d||1); if(d.light||d.music||hold===null&&d.price>=40)sparkle(it.x+.5,it.y+.5,20,12);},170);
   refresh(); return true; }
 function cancelHold(){ if(!hold)return; hold=null; SFX.rot(); }
-function sellItem(it){ const d=CATALOG[it.id]; if(night)return; const v=Math.floor(d.price/2)+(it.topper?20:0); state.items.splice(state.items.indexOf(it),1); addMoney(v,it.x+.5,it.y+.5,30); SFX.sell(); if(hold&&hold.item===it)hold=null; clearSel(); refresh(); }
+function sellItem(it){ const d=CATALOG[it.id]; if(night)return; spendTime('sell'); const v=Math.floor(d.price/2)+(it.topper?20:0); state.items.splice(state.items.indexOf(it),1); addMoney(v,it.x+.5,it.y+.5,30); SFX.sell(); if(hold&&hold.item===it)hold=null; clearSel(); refresh(); }
 function pickUp(it,drag){ if(night){toast("Not while the game's running!");return;} hold={id:it.id,rot:it.rot||0,item:it,isNew:false,drag}; clearSel(); SFX.pick(); }
 
 // selection action bar (works for mouse and touch)
@@ -880,11 +953,11 @@ function openUpgrade(it){ const d=CATALOG[it.id], ups=upgradePath(it.id), back=M
     <div style="text-align:center"><button id="bNope">Never mind</button></div>`;
   $('mbox').querySelectorAll('[data-pv]').forEach(e=>{try{const c=previewCanvas(e.dataset.pv);c.style.cssText='height:64px;image-rendering:pixelated';e.appendChild(c);}catch(_){}});
   const close=()=>{$('modal').hidden=true;$('mbox').className='box';};
-  $('mbox').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const k=b.dataset.u,cost=CATALOG[k].price-back; if(state.money<cost||!canSwap(it,k)){SFX.err();return;} close(); it.id=k;it.topper=false;it.drop=0;const dm=dims(it);addMoney(-cost,it.x+dm.w/2,it.y+dm.d/2,36);SFX.buy();sparkle(it.x+dm.w/2,it.y+dm.d/2,20,16);refresh();selectItem(it);});
+  $('mbox').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const k=b.dataset.u,cost=CATALOG[k].price-back; if(state.money>=cost&&canSwap(it,k))spendTime('upgrade'); if(state.money<cost||!canSwap(it,k)){SFX.err();return;} close(); it.id=k;it.topper=false;it.drop=0;const dm=dims(it);addMoney(-cost,it.x+dm.w/2,it.y+dm.d/2,36);SFX.buy();sparkle(it.x+dm.w/2,it.y+dm.d/2,20,16);refresh();selectItem(it);});
   $('bNope').onclick=close; SFX.pick(); $('modal').hidden=false; }
 function selectItem(it){ sel=it; const a=$('act'); a.innerHTML=''; actionsFor(it).forEach(([label,fn],i)=>{const b=document.createElement('button');b.textContent=label;if(i===0&&!/Move/.test(label))b.className='go';b.onclick=e=>{e.stopPropagation();fn();if(sel===it&&!/Upgrade|Rotate/.test(label))clearSel();};a.appendChild(b);}); a.style.display='flex'; positionSel(); }
 function positionSel(){ if(!sel)return; const dm=sel.id&&CATALOG[sel.id].wall?{w:CATALOG[sel.id].w,d:0}:dims(sel); const p=iso(sel.x+dm.w/2,sel.y+dm.d/2,sel.id&&CATALOG[sel.id].wall?50:44); const a=$('act'); a.style.left=clamp((p.x-view.x)*view.z*S,140,LW*S-140)+'px'; a.style.top=clamp((p.y-view.y)*view.z*S,70,LH*S-20)+'px'; }
-function searchCouch(it){ if(state.searched){toast('Already dug through the cushions tonight. Lint only.');return;} state.searched=true; const r=Math.random();
+function searchCouch(it){ if(state.searched){toast('Already dug through the cushions tonight. Lint only.');return;} state.searched=true; spendTime('search'); const r=Math.random();
   if(r<.7){const n=1+Math.floor(Math.random()*7);addMoney(n,it.x+1.5,it.y+.5,30);SFX.coin();toast(`Found $${n} in the couch cushions!`);} else {toast(pick(['Found a ticket stub from a game they lost in extra innings. Priceless.','Found a guitar pick, a AA battery and a single fry.','Found the remote! It belongs to a TV you no longer own.']));SFX.pick();} save(); }
 
 // ===================== input =====================
@@ -892,6 +965,7 @@ const keys={};
 addEventListener('keydown',e=>{ if(!started){ if(e.key==='Enter'||e.key===' ')start(); return; } const k=e.key.toLowerCase(); keys[k]=true;
   if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();
   if(!$('modal').hidden){ if(k==='enter')$('mbox').querySelector('[data-enter]:not([disabled])')?.click(); if(k==='escape')$('bNope')?.click(); return; }
+  if(k==='p'){setPause(!paused);return;}
   if(k==='b'||k==='tab')openShop(!$('shop').classList.contains('open'));
   if(k==='escape'){cancelHold();clearSel();openShop(false);}
   if(k==='r'&&hold&&CATALOG[hold.id].rot){hold.rot=(hold.rot+1)%4;hold.rotated=true;SFX.rot();}
@@ -912,7 +986,7 @@ cv.addEventListener('pointerdown',e=>{ if(!started)return; initAudio(); toBuf(e)
   if(mouse.x>=0&&mouse.y>=0&&mouse.x<GX&&mouse.y<GY)walkTo(mouse.x,mouse.y); });
 cv.addEventListener('pointerup',e=>{ toBuf(e); if(e.button===1||e.button===2)return; if(hold&&(hold.click||hold.drag)){ const was=hold; if(!tryPlace()&&was.drag&&!was.isNew){hold=null;} else if(hold)hold.click=false; }
   else if(mouse.pending){ const it=mouse.pending.it; if(it.fix||night)selectFix(it); else selectItem(it); } mouse.pending=null; });
-function cleanBath(){ if(player.busy>0)return; if(state.bath<15){toast('Spotless already. Go deal some cards.');return;}
+function cleanBath(){ if(player.busy>0)return; if(state.bath<15){toast('Spotless already. Go deal some cards.');return;} spendTime('clean');
   const go=()=>{player.busy=2.4;player.fv=[-1,0];toast('Scrub scrub scrub...');};
   if(Math.hypot(player.x-.5,player.y-6.5)<.9)go(); else if(!walkTo(.5,6.5,go)){SFX.err();toast("Can't reach the bathroom. Something is in the way.");} }
 function selectFix(it){ if(night&&!it.fix){toast("Not while the game's running!");return;} const a=actionsFor(it); if(a.length)selectItem(it); }
@@ -921,16 +995,17 @@ function nearItem(){ let best=null,bd=1.1; for(const it of solidItems()){const d
 $('bShop').onclick=()=>{initAudio();openShop(!$('shop').classList.contains('open'));}; $('bClose').onclick=()=>openShop(false);
 function newGame(){ wiping=true; try{localStorage.removeItem(SAVE);}catch(e){} location.reload(); }
 function newGameAsk(){ if(night||prep||!$('modal').hidden)return; cancelHold(); clearSel(); openShop(false);
-  $('mbox').innerHTML=`<h2 class="disp" style="text-align:center">NEW GAME?</h2><div class="q" style="text-align:center">Fold the whole thing and go back to one wobbly table and two milk crates. Your cash, furniture and regulars are gone for good.</div>
+  $('mbox').innerHTML=`<h2 class="disp" style="text-align:center">NEW GAME?</h2><div class="q" style="text-align:center">Fold the whole thing and go back to a fold-up card table and four milk crates. Your cash, furniture and regulars are gone for good.</div>
     <div style="text-align:center;margin-top:10px"><button class="big" id="bWipe" data-enter style="background:#ff6b8a;border-color:#ff6b8a">Start over</button> <button id="bNope">Keep playing</button></div>`;
   $('bWipe').onclick=()=>{ SFX.err(); newGame(); }; $('bNope').onclick=()=>{$('modal').hidden=true;$('mbox').className='box';};
   SFX.pick(); $('modal').hidden=false; }
 $('bNew').onclick=newGameAsk;
 $('bHost').onclick=()=>{initAudio();hostNight();}; $('bMusic').onclick=()=>{initAudio();toggleSound();};
 function toggleSound(){state.sound=!state.sound;if(master)master.gain.value=state.sound?.9:0;refresh();}
-$('bStart').onclick=start; $('goals').onclick=()=>{$('goals').classList.toggle('min');refresh();}; $('bRot').onclick=()=>{initAudio();setRot(VR+1);}; $('bZin').onclick=()=>zoomStep(1.5); $('bZout').onclick=()=>zoomStep(1/1.5);
+$('bStart').onclick=start; $('goals').onclick=e=>{ if(!e.target.closest('#goalsH'))return; state.goalsMin=!state.goalsMin; save(); refresh(); }; $('bRot').onclick=()=>{initAudio();setRot(VR+1);}; $('bZin').onclick=()=>zoomStep(1.5); $('bZout').onclick=()=>zoomStep(1/1.5);
 function start(){ if(started)return; initAudio(); started=true; startT=performance.now(); setTimeout(()=>{tone(60,.5,'sawtooth',.05);noise(.25,.05,4000);},500); $('title').hidden=true; SFX.vibe(); refresh(); shownMoney=0;
-  setTimeout(()=>toast('Welcome to 3B. Open the Shop (B) and make this dump a card room.',4200),400); }
+  setTimeout(()=>toast(state.hosted?`Back at ${clubName()}. Guests ring at 8. Shopping and cleaning take time (P pauses).`:'Welcome to 3B. The crew rings the bell at 8 PM. Open the Shop (B) and get ready. P pauses the clock.',4600),400);
+  if(state.legacy&&!state.named&&state.hosted>=3)setTimeout(()=>{ if(!night&&$('modal').hidden)nameClub(true); },5200); }
 
 // ===================== movement + pathing =====================
 function bfs(sx,sy,tx,ty,allowTarget){ sx=Math.floor(sx);sy=Math.floor(sy);tx=Math.floor(tx);ty=Math.floor(ty); const key=(x,y)=>x+y*GX, prev=new Map([[key(sx,sy),-1]]), q=[[sx,sy]];
@@ -1012,7 +1087,7 @@ function hostNight(){ if(night||hold||prep)return; clearSel(); openShop(false); 
   if(Math.min(s.seats,s.cap)<2){SFX.err();toast('You need at least 2 seats pulled up to the table.');return;}
   const cal=nextGameDay(); if(!cal)return;
   const n=Math.max(2,Math.min(s.seats,s.cap,Math.floor(state.rep)+cal.turnout-burnout(cal.nights)));
-  const can=c=>(!GUESTS[c.id].via||state.met[c.id])&&!(state.dealer&&state.dealer.id===c.id)&&!(state.poached[c.id]>0)&&!(state.debt[c.id]&&state.debt[c.id].dodging);
+  const can=c=>(!GUESTS[c.id].via||state.met[c.id])&&!(state.dealer&&state.dealer.id===c.id)&&!(state.poached[c.id]>0)&&!(state.debt[c.id]&&state.debt[c.id].dodging)&&!(state.barred&&state.barred[c.id]);
   let pool=CAST.filter(c=>can(c)&&!(state.sulk[c.id]>0)).sort(()=>Math.random()-.5).sort((a,b)=>state.bring.includes(b.id)-state.bring.includes(a.id)).slice(0,n); if(pool.length<2)pool=CAST.filter(can).sort(()=>Math.random()-.5).slice(0,2);
   const seats=s.seatItems.slice().sort(()=>Math.random()-.5).slice(0,pool.length);
   prep={s,guests:pool.slice(0,seats.length).map((L,i)=>({L,G:GUESTS[L.id],chair:seats[i]})),foods:new Set(state.lastPrep.foods),drinks:new Set(state.lastPrep.drinks),music:state.lastPrep.music||'punk',deck:state.deck,decks:state.gear.filter(x=>CATALOG[x].deck),rake:RAKES[state.lastPrep.rake]&&!RAKES[state.lastPrep.rake].locked?state.lastPrep.rake:'standard',stakes:STAKES[state.lastPrep.stakes]&&STAKES[state.lastPrep.stakes].rep<=state.rep?state.lastPrep.stakes:'friendly',bomb:!!state.lastPrep.bomb,cal,game:cal.game&&(s.cable||cal.local)?pick(GAMES):null,ppv:cal.ppv&&s.cable&&s.tv?{name:pick(FIGHTS),cost:30,buy:false}:null};
@@ -1047,13 +1122,20 @@ function startNight(){ const p=prep, cost=prepCost(); if(cost>state.money){SFX.e
   $('modal').hidden=true; $('mbox').className='box'; state.lastPrep={foods:[...p.foods],drinks:[...p.drinks],music:p.music,rake:p.rake,stakes:p.stakes,bomb:p.bomb}; state.deck=p.deck; if(cost)addMoney(-cost,player.x,player.y,40);
   const s=summary();
   const guests=p.guests.map((q,i)=>{ const ctx=prepCtx(q), r=computeMorale(q.G,ctx); return {L:q.L,G:q.G,chair:q.chair,m:r.m,notes:r.notes,comfort:ctx.comfort,x:11.5+(i%2),y:.4,delay:i*.7,path:null,sat:false,walk:0,alpha:0}; });
+  guests.forEach(q=>{ if((state.heat||0)>=1&&q.G.rules>.5){ const d=-Math.round(state.heat*2); q.m=Math.max(0,q.m+d); q.notes.unshift({d,text:'heard about the muscle you sent'}); } tiltStart(q); });
   s.morales=guests.map(q=>q.m); s.prepCost=cost; s.guestCount=guests.length; const res=computeNight(s,Math.random); const dl=state.dealer, mh=dl?dealerHands(dl.skill):6;
   const avgM=guests.reduce((a,q)=>a+q.m,0)/guests.length, hours=nightHours(avgM), hph=handsPerHour({dealerSkill:dl?dl.skill:null,speed:(s.speed||0)+(CATALOG[p.deck]&&CATALOG[p.deck].speed||0),bomb:p.bomb,distracted:p.game&&s.tv?guests.filter(q=>q.G.fan).length:0,players:guests.length});
   const cap=rakeCap(p.rake,p.stakes), sim=simulateRake({hands:Math.round(hours*hph),splash:guests.reduce((a,q)=>a+q.G.splash,0)/guests.length,pct:RAKES[p.rake].pct,cap,scale:STAKES[p.stakes].scale*(.6+guests.length*.08),bomb:p.bomb},Math.random);
   res.rake=Math.round(sim.rake*(state.rakeCut>0?.8:1)); const info={hours,hph,cap,sim,rake:p.rake,stakes:p.stakes,bomb:p.bomb};
   night={res,s,cost,info,cal:p.cal,game:p.game,music:s.music?p.music:null,dealer:dl,dealerAct:dl?dealerSpot(s.table,dl):null,mist:0,wins:{},t:0,phase:'arrive',guests,hands:0,maxHands:mh,handT:0,paid:0,pot:0,board:null,boardT:0,fast:false,quotes:[],creditAt:guests.length>=3&&Math.random()<.4?3:-1,floorAt:guests.length>=3?[2+Math.floor(Math.random()*3)].concat(Math.random()<.3?[5]:[]):[],floor:null}; prep=null;
+  // Paper cards never survive a real night (owner, 2026-12-14): the game ends early and the player learns to buy plastic.
+  if(!state.legacy&&CATALOG[p.deck]&&CATALOG[p.deck].paper){ night.paperAt=Math.max(2,Math.floor(mh/2)); night.floorAt=night.floorAt.filter(h=>h<night.paperAt); if(night.creditAt>=night.paperAt)night.creditAt=-1; }
   $('bHost').disabled=true;$('bShop').disabled=true; toast('Doorbell! The crew is here.  (Space to fast-forward)');
-  guests.forEach(q=>{ const db=state.debt[q.L.id]; if(db){ addMoney(db.amt,q.x,q.y,40); night.quotes.push(`${q.L.name} squared up the $${db.amt} they owed you.`); q.m=Math.min(100,q.m+4); delete state.debt[q.L.id]; } }); }
+  guests.forEach(q=>{ const db=state.debt[q.L.id]; if(!db)return; const rel=q.G.rel, r=Math.random();
+    if(db.workoff){ const pay=Math.min(db.amt,Math.max(5,Math.round((CREDIT[night.info.stakes]||20)*.25))); db.amt-=pay; addMoney(pay,q.x,q.y,40); night.quotes.push(`${q.L.name} dealt a down and ran snacks to work off the sheet: $${pay} off${db.amt>0?`, $${db.amt} to go`:', all square'}.`); if(db.amt<=0)delete state.debt[q.L.id]; return; }
+    if(r<rel){ addMoney(db.amt,q.x,q.y,40); night.quotes.push(`${q.L.name} squared up the $${db.amt} they owed you.`); q.m=Math.min(100,q.m+4); delete state.debt[q.L.id]; }
+    else if(r<rel+.3){ const part=Math.max(1,Math.round(db.amt*(.3+Math.random()*.3))); db.amt-=part; addMoney(part,q.x,q.y,40); night.quotes.push(`${q.L.name} handed you $${part} with an apology. Still owes $${db.amt}.`); }
+    else { night.quotes.push(`${q.L.name} sat down like they don't owe you $${db.amt}.`); q.m=Math.max(0,q.m-3); } }); }
 function startTrip(q){ const p=bfs(q.chair.x+.5,q.chair.y+.5,0,6,false); if(!p){q.m=Math.max(0,q.m-4);q.notes.unshift({d:-4,text:"couldn't get to the bathroom"});say(q,"can't even get to the bathroom");return;}
   p.shift(); q.trip='go';q.sat=false;q.path=p; say(q,pick(['deal me out one hand','nature calls','be right back']),1400); }
 function tripStep(q,dt){
@@ -1063,7 +1145,7 @@ function tripStep(q,dt){
   else { q.trip=null;q.sat=true;q.walk=0;const c=chairSeatPos(q.chair);q.x=c.x;q.y=c.y;const f=frontVec(q.chair);facing(q,f[0],f[1]); } }
 function nightLines(s){ const L=['who dealt this garbage?','raise. no wait. call.',"I'm card dead, bro",'anybody got change for a fifty?','chop it?','ship it!!','one more orbit, then I gotta go','rivered AGAIN','Ziggy, you still owe me twenty','straddle!','is it on me?','I had outs!'];
   if(s.comforts.includes(0))L.push('this crate is leaving a waffle print','my legs are asleep');
-  if(s.table&&!s.table.topper&&s.table.id==='kitchen_table')L.push('the cards keep sliding off the table');
+  if(s.table&&!s.table.topper&&CATALOG[s.table.id].topperable)L.push('the cards keep sliding off the table');
   if(s.light<3)L.push('is that a 6 or a 9?','who can even see their cards?'); if(!s.music)L.push("it's library-quiet in here"); else L.push('this song RULES','turn it up!');
   if(s.tv)L.push("what's the score?"); if(night&&night.game)L.push('he was SAFE','my parlay is still alive','what inning is it?'); if(s.roaches)L.push('uh. something just ran over my foot'); if(s.cold)L.push('grabbing a cold one');
   if(s.comforts.includes(4))L.push('is this chair... breathing?'); if(s.table&&s.table.id==='poker_table')L.push('now THIS is a table'); if(state.items.some(i=>i.id==='neon_ace'))L.push('that sign is SICK'); return L; }
@@ -1104,17 +1186,18 @@ function rivalEvent(){ const d=state.dealer; if(!d)return; state.rivalDone=true;
   $('bLet').onclick=()=>{ takes.forEach(c=>state.poached[c.id]=3); state.rep=Math.max(2,state.rep-1.5); SFX.err(); done(d.name+' is out. You are dealing again.'); };
   $('bMatch').onclick=()=>{ state.rakeCut=3; SFX.pick(); done(d.name+' is out. Rake is cut for 3 nights and you are dealing again.'); };
   SFX.err(); $('modal').hidden=false; }
-function askCredit(){ const n=night, c=n.guests.filter(q=>q.sat&&!q.trip&&!state.debt[q.L.id]); if(c.length<2)return false;
+function askCredit(){ const n=night, c=n.guests.filter(q=>q.sat&&!q.trip&&!q.out&&!(state.debt[q.L.id]&&state.debt[q.L.id].amt>=CREDIT[n.info.stakes]*2)); if(c.length<2)return false;
   const q=c.slice().sort((a,b)=>(n.wins[a.L.id]||0)-(n.wins[b.L.id]||0)+(b.G.splash-a.G.splash)*.5)[0], amt=CREDIT[n.info.stakes];
   n.phase='floor'; n.fast=false; say(q,'I am busto',2400); SFX.err();
   setTimeout(()=>{ if(!night||night!==n)return;
     $('mbox').className='box';
-    $('mbox').innerHTML=`<h2 class="disp">OUT OF CASH</h2><p style="font-size:14px;line-height:1.5">${q.L.name} just lost the last of it and waves you over. "Spot me $${amt}? I'm good for it. You know I'm good for it."</p>
+    const asks=Math.random()<.55||q.G.rel<.5;
+    $('mbox').innerHTML=`<h2 class="disp">${asks?'OUT OF CASH':'BUSTED'}</h2><p style="font-size:14px;line-height:1.5">${asks?`${q.L.name} just lost the last of it and waves you over. "Spot me $${amt}? I'm good for it. You know I'm good for it."`:`${q.L.name} just lost the last of it, says nothing, and starts putting on a jacket. You could offer to put them on the sheet for $${amt}.`}</p><div class="q">${q.L.name} is <b>${relOf(q.L.id)[1].toLowerCase()}</b>${state.debt[q.L.id]?` and already owes you $${state.debt[q.L.id].amt}`:''}.</div>
       <div class="q">If ${q.L.name} leaves, the game gets short-handed and breaks early. Credit keeps it going about an hour longer, and that hour gets raked.</div>
       <div class="opts" style="flex-direction:column;margin-top:8px"><button class="opt" style="max-width:none;font-size:13px;padding:8px 11px" id="bLend">Put ${q.L.name} on the books for $${amt}<small>The game runs longer. They may pay you back next time, or dodge you until they can.</small></button>
       <button class="opt" style="max-width:none;font-size:13px;padding:8px 11px" id="bNoLend">Cash only. Sorry.<small>${q.L.name} goes home sore and the night ends a little early.</small></button></div>`;
     const go=()=>{$('modal').hidden=true;$('mbox').className='box';n.phase='play';n.handT=1.4;};
-    $('bLend').onclick=()=>{ addMoney(-amt,q.x,q.y,50); state.debt[q.L.id]={amt,dodging:false,dodges:0}; const ex=simulateRake({hands:Math.round(n.info.hph*CREDIT_EXTRA_HOURS),splash:n.guests.reduce((a,g)=>a+g.G.splash,0)/n.guests.length,pct:.10,cap:n.info.cap,scale:STAKES[n.info.stakes].scale*(.6+n.guests.length*.08),bomb:n.info.bomb},Math.random);
+    $('bLend').onclick=()=>{ addMoney(-amt,q.x,q.y,50); addDebt(q.L.id,amt); const ex=simulateRake({hands:Math.round(n.info.hph*CREDIT_EXTRA_HOURS),splash:n.guests.reduce((a,g)=>a+g.G.splash,0)/n.guests.length,pct:.10,cap:n.info.cap,scale:STAKES[n.info.stakes].scale*(.6+n.guests.length*.08),bomb:n.info.bomb},Math.random);
       n.res.rake+=ex.rake; n.info.hours+=CREDIT_EXTRA_HOURS; n.info.sim.hands+=ex.hands; n.info.sim.capped+=ex.capped; n.info.credit={name:q.L.name,amt,extra:ex.rake}; q.m=Math.min(100,q.m+8); q.notes.unshift({d:8,text:'you put them on the books'}); say(q,'you are a prince',2200); SFX.coin(); go(); };
     $('bNoLend').onclick=()=>{ const cut=Math.round(n.res.rake*.1); n.res.rake-=cut; n.info.hours=Math.max(2,n.info.hours-.5); q.m=Math.max(0,q.m-10); q.notes.unshift({d:-10,text:'went broke and you would not spot them'}); say(q,'cold. real cold.',2200); SFX.pick(); go(); };
     $('modal').hidden=false; },1000);
@@ -1150,14 +1233,19 @@ function updateNight(dt){ const n=night; if(n.fast)dt*=5; n.t+=dt; if(n.phase!==
   if(n.phase==='arrive'){ let all=true; for(const q of n.guests){ if(n.t<q.delay){all=false;continue;} if(q.alpha===0){SFX.door();q.alpha=1;q.path=bfs(q.x,q.y,q.chair.x,q.chair.y,true)||[[q.chair.x+.5,q.chair.y+.5]]; if(Math.random()<.6)say(q,pick(['yo!','deal me in','I brought chips. the potato kind.','smells like... home?','who\'s ready to lose?','sorry I\'m late, the train']));}
       if(!q.sat){ all=false; if(q.path.length){const [tx,ty]=q.path[0];const dx=tx-q.x,dy=ty-q.y,L=Math.hypot(dx,dy); if(L<.08)q.path.shift(); else{q.x+=dx/L*3.6*dt;q.y+=dy/L*3.6*dt;facing(q,dx,dy);q.walk+=dt*5;} } else { q.sat=true;q.walk=0;const f=frontVec(q.chair);facing(q,f[0],f[1]);const c=chairSeatPos(q.chair);q.x=c.x;q.y=c.y;SFX.pick(); } } }
     if(all||n.t>14){ n.guests.forEach(q=>{if(!q.sat){q.sat=true;q.alpha=1;const c=chairSeatPos(q.chair);q.x=c.x;q.y=c.y;const f=frontVec(q.chair);facing(q,f[0],f[1]);}}); n.phase='play'; n.handT=.6; } }
-  else if(n.phase==='play'){ n.handT-=dt; n.boardT-=dt; if(n.handT<=0){ if(n.hands>=n.maxHands){n.phase='leave';n.t=0;return;} if(n.creditAt===n.hands){n.creditAt=-1;if(askCredit())return;} if(n.floorAt.includes(n.hands)){n.floorAt=n.floorAt.filter(h=>h!==n.hands);if(callFloor())return;} if(n.dealer&&n.mist<2&&n.hands>0&&n.lastMist!==n.hands&&Math.random()<dealerMistakeChance(n.dealer.skill)){n.lastMist=n.hands;if(callFloor(true))return;}
+  else if(n.phase==='play'){ n.handT-=dt; n.boardT-=dt; if(n.handT<=0){ if(n.paperAt!=null&&n.hands>=n.paperAt){paperFail(n);return;} if(tiltCheck(n))return; if(n.hands>=n.maxHands){n.phase='leave';n.t=0;return;} if(n.creditAt===n.hands){n.creditAt=-1;if(askCredit())return;} if(n.floorAt.includes(n.hands)){n.floorAt=n.floorAt.filter(h=>h!==n.hands);if(callFloor())return;} if(n.dealer&&n.mist<2&&n.hands>0&&n.lastMist!==n.hands&&Math.random()<dealerMistakeChance(n.dealer.skill)){n.lastMist=n.hands;if(callFloor(true))return;}
       const sd=dealShowdown(n.guests.length,Math.random); n.board=sd.board; n.boardT=1.7; n.hands++; n.handT=1.9; n.pot=rnd(8,30); SFX.card(); setTimeout(()=>SFX.card(),90); setTimeout(()=>{SFX.chips();},500);
-      const w=n.guests[sd.winners[0]]; n.wins[w.L.id]=(n.wins[w.L.id]||0)+1; if(n.dealerAct&&Math.random()<.3)say(n.dealerAct,pick(['pot is right','seat open!','ante up','blinds, please','cards in the air']),1500); n.guests.forEach(q=>q.m=Math.max(0,Math.min(100,q.m+(q===w?5:-1)))); if(Math.random()<.4){const c=n.guests.filter(q=>q.sat&&!q.trip&&q!==w); if(c.length)startTrip(pick(c));}
+      let w=n.guests[sd.winners[0]]; if(w.out)w=pick(n.guests.filter(q=>!q.out))||w; tiltHand(n,w,n.pot>=22||/full|Quad|flush|Straight/.test(sd.name)); n.wins[w.L.id]=(n.wins[w.L.id]||0)+1; if(n.dealerAct&&Math.random()<.3)say(n.dealerAct,pick(['pot is right','seat open!','ante up','blinds, please','cards in the air']),1500); n.guests.forEach(q=>q.m=Math.max(0,Math.min(100,q.m+(q===w?5:-1)))); if(Math.random()<.4){const c=n.guests.filter(q=>q.sat&&!q.trip&&q!==w); if(c.length)startTrip(pick(c));}
       say(w,sd.winners.length>1?'chop it up':sd.name+'!',1700);
       const others=n.guests.filter(q=>q!==w); if(others.length&&Math.random()<.75)setTimeout(()=>night&&say(pick(others),pick(nightLines(n.s))),700);
       const share=n.hands===n.maxHands?n.res.rake-n.paid:Math.round(n.res.rake/n.maxHands); n.paid+=share; const dm=dims(n.s.table); setTimeout(()=>{ if(!night)return; floatText(n.s.table.x+dm.w/2,n.s.table.y+dm.d/2,48,'+$'+share,'#7dffb0'); SFX.coin(); const p=iso(n.s.table.x+dm.w/2,n.s.table.y+dm.d/2,30); for(let i=0;i<5;i++)parts.push({x:p.x,y:p.y,vx:rnd(-30,30),vy:rnd(-70,-30),g:160,life:.7,t:0,col:'#ffd166',type:'coin',size:1.6}); },900);
       if(sd.name.match(/full|Quad|flush/)&&!n.quotes.includes(sd.name))n.quotes.push(`${w.L.name} showed ${sd.name.toLowerCase()} and would not shut up about it.`); } }
   else if(n.phase==='leave'){ n.guests.forEach(q=>q.alpha=Math.min(q.alpha,Math.max(0,1-n.t*1.5))); if(n.t>.8)endNight(); } }
+function paperFail(n){ const frac=n.hands/n.maxHands, why=pick(['Somebody knocked a beer across the whole deck.','The cards are so bent and sticky nobody can shuffle them.','The jack of clubs has a crease you can see from the couch. Everybody knows where it is.','Two cards went missing and the rest are soaked in pizza grease.']);
+  n.paperFailed=why; n.res.rake=n.paid; n.info.hours=Math.max(1,Math.round(n.info.hours*frac*2)/2); n.info.sim.hands=Math.max(1,Math.round(n.info.sim.hands*frac)); n.guests.forEach(q=>q.m=Math.max(0,q.m-8));
+  SFX.err(); toast('The paper deck gave out. Game over, way early.'); const a=pick(n.guests); say(a,pick(['these cards are DONE','ugh, the deck is toast','we\'re playing with a wet napkin']),2200);
+  const b=n.guests.find(q=>q!==a); if(b)setTimeout(()=>night&&say(b,pick(['get plastic next time','I\'m out, see you next week','this is why we can\'t have nice things']),2000),800);
+  n.board=null; n.pot=0; n.phase='leave'; n.t=-1.6; }
 const face=m=>`<span class="dot" style="background:${m>=70?'#7dffb0':m>=40?'#ffd166':'#ff7a7a'}"></span>`;
 function endNight(){ const n=night,r=n.res,s=n.s; night=null; bubbles.length=0;
   const tips=n.guests.reduce((a,q)=>a+tipFor(q.G,q.m,q.comfort),0), total=r.rake+tips; addMoney(total);
@@ -1174,13 +1262,17 @@ function endNight(){ const n=night,r=n.res,s=n.s; night=null; bubbles.length=0;
   { const dk=state.deck; if(dk&&state.gear.includes(dk)){ if(state.deckLife[dk]==null)state.deckLife[dk]=deckLife(dk); let why=''; if(deckLife(dk)>1&&Math.random()<.12){state.deckLife[dk]=0;why=pick(DECK_ACCIDENTS)+' ';} else state.deckLife[dk]--;
       if(state.deckLife[dk]<=0){ state.gear.splice(state.gear.indexOf(dk),1); delete state.deckLife[dk]; brought.push(why+'The '+CATALOG[dk].name.toLowerCase()+' is finished. '+(state.gear.some(x=>CATALOG[x].deck)?'You still have another deck.':'Buy cards before the next game.')); state.deck=state.gear.filter(x=>CATALOG[x].deck).pop()||null; }
       else if(state.deckLife[dk]===1)brought.push('The '+CATALOG[dk].name.toLowerCase()+' has one more night in it.'); } }
+  { const wf=!state.legacy&&WINDFALLS.find(w=>w.after===state.hosted+1&&!(state.windfalls||[]).includes(w.id)); if(wf){ state.windfalls=(state.windfalls||[]).concat(wf.id); addMoney(wf.amt); brought.unshift(wf.text+' +$'+wf.amt+'. '+windfallHint()); } }
   if(n.info.credit)brought.push(`Credit: ${n.info.credit.name} owes you $${n.info.credit.amt}. The extra hour raked $${n.info.credit.extra}.`);
   for(const id in state.debt){ const db=state.debt[id], nm=CAST.find(c=>c.id===id).name; if(n.info.credit&&CAST.find(c=>c.name===n.info.credit.name).id===id){ db.dodging=Math.random()>CREDIT_REPAY_CHANCE; continue; }
-    if(db.dodging){ db.dodges++; if(db.dodges>=CREDIT_MAX_DODGES){ brought.push(`${nm} never came up with the $${db.amt}. You wrote it off, and they are showing their face again.`); delete state.debt[id]; } else if(Math.random()<.45){ db.dodging=false; brought.push(`Word is ${nm} has your money and will be at the next game.`); } else if(db.dodges===1)brought.push(`${nm} did not show. Still owes you $${db.amt} and is ducking you.`); } }
+    if(db.since==null)db.since=state.day; if(db.promise!=null&&state.day>=db.promise&&!n.guests.some(q=>q.L.id===id)){ if(Math.random()<GUESTS[id].rel+.2){ addMoney(db.amt); brought.push(`${nm} paid the $${db.amt} on the day they said. Good for it.`); delete state.debt[id]; continue; } db.promise=null; db.dodging=true; brought.push(`${nm}'s payday came and went. No money, no text.`); }
+    if(db.dodging&&GUESTS[id].rel<.5&&db.dodges>=1&&!db.ghost&&Math.random()<.5){ db.ghost=true; brought.push(`${nm} blocked your number. They're ghosting you over $${db.amt}.`); }
+    if(db.dodging&&!db.ghost){ db.dodges++; if(db.dodges>=CREDIT_MAX_DODGES){ brought.push(`${nm} never came up with the $${db.amt}. You wrote it off, and they are showing their face again.`); delete state.debt[id]; } else if(Math.random()<.45){ db.dodging=false; brought.push(`Word is ${nm} has your money and will be at the next game.`); } else if(db.dodges===1)brought.push(`${nm} did not show. Still owes you $${db.amt} and is ducking you.`); } }
+  state.heat=Math.max(0,(state.heat||0)-.25); if(state.heat>=5&&Math.random()<.2){ addMoney(-100); state.heat-=1.5; brought.unshift('The landlord heard some things about your game. $100 to keep it quiet.'); }
   if(state.plan&&n.cal)state.plan.done.push(n.cal.idx); state.day++; if(state.day%7===0)state.plan=null; payBills().forEach(b=>brought.push(b));
   n.offer=offer; n.brought=brought; n.dtips=dtips;
   state.hosted++; state.night++; state.searched=false; $('bHost').disabled=false;$('bShop').disabled=false; SFX.vibe(); confetti();
-  const q=n.quotes.slice(0,1).concat(r.notes).concat(n.brought); if(n.dealer){q.push(`${n.dealer.name} dealt ${n.info.sim.hands} hands, made ${n.mist} mistake${n.mist===1?'':'s'} and took home $${n.dtips} in tips.`); if(state.dealer&&state.dealer.nights>=2)q.push(`${n.dealer.name} has been talking the game up.`);}
+  const q=n.quotes.slice(0,1).concat(r.notes).concat(n.brought); if(n.paperFailed){ q.unshift(n.paperFailed+' The paper deck could not make it through the night, so everybody went home early.'+(state.paperLessons?'':' Plastic cards last about six nights. They are in the shop under Cards & chips.')); state.paperLessons=(state.paperLessons||0)+1; } if(n.dealer){q.push(`${n.dealer.name} dealt ${n.info.sim.hands} hands, made ${n.mist} mistake${n.mist===1?'':'s'} and took home $${n.dtips} in tips.`); if(state.dealer&&state.dealer.nights>=2)q.push(`${n.dealer.name} has been talking the game up.`);}
   if(!s.music)q.push('"Great game. Weirdly quiet." Maybe get some tunes.'); if(s.roaches)q.push('A roach got more action than Ziggy.'); if(state.bath>60)q.push('The bathroom has become a situation. Mop it before the next game.');
   if(happy>sad)q.push('Word is spreading. More people will show next time.'); if(n.guests.length>=s.cap&&s.cap<9)q.push('Every seat was full. Time for a bigger table?');
   $('mbox').className='box wide';
@@ -1265,7 +1357,7 @@ function itemParts(it){ const fixed=it.fix?FIX[it.fix]:null, raw=fixed?fixed.par
   return raw.map(p=>{const b=rotBox(p,W,D,r); return {...p,x0:it.x+b.x,y0:it.y+b.y,x1:it.x+b.x+b.w,y1:it.y+b.y+b.d,z0:p.z,z1:p.z+(p.h||0),bw:b.w,bd:b.d};}); }
 function drawItem(c,it,preview,sitter){ const d=it.fix?null:CATALOG[it.id]; const dz=it.drop!=null&&it.drop<1?dropZ(it.drop):0; c.save(); if(dz)c.translate(0,-dz);
   if(d&&d.rug){ const dm=dims(it); c.save();topXf(c,it.x,it.y,0); const w=dm.w*16,h=dm.d*16; if(RUGVIS[it.id]){RUGVIS[it.id](c,w,h);} else if(d.pal){const [a1,a2,a3]=d.pal;R(c,1,1,w-2,h-2,a3);R(c,2.5,2.5,w-5,h-5,a1);c.strokeStyle=a2;c.lineWidth=1;c.strokeRect(4.5,4.5,w-9,h-9);for(let u=8;u<w-8;u+=8)for(let v=8;v<h-8;v+=8){R(c,u,v,2,2,a2);} if(w>40&&h>40){c.fillStyle=a2;c.beginPath();c.moveTo(w/2,h/2-9);c.lineTo(w/2+13,h/2);c.lineTo(w/2,h/2+9);c.lineTo(w/2-13,h/2);c.fill();heart(c,w/2,h/2-.5,3.5,a1);}} else if(it.id==='rug_ugly'){R(c,1,1,w-2,h-2,'#c9772e');for(let u=1;u<w-2;u+=6)for(let v=1;v<h-2;v+=6){R(c,u,v,3,3,'#e8c547');R(c,u+3,v+3,3,3,'#7a3fd0');}c.strokeStyle='#5a2e12';c.lineWidth=1;c.strokeRect(1,1,w-2,h-2);} else {R(c,1,1,w-2,h-2,'#8e1f35');R(c,3,3,w-6,h-6,'#f0d9a8');R(c,4.5,4.5,w-9,h-9,'#a52a42');c.fillStyle='#f0d9a8';c.beginPath();c.moveTo(w/2,h/2-7);c.lineTo(w/2+10,h/2);c.lineTo(w/2,h/2+7);c.lineTo(w/2-10,h/2);c.fill();heart(c,w/2,h/2-.5,3,'#8e1f35');for(let u=7;u<w-7;u+=5){R(c,u,6,2,2,'#ffd166');R(c,u,h-8,2,2,'#ffd166');}} c.restore(); c.restore(); return; }
-  let ps=itemParts(it); if(it.fix&&!wallSide('W')&&it.x===0)ps=ps.filter(p=>p.z<40); if(it.id==='kitchen_table'&&!it.topper&&!state.gear.length)ps=ps.filter(p=>!p.fn);
+  let ps=itemParts(it); if(it.fix&&!wallSide('W')&&it.x===0)ps=ps.filter(p=>p.z<40); if(!it.fix&&CATALOG[it.id].topperable&&!it.topper&&!state.gear.length)ps=ps.filter(p=>!p.fn);
   let order=topo(ps);
   if(sitter){ const f=rotVec(frontVec(it),VR), camFacing=f[0]===1||f[1]===1; const backs=order.filter(p=>p.tag==='back'), rest=order.filter(p=>p.tag!=='back'); order=camFacing?[...backs,...rest,'S']:[...rest,'S',...backs]; }
   if(!preview&&!d?.wall&&!(it.fix==='bucket')){ const dm=dims(it); c.fillStyle='rgba(0,0,0,.2)'; const a=iso(it.x+dm.w/2,it.y+dm.d/2,0); c.beginPath();c.ellipse(a.x,a.y+1,(dm.w+dm.d)*7.5,(dm.w+dm.d)*3.6,0,0,7);c.fill(); }
@@ -1323,6 +1415,8 @@ function render(dt){ timeNow=performance.now(); const bg=bgs[VR]||(bgs[VR]=build
     if(d.special){ if(gp.table){const t=gp.table;g.globalAlpha=.75;ORG.x=t.x;ORG.y=t.y;const sg=state.gear;state.gear=[];tableTop(g,{topper:true},octPts(-.22,-.22,2.22,2.22,.7),octPts(.05,.05,1.95,1.95,.55),1,1);state.gear=sg;ORG.x=ORG.y=0;g.globalAlpha=1;} else {g.globalAlpha=.8;const sx=CAM.ox,sy=CAM.oy,svr=VR;VR=0;CAM.ox=mouse.sx;CAM.oy=mouse.sy-30;const sg=state.gear;state.gear=[];tableTop(g,{topper:true},octPts(-1.22,-1.22,1.22,1.22,.7),octPts(-.95,-.95,.95,.95,.55),0,0);state.gear=sg;CAM.ox=sx;CAM.oy=sy;VR=svr;g.globalAlpha=1;} }
     else if(d.wall){ g.save();if(wallXf(g,'N')){g.fillStyle=gp.ok?'rgba(125,255,176,.25)':'rgba(255,90,90,.35)';g.fillRect(gp.x*16,8,d.w*16,28);}g.restore(); wallItem(g,{id:hold.id,x:gp.x},.85); }
     else { poly(g,[iso(gp.x,gp.y),iso(gp.x+gp.w,gp.y),iso(gp.x+gp.w,gp.y+gp.d),iso(gp.x,gp.y+gp.d)],gp.ok?'rgba(125,255,176,.35)':'rgba(255,90,90,.4)',gp.ok?'#7dffb0':'#ff5a5a'); g.globalAlpha=.8; g.save();g.translate(0,-4+Math.sin(timeNow/150)*1.2); drawItem(g,{id:hold.id,x:gp.x,y:gp.y,rot:hold.rot,topper:hold.item&&hold.item.topper},true); g.restore(); g.globalAlpha=1; } }
+  // tilt meters over seated players
+  if(night&&night.phase!=='arrive')for(const q of night.guests){ if(!q.sat||q.out||!(q.tilt>=30))continue; const p=iso(q.x,q.y,40), t=Math.min(1,q.tilt/100), hot=q.tilt>=80; g.fillStyle='#000a'; g.fillRect(p.x-7,p.y-1,14,3); g.fillStyle=t>.8?(Math.sin(timeNow/90)>0?'#ff3355':'#ffb020'):t>.55?'#ff7a3a':'#ffd166'; g.fillRect(p.x-6.5,p.y-.5,13*t,2); if(hot){ g.fillStyle='#ff5a3a'; g.fillRect(p.x+8,p.y-3,1,4); g.fillRect(p.x+8,p.y+2,1,1);} }
   // particles
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;if(p.t>p.life){parts.splice(i,1);continue;}p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const k=1-p.t/p.life;g.globalAlpha=Math.min(1,k*1.6);g.fillStyle=p.col;
     if(p.type==='star'){const s=p.size*k+.4;g.fillRect(p.x-s,p.y-.4,s*2,.8);g.fillRect(p.x-.4,p.y-s,.8,s*2);} else if(p.type==='puff'){g.beginPath();g.arc(p.x,p.y,p.size*(1.6-k),0,7);g.fill();}
@@ -1364,17 +1458,21 @@ cv.addEventListener('pointermove',e=>{ if(ptrs.has(e.pointerId))ptrs.set(e.point
 const endPtr=e=>{ptrs.delete(e.pointerId); if(ptrs.size<2)pinch=null; pan=null;};
 cv.addEventListener('pointerup',endPtr,true); cv.addEventListener('pointercancel',endPtr,true);
 // ===================== time of day (light planning pressure; nothing happens at 8 PM yet) =====================
-const TOD_START=12*60, TOD_GAME=20*60, TOD_RATE=1; // game minutes per real second while the room is idle
+const TOD_START=12*60, TOD_GAME=20*60, TOD_RATE=1.5; // game minutes per real second while the room is idle
 let todShown='', todNudged=-1;
 function fmtTod(m){ m=Math.floor(m)%(24*60); const h=Math.floor(m/60), mm=m%60; return ((h+11)%12+1)+':'+String(mm).padStart(2,'0')+(h<12?' AM':' PM'); }
-function clockTick(dt){ if(state.todDay!==state.day){ state.todDay=state.day; state.tod=TOD_START; }
+function clockTick(dt){
+  // keep the clock on a planned game day: plan the week first, then skip ahead to the next night you are hosting
+  if(started&&!night&&!prep&&!hold&&$('modal').hidden){ const wk=Math.floor(state.day/7); if(!state.plan||state.plan.week!==wk||!state.plan.host){ openPlanner(); return; } const pl=state.plan, today=state.day%7; if(!pl.host.includes(today)||pl.done.includes(today)){ nextGameDay(); return; } }
+  if(state.todDay!==state.day){ state.todDay=state.day; state.tod=TOD_START; }
   const played=!!(state.plan&&state.plan.done&&state.plan.done.includes(state.day%7));
-  if(!night&&!played&&started&&$('modal').hidden) state.tod=Math.min(TOD_GAME,(state.tod||TOD_START)+dt*TOD_RATE);
+  if(!night&&!played&&started&&$('modal').hidden&&!paused) state.tod=Math.min(TOD_GAME,(state.tod||TOD_START)+dt*TOD_RATE);
+  if(!night&&!played&&started&&state.tod>=TOD_GAME&&state.bellDay!==state.day&&$('modal').hidden&&!hold){ state.bellDay=state.day; doorbell(); }
   const m=night?TOD_GAME+Math.min(5*60,(night.t||0)*6):played?27*60:state.tod, sub=night?'game on':played?'after hours':m<17*60?'afternoon':m<TOD_GAME-30?'evening':'guests soon';
   const key=fmtTod(m)+sub; if(key===todShown)return; todShown=key;
-  $('clkT').textContent=fmtTod(m); $('clkS').textContent=sub; $('clock').title=fmtTod(m)+', '+sub+'. Guests usually roll in around 8 PM.'; $('clock').classList.toggle('late',!night&&!played&&m>=TOD_GAME-30);
+  $('clkT').textContent=fmtTod(m); $('clkS').textContent=sub; $('clock').title=fmtTod(m)+', '+sub+'. The crew rings the bell at 8 PM, ready or not. Shopping, cleaning and selling all take time.'; $('clock').classList.toggle('late',!night&&!played&&m>=TOD_GAME-30);
   const hh=(m/60)%12, mi=m%60; $('clkH').style.transform=`rotate(${hh*30}deg)`; $('clkM').style.transform=`rotate(${mi*6}deg)`;
-  if(!night&&!played&&m>=TOD_GAME-30&&todNudged!==state.day){ todNudged=state.day; toast('Almost 8. Guests usually roll in around now. Host whenever you are ready.',3600); } }
+  if(!night&&!played&&m>=TOD_GAME-30&&todNudged!==state.day){ todNudged=state.day; toast('Almost 8. The crew rings the bell at 8 sharp, ready or not. (P pauses the clock.)',3600); } }
 // ===================== loop =====================
 let last=performance.now(), roachT=8;
 function tick(now){ const dt=Math.min(.05,(now-last)/1000); last=now;
@@ -1389,6 +1487,113 @@ function tick(now){ const dt=Math.min(.05,(now-last)/1000); last=now;
 // logo
 (function(){const c=$('logo').getContext('2d');R(c,4,1,18,24,'#f4ead8');R(c,5,2,16,22,'#fff');heart(c,13,13,7,'#ff4f8b');R(c,10,10,2,2,'#140e1e');R(c,14,10,2,2,'#140e1e');R(c,11,15,1,2,'#140e1e');R(c,13,15,1,2,'#140e1e');R(c,15,15,1,2,'#140e1e');R(c,6,3,2,3,'#ff4f8b');})();
 state.tier=vibeTier(computeVibe(summary())); state.items.forEach(i=>{delete i.drop;delete i.lit;}); refresh(); shownMoney=state.money; $('money').textContent='$'+state.money;
+// ===================== club name, save backup, menu, pause =====================
+function clubName(){ return state.club||'The Home Game'; }
+const CLUB_IDEAS=['The Back Room','The Quarter Pot','3B After Dark','The Felt Shack','Late Bus Poker','The Tuesday Club','Card Table Society','The Radiator Room','Chips & Crates','The Night Shift'];
+function nameClub(first){ cancelHold(); clearSel(); openShop(false); $('menu').hidden=true; const ideas=CLUB_IDEAS.slice().sort(()=>Math.random()-.5).slice(0,4);
+  $('mbox').className='box';
+  $('mbox').innerHTML=`<h2 class="disp">${first?'YOUR GAME HAS A REPUTATION':'NAME YOUR CLUB'}</h2>${first?'<p style="font-size:14px;line-height:1.5">Six-handed, regulars, people asking when the next one is. A game like this needs a name.</p>':''}
+    <input class="name" id="clubIn" maxlength="28" value="${state.club?state.club.replace(/"/g,'&quot;'):''}" placeholder="${ideas[0]}">
+    <div class="opts" style="justify-content:center;margin:8px 0">${ideas.map(i=>`<button class="opt" data-n="${i}">${i}</button>`).join('')}</div>
+    <div style="text-align:center"><button class="big" id="bClubOk" data-enter>That's the name</button> <button id="bNope">${first?'Later':'Cancel'}</button></div>`;
+  $('modal').hidden=false; const inp=$('clubIn'); setTimeout(()=>inp.focus(),50);
+  $('mbox').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{inp.value=b.dataset.n;SFX.rot();});
+  $('bClubOk').onclick=()=>{ const v=(inp.value||inp.placeholder).trim().slice(0,28); if(!v)return; state.club=v; state.named=true; save(); $('modal').hidden=true; SFX.goal(); confetti(); toast('Welcome to '+v+'.'); refresh(); };
+  $('bNope').onclick=()=>{ state.named=true; save(); $('modal').hidden=true; refresh(); }; }
+function saveCode(){ return 'HG1.'+btoa(unescape(encodeURIComponent(JSON.stringify(state)))); }
+function openBackup(){ $('menu').hidden=true; cancelHold(); clearSel(); openShop(false); const code=saveCode();
+  $('mbox').className='box wide';
+  $('mbox').innerHTML=`<h2 class="disp">BACK UP YOUR SAVE</h2><p style="font-size:13px;line-height:1.5">Your game lives in this browser only. Copy this code (or download it) and keep it somewhere safe. Paste it into <b>Load a backup</b> on any device to pick up right where you are: $${Math.round(state.money).toLocaleString()} and everything you own.</p>
+    <textarea class="code" id="codeOut" readonly>${code}</textarea>
+    <div style="text-align:center;margin-top:8px"><button class="big" id="bCopy" data-enter>Copy code</button> <button id="bDl">Download file</button> <button id="bNope">Done</button></div>`;
+  $('modal').hidden=false;
+  $('bCopy').onclick=()=>{ const t=$('codeOut'); t.select(); (navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toast('Copied. Paste it somewhere safe.'),()=>{try{document.execCommand('copy');toast('Copied.');}catch(e){toast('Select the code and copy it by hand.');}}); };
+  $('bDl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([code],{type:'text/plain'})); a.download=(clubName().replace(/[^a-z0-9]+/gi,'-')||'home-game')+'-save.txt'; a.click(); };
+  $('bNope').onclick=()=>{$('modal').hidden=true;$('mbox').className='box';}; }
+function openRestore(){ $('menu').hidden=true; cancelHold(); clearSel(); openShop(false);
+  $('mbox').className='box wide';
+  $('mbox').innerHTML=`<h2 class="disp">LOAD A BACKUP</h2><p style="font-size:13px;line-height:1.5">Paste a save code (it starts with HG1.). This replaces the game in this browser, so back this one up first if you want to keep it.</p>
+    <textarea class="code" id="codeIn" placeholder="HG1...."></textarea><div id="codeErr" style="color:#ff7a7a;font-size:12px;min-height:16px"></div>
+    <div style="text-align:center;margin-top:4px"><button class="big" id="bLoad" data-enter>Load it</button> <button id="bNope">Cancel</button></div>`;
+  $('modal').hidden=false;
+  $('bLoad').onclick=()=>{ const raw=$('codeIn').value.trim().replace(/\s+/g,''); try{ if(!raw.startsWith('HG1.'))throw 0; const st=JSON.parse(decodeURIComponent(escape(atob(raw.slice(4))))); if(!st||!Array.isArray(st.items)||typeof st.money!=='number')throw 0; wiping=true; localStorage.setItem(SAVE,JSON.stringify(st)); location.reload(); }catch(e){ SFX.err(); $('codeErr').textContent="That code didn't work. Copy the whole thing, starting with HG1."; } };
+  $('bNope').onclick=()=>{$('modal').hidden=true;$('mbox').className='box';}; }
+let paused=false;
+function setPause(v){ paused=v; $('bPause').classList.toggle('on',v); $('bPause').textContent=v?'▶':'II'; $('paused').hidden=!v; }
+$('bPause').onclick=e=>{e.stopPropagation();setPause(!paused);};
+$('bMenu').onclick=()=>{ $('menu').hidden=!$('menu').hidden; };
+$('bName').onclick=()=>nameClub(false); $('bBackup').onclick=openBackup; $('bRestore').onclick=openRestore;
+addEventListener('pointerdown',e=>{ if(!$('menu').hidden&&!e.target.closest('#menu')&&!e.target.closest('#bMenu'))$('menu').hidden=true; },true);
+// ===================== prep clock: getting ready costs time =====================
+const TIME_COST={furniture:45,gear:15,clean:30,search:10,sell:15,upgrade:45};
+function spendTime(kind){ if(night||!started)return; const add=TIME_COST[kind]||0; if(!add)return; const before=state.tod||TOD_START; state.tod=Math.min(TOD_GAME,before+add); floatText(player.x,player.y,70,'+'+(add>=60?(add/60)+'h':add+'m'),'#9fd8ff'); }
+function doorbell(){ if(night||prep||hold)return; if(!$('modal').hidden)return; setPause(false); SFX.door(); setTimeout(()=>SFX.door(),260); toast('Ding dong. It is 8 and the crew is at the door, ready or not.',3600); hostNight(); }
+// ===================== the sheet: who owes you =====================
+function relOf(id){ const r=GUESTS[id].rel; return r>=.75?['good','Good for it']:r>=.5?['slow','Slow pay']:['shady','Shady']; }
+function sheetCount(){ return Object.keys(state.debt).length; }
+function sheetTotal(){ return Object.values(state.debt).reduce((a,d)=>a+d.amt,0); }
+function openSheet(){ cancelHold(); clearSel(); openShop(false); const ids=Object.keys(state.debt); const nm=id=>CAST.find(c=>c.id===id).name;
+  const row=id=>{ const d=state.debt[id], r=relOf(id), age=state.day-(d.since!=null?d.since:state.day), st=d.ghost?'ghosting you':d.dodging?'ducking you':d.promise!=null?`says they'll pay by ${DAYS[d.promise%7]}, wk ${Math.floor(d.promise/7)+1}`:d.workoff?'working it off':'owes you';
+    return `<tr><td><b>${nm(id)}</b> <span class="rel ${r[0]}">${r[1]}</span><br><small style="color:var(--dim)">${st} · ${age} day${age===1?'':'s'}</small></td><td style="color:var(--gold);white-space:nowrap">$${d.amt}</td><td><div class="acts">
+      ${d.ghost?'':`<button data-a="remind" data-id="${id}">Remind</button>`}${!d.ghost&&!d.workoff?`<button data-a="work" data-id="${id}">Let them work it off</button>`:''}<button data-a="write" data-id="${id}">Write it off</button><button data-a="muscle" data-id="${id}" style="border-color:#ff6b8a">Send muscle ($${Math.max(10,Math.round(d.amt*.3))})</button></div></td></tr>`; };
+  $('mbox').className='box wide';
+  $('mbox').innerHTML=`<h2 class="disp">THE SHEET</h2><div class="q" style="text-align:center">On the books: $${sheetTotal()} · Heat ${heatWord()}</div>
+    ${ids.length?`<table class="tbl">${ids.map(row).join('')}</table>`:'<p style="text-align:center;color:var(--dim)">Nobody owes you a dime. Enjoy it while it lasts.</p>'}
+    <p style="font-size:12px;color:var(--dim);line-height:1.5">Reliable players pay on time or tell you when. Others stall, send part of it with an apology, or ghost. Working it off means they deal a down or run snacks on game nights and their tips go to the sheet. Muscle gets money back fast, but people talk, and heat scares off the careful players.</p>
+    <div style="text-align:center"><button class="big" id="bNope" data-enter>Close</button></div>`;
+  $('modal').hidden=false; $('bNope').onclick=()=>{$('modal').hidden=true;$('mbox').className='box';refresh();};
+  $('mbox').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>sheetAct(b.dataset.a,b.dataset.id)); }
+function heatWord(){ const h=state.heat||0; return h<1?'cool':h<3?'warm':h<6?'hot':'too hot'; }
+function sheetAct(a,id){ const d=state.debt[id]; if(!d)return; const nm=CAST.find(c=>c.id===id).name, rel=GUESTS[id].rel;
+  if(a==='remind'){ if(d.reminded===state.day){toast(`You already texted ${nm} today.`);return;} d.reminded=state.day; const r=Math.random();
+    if(r<rel*.5){ addMoney(d.amt,player.x,player.y,50); toast(`${nm}: "My bad! Sending it now." Paid $${d.amt}.`); SFX.coin(); delete state.debt[id]; }
+    else if(r<rel){ d.promise=state.day+2+Math.floor(Math.random()*4); d.dodging=false; toast(`${nm}: "Payday is ${DAYS[d.promise%7]}. I got you."`); }
+    else if(r<rel+.25){ const part=Math.max(1,Math.round(d.amt*(.3+Math.random()*.3))); d.amt-=part; addMoney(part,player.x,player.y,50); toast(`${nm} sent $${part} with a long apology. Still owes $${d.amt}.`); SFX.coin(); }
+    else { toast(`${nm} left you on read.`); d.dodging=true; } }
+  if(a==='work'){ d.workoff=true; d.dodging=false; d.ghost=false; toast(`${nm} will deal a down and run snacks on game nights. Their tips go to the sheet.`); }
+  if(a==='write'){ delete state.debt[id]; state.rep+=.3; state.sulk[id]=0; toast(`You tore up ${nm}'s marker. People hear about that kind of thing.`); SFX.sell(); }
+  if(a==='muscle'){ const fee=Math.max(10,Math.round(d.amt*.3)); if(state.money<fee){SFX.err();toast(`The guy wants $${fee} up front.`);return;} addMoney(-fee,player.x,player.y,50); state.heat=(state.heat||0)+2.5; state.rep=Math.max(2,state.rep-.75);
+    if(Math.random()<.7){ addMoney(d.amt,player.x,player.y,60); toast(`Your guy came back with all $${d.amt}. ${nm} won't be coming around anymore.`); SFX.coin(); } else { state.heat+=1; toast(`${nm} wasn't home, but the whole building saw your guy. No money, more heat.`); SFX.err(); }
+    delete state.debt[id]; (state.barred=state.barred||{})[id]=true; }
+  if(a!=='remind'||!state.debt[id]||true){ save(); openSheet(); } }
+$('bSheet').onclick=openSheet;
+// ===================== tilt: the in-night spike on top of morale =====================
+const TILT_FIT={ rip:g=>g.splash, scene:g=>1-g.rules, refuse:g=>1-g.rel, threat:g=>g.rules*.5+(1-g.rel)*.5 };
+function tiltStart(q){ const neg=q.notes.filter(x=>x.d<0).length; q.neg=neg; q.tilt=Math.max(0,(60-q.m)*.8)+neg*4; q.blew=false; }
+function tiltHand(n,winner,big){ for(const q of n.guests){ if(q.blew||q.out)continue; if(q===winner){q.tilt=Math.max(0,q.tilt-12);continue;}
+    if(Math.random()<.45){ let d=(4+Math.random()*8)*(1+q.neg*.15)*(1+(100-q.m)/120)*(.7+q.G.pinch*.6); if(big&&Math.random()<.35){ d+=20; say(q,pick(['are you KIDDING me','runner runner?!','every time.','unreal. UNREAL.']),2000); } q.tilt=Math.min(120,q.tilt+d); } } }
+function tiltCheck(n){ if((n.blowups||0)>=2)return false; const c=n.guests.filter(q=>q.sat&&!q.blew&&!q.out&&q.tilt>=90); if(!c.length)return false; const q=c.sort((a,b)=>b.tilt-a.tilt)[0]; q.blew=true; n.blowups=(n.blowups||0)+1; return tiltBlow(n,q); }
+const TILT_EVENTS={
+  rip:{title:'Ripped the cards',say:'THIS DECK IS RIGGED',text:(a)=>`${a} just tore the cards in half after another lost pot. The deck is done for tonight and the table is staring at you.`,
+    opts:[{label:'Make them pay for the deck',sub:'They cough up, sulk, and might leave.',fx:(n,q)=>{addMoney(CATALOG[state.deck]?CATALOG[state.deck].price:5,q.x,q.y,50);q.m-=15;q.tilt=60;tableM(n,2,q);deckHit(3);}},
+      {label:'Let it go. Break out a backup deck.',sub:'Costs you a deck. The table thinks you are soft.',fx:(n,q)=>{deckHit(3);q.tilt=40;tableM(n,-3,q);}},
+      {label:'Tell them to take a walk',sub:'They sit out a few hands to cool off. Fewer players, less rake for a bit.',fx:(n,q)=>{deckHit(3);q.tilt=20;q.m-=6;n.res.rake=Math.round(n.res.rake*.93);}}]},
+  scene:{title:'Causing a scene',say:'THIS GAME IS A JOKE',text:(a)=>`${a} is up out of the chair, yelling about the last hand loud enough for the neighbors to hear.`,
+    opts:[{label:'Calm them down',sub:'Takes a minute. The game slows down.',fx:(n,q)=>{q.tilt=45;tableM(n,-2,q);n.res.rake=Math.round(n.res.rake*.96);}},
+      {label:'Comp them a drink ($5)',sub:'Cheap peace. Works on most people.',fx:(n,q)=>{addMoney(-5,q.x,q.y,50);q.tilt=30;q.m+=6;}},
+      {label:'Ask them to leave',sub:'The careful players respect it. You lose a player for the rest of the night.',fx:(n,q)=>{bootGuest(n,q);tableM(n,4,q,true);}}]},
+  refuse:{title:'Refusing to pay',say:'I am not paying that',text:(a,amt)=>`${a} lost a big pot and says they are not settling the $${amt} they owe the table tonight. Everyone looks at you, because it is your game.`,
+    opts:[{label:'Put it on the sheet',sub:'You cover the table now and they owe you. Reliable? Maybe.',fx:(n,q,amt)=>{addMoney(-amt,q.x,q.y,50);addDebt(q.L.id,amt);q.tilt=40;q.m+=4;tableM(n,2,q);}},
+      {label:'Make them settle now',sub:'Some people pay when you stand over them. Some storm out.',fx:(n,q,amt)=>{ if(Math.random()<.35+GUESTS[q.L.id].rel*.5){q.tilt=50;q.m-=8;say(q,'fine. FINE.',2000);} else {addMoney(-amt,q.x,q.y,50);bootGuest(n,q);state.rep=Math.max(2,state.rep-.4);n.quotes.unshift(`${q.L.name} stormed out without paying and you covered the $${amt}.`);} }},
+      {label:'Bar them from the game',sub:'You cover it, and they are done here for good. Sends a message.',fx:(n,q,amt)=>{addMoney(-amt,q.x,q.y,50);bootGuest(n,q);(state.barred=state.barred||{})[q.L.id]=true;tableM(n,3,q,true);}}]},
+  threat:{title:'Threatening the dealer',say:'one more card like that...',text:(a,amt,dl)=>`${a} leaned over the table and told ${dl} what happens if the next card is a brick. Nobody is laughing.`,
+    opts:[{label:'Back the dealer. They are out.',sub:'Your dealer will remember it. You lose a player tonight.',fx:(n,q)=>{bootGuest(n,q);if(state.dealer&&n.dealer)state.dealer.skill=Math.min(1,state.dealer.skill+.03);tableM(n,3,q,true);}},
+      {label:'Calm it down and change the deck',sub:'Smooth it over. The game keeps going.',fx:(n,q)=>{q.tilt=40;tableM(n,-1,q);}},
+      {label:'Laugh it off',sub:'Easy now. If it happens again, it is worse.',fx:(n,q)=>{q.tilt=75;q.blew=false;tableM(n,-3,q);}}]},
+};
+function tableM(n,d,q,strictOnly){ n.guests.forEach(o=>{ if(o===q||o.out)return; let dd=d; if(strictOnly)dd=Math.round(d*(o.G.rules*1.5-.25)); if(!dd)return; o.m=Math.max(0,Math.min(100,o.m+dd)); floatText(o.x,o.y,56,(dd>0?'+':'')+dd,dd>0?'#7dffb0':'#ff6b8a'); }); }
+function deckHit(k){ const dk=state.deck; if(!dk||!state.gear.includes(dk))return; if(state.deckLife[dk]==null)state.deckLife[dk]=deckLife(dk); state.deckLife[dk]=Math.max(1,state.deckLife[dk]-(CATALOG[dk].paper?9:k)); }
+function bootGuest(n,q){ q.out=true; q.sat=false; q.alpha=0; say(q,'I\'m out.',1500); q.m=Math.max(0,q.m-20); (state.sulk[q.L.id]=1); const left=Math.max(0,n.maxHands-n.hands)/n.maxHands; n.res.rake=Math.round(n.res.rake*(1-left*.18)); n.quotes.unshift(`${q.L.name} got shown the door.`); }
+function addDebt(id,amt){ const d=state.debt[id]; if(d){d.amt+=amt;} else state.debt[id]={amt,dodging:false,dodges:0,since:state.day}; }
+function tiltBlow(n,q){ const G=GUESTS[q.L.id]; let kinds=Object.keys(TILT_FIT); if(!state.deck||!state.gear.includes(state.deck))kinds=kinds.filter(k=>k!=='rip'); const kind=kinds.map(k=>[k,TILT_FIT[k](G)+Math.random()*.5]).sort((a,b)=>b[1]-a[1])[0][0], ev=TILT_EVENTS[kind];
+  const amt=Math.max(5,Math.round((CREDIT[n.info.stakes]||20)*.4)), dl=n.dealer?n.dealer.name:'you';
+  n.phase='floor'; n.fast=false; say(q,ev.say,2600); SFX.err(); shakeT=.35;
+  setTimeout(()=>{ if(!night||night!==n)return; $('mbox').className='box';
+    $('mbox').innerHTML=`<h2 class="disp">TILT!</h2><div class="q" style="text-align:center">${ev.title} · ${q.L.name} · hand ${n.hands+1}</div><p style="font-size:14px;line-height:1.5">${ev.text(q.L.name,amt,dl)}</p><div class="q">Morale was ${Math.round(q.m)}${q.neg?` and ${q.neg} thing${q.neg>1?'s':''} about tonight bugged them before the cards did`:''}.</div>
+      <div class="opts" style="flex-direction:column;margin-top:8px">${ev.opts.map((o,i)=>`<button class="opt" style="max-width:none;font-size:13px;padding:8px 11px" data-t="${i}">${o.label}<small>${o.sub}</small></button>`).join('')}</div>`;
+    $('mbox').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ const o=ev.opts[+b.dataset.t]; o.fx(n,q,amt); q.m=Math.max(0,Math.min(100,q.m)); q.notes.unshift({d:-6,text:'went on tilt ('+ev.title.toLowerCase()+')'}); n.quotes.unshift(`${q.L.name} went on tilt: ${ev.title.toLowerCase()}. You chose: ${o.label.toLowerCase()}.`); $('modal').hidden=true; n.phase='play'; n.handT=1.4; save(); });
+    $('modal').hidden=false; },900);
+  return true; }
 window.HG={askCredit,openPlanner,payBills,rivalEvent,openDealer,dealerOffer,upgradePath,canSwap,openUpgrade,ruleFloor,get floor(){return night&&night.floor;},get prep(){return prep;},startNight,iso,playerPos(){return player.x.toFixed(1)+','+player.y.toFixed(1);},view,zoomStep,setRot,get rot(){return VR;},order(){return drawOrder.map(o=>o.it?(o.it.id||o.it.fix)+'['+[o.x0,o.y0,o.x1,o.y1]+']':'p').join(' ');},get state(){return state;},get night(){return night;},CATALOG,summary,refresh,start,hostNight,place(id,x,y,rot){hold={id,rot:rot||0,isNew:true};const p=iso(x+CATALOG[id].w/2,y+(CATALOG[id].d||1)/2,0);mouse.sx=p.x;mouse.sy=p.y;mouse.x=x+CATALOG[id].w/2;mouse.y=y+(CATALOG[id].d||1)/2;if(CATALOG[id].wall){mouse.sx=CAM.ox+(x+CATALOG[id].w/2)*16;}const ok=tryPlace();hold=null;return ok;},topper(){hold={id:'topper',rot:0,isNew:true};mouse.x=3;mouse.y=6;hover=null;const ok=tryPlace();hold=null;return ok;},buy,reset:newGame,newGameAsk};
 requestAnimationFrame(tick);
 </script>
