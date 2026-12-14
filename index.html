@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>The Home Game · pre-alpha toy · Suited Ace</title>
-<meta name="description" content="A pre-alpha toy: grow a poker home game from a wobbly kitchen table. Not even a beta.">
+<meta name="description" content="A pre-alpha toy: grow a poker home game from a fold-up card table. Not even a beta.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -73,6 +73,8 @@ kbd{font-family:inherit;font-size:11px;background:#0006;border:1px solid #fff3;b
 .card{background:#2a2042;border:2px solid #45366c;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;transition:transform .1s}
 .card:hover{transform:translateY(-2px);border-color:var(--pink)}
 .card.no{opacity:.55}
+.card.lock{filter:grayscale(.85);border-style:dashed}
+.card.lock .d{color:#ffd166}
 .card canvas{width:100%;image-rendering:pixelated;background:radial-gradient(#3a2d5a,#221838);border-radius:6px}
 .card .n{font-size:13px;color:#fff}.card .d{font-size:11px;color:var(--dim);min-height:38px}
 .card .s{font-size:11px;color:var(--cyan)}
@@ -143,7 +145,7 @@ kbd{font-family:inherit;font-size:11px;background:#0006;border:1px solid #fff3;b
 <div class="overlay" id="title">
   <div class="toy">Pre-alpha toy · not even a beta</div>
   <div class="logo disp">THE<br><em>HOME</em><br>GAME</div>
-  <p>One wobbly kitchen table. Two milk crates. A dream.<br>Turn apartment 3B into the best card room in the borough.</p>
+  <p>One fold-up card table. Four milk crates. Four friends. A dream.<br>Turn apartment 3B into the best card room in the borough.</p>
   <button class="big" id="bStart" style="font-size:20px;padding:12px 26px">Shuffle up and deal</button>
   <p class="sub">Move: WASD / arrows or click the floor · Drag furniture to rearrange · B: shop · E: use · N: host</p>
   <p class="links">This is a toy we're building in the open. Things will break, prices are made up, and your save may get wiped between versions.<br>
@@ -157,9 +159,12 @@ kbd{font-family:inherit;font-size:11px;background:#0006;border:1px solid #fff3;b
 /*ENGINE-START*/
 // ===== Pure rules: catalog stats, vibe, night economics, hold'em showdown. No DOM in this block (Node tests load it). =====
 const CATALOG = {
-  kitchen_table:{line:'table',name:"Grandma's kitchen table",cat:'tables',price:25,w:2,d:2,table:true,capBare:4,capTop:8,multBare:0.8,multTop:1.2,desc:'Wobbles. Always has. Matchbook under the leg.'},
-  topper:{name:'Fold-up poker topper',cat:'tables',price:40,special:'topper',desc:'Felt octagon from a garage sale. Cupholders! Smells like the garage.'},
-  poker_table:{line:'table',name:'Real poker table',cat:'tables',price:450,w:3,d:2,table:true,capBare:9,capTop:9,multBare:1.6,multTop:1.6,cls:3,desc:"Padded rail, speed cloth. Bought off a guy in Bay Ridge. Don't ask."},
+  card_table:{line:'table',name:'Fold-up card table',cat:'tables',price:20,w:2,d:2,table:true,topperable:true,capBare:4,capTop:6,multBare:0.8,multTop:1.1,desc:'Vinyl top, wobbly legs, seats four if nobody has elbows. Every great game starts here.'},
+  kitchen_table:{line:'table',topperable:true,name:"Grandma's kitchen table",cat:'tables',price:25,w:2,d:2,table:true,capBare:4,capTop:8,multBare:0.8,multTop:1.2,desc:'Wobbles. Always has. Matchbook under the leg.'},
+  topper:{name:'Fold-up poker topper',cat:'tables',price:40,special:'topper',desc:'Felt octagon from a garage sale. Snaps on the card table and seats six. Cupholders! Smells like the garage.'},
+  foldup_poker:{line:'table',name:'Fold-up poker table',cat:'tables',price:180,w:3,d:2,table:true,capBare:9,capTop:9,multBare:1.3,multTop:1.3,cls:1,desc:'Full size, nine seats, legs fold flat and lock (mostly). Thin felt, honest rail.'},
+  poker_table:{line:'table',name:'Real poker table',cat:'tables',price:450,w:3,d:2,table:true,capBare:9,capTop:9,multBare:1.6,multTop:1.6,cls:3,desc:"Pedestal legs, padded rail, speed cloth. It does not fold. Bought off a guy in Bay Ridge. Don't ask."},
+  custom_felt:{name:'Custom felt',cat:'tables',price:160,gear:true,mult:0.05,cls:2,fun:1,desc:'Midnight-blue speed cloth with your own logo in the middle. Now it is your table.'},
   chargers:{name:'Built-in phone chargers',cat:'tables',price:60,gear:true,mult:0.05,chargers:true,desc:'USB ports under the rail. Nobody leaves early for a dead battery.'},
   rail_neon:{name:'Neon in the rail',cat:'tables',price:140,gear:true,mult:0.1,fun:2,light:1,desc:'Pink glow under the rail. The table looks like money.'},
   crate:{line:'chair',name:'Milk crate',cat:'chairs',price:5,w:1,d:1,seat:true,rot:true,comfort:0,up:'folding',desc:'Liberated from behind the bodega. Leaves a waffle print.'},
@@ -222,7 +227,8 @@ const CATALOG = {
   record_wall:{name:'Framed records',cat:'walls',price:40,w:2,wall:true,fun:2,cls:2,desc:'Three albums that changed your life, and one that came with the frame.'},
   trophy_shelf:{name:'Trophy shelf',cat:'walls',price:35,w:2,wall:true,cls:2,fun:1,desc:'Bowling, softball, and one chip from a real casino.'},
   transit_map:{name:'Subway map',cat:'walls',price:28,w:2,wall:true,cls:2,desc:'Framed. Useful for explaining to guests which train they missed.'},
-  bodega_deck:{life:1,name:'Bodega deck',cat:'gear',price:3,gear:true,deck:true,mult:0,desc:'Paper. Slightly sticky. Good for one night, then it is marked, bent and done.'},
+  bodega_deck:{life:2,paper:true,name:'Bodega cards (2-pack)',cat:'gear',price:4,gear:true,deck:true,mult:0,desc:'Two paper decks from behind the register. Slightly sticky. A paper deck never makes it through a whole night.'},
+  plastic_chips:{name:'Plastic chip set',cat:'gear',price:12,gear:true,mult:0.05,desc:'Lightweight, rattly, 300 chips in a plastic caddy. Way better than playing for pennies.'},
   four_color_deck:{life:1,name:'Four-color deck',cat:'gear',price:5,gear:true,deck:true,mult:0.05,colors:4,desc:'Green clubs, blue diamonds. No more misread flushes. Purists hate it.'},
   jumbo_deck:{life:1,name:'Jumbo index deck',cat:'gear',price:5,gear:true,deck:true,mult:0.05,index:'jumbo',desc:'Numbers you can read from the hallway.'},
   bridge_deck:{life:1,name:'Bridge-size deck',cat:'gear',price:5,gear:true,deck:true,mult:0.05,size:'bridge',desc:'Narrower cards. Easier to hold, harder to explain.'},
@@ -397,7 +403,7 @@ function floorReaction(g, role, opt, warned){
 
 // ---- Upgrade paths: anything in the same line that is better (chairs by comfort, the rest by price).
 function upgradePath(id){ const d = CATALOG[id]; if (!d || !d.line) return [];
-  return Object.keys(CATALOG).filter(k => k !== id && CATALOG[k].line === d.line && (d.seat ? CATALOG[k].comfort > d.comfort : CATALOG[k].price > d.price)).sort((x, y) => CATALOG[x].price - CATALOG[y].price); }
+  return Object.keys(CATALOG).filter(k => k !== id && CATALOG[k].line === d.line && (typeof unlocked !== 'function' || unlocked(k)) && (d.seat ? CATALOG[k].comfort > d.comfort : CATALOG[k].price > d.price)).sort((x, y) => CATALOG[x].price - CATALOG[y].price); }
 // ---- Dealers. skill 0..1. A green dealer is slow and makes mistakes; mistakes become floor calls.
 const DEALER_CALLS = [
   { id:'misdeal', dealer:true, title:'Misdeal', text:(a,b)=>`${a} pitched two cards to the same seat and the button got skipped. ${b} wants the whole thing redealt.`,
@@ -554,6 +560,11 @@ const VIS={
   kitchen_table:it=>{ const ps=[]; [[.12,.12],[1.78,.12],[.12,1.78],[1.78,1.78]].forEach(([x,y])=>ps.push(P(x,y,0,.1,.1,20,'#aab2bd')));
     ps.push(P(.05,.05,20,1.9,1.9,3,['#efe2c4','#b9c0c9','#8d949d'],{top:(c,w,h)=>{c.strokeStyle='rgba(120,80,40,.35)';c.lineWidth=.8;c.beginPath();c.arc(w*.7,h*.3,3,0,7);c.stroke();R(c,2,2,w-4,1,'rgba(255,255,255,.35)');}}));
     ps.push(CU(-.25,-.25,2.5,2.5,(c,it)=>tableTop(c,it,octPts(-.22,-.22,2.22,2.22,.7),octPts(.05,.05,1.95,1.95,.55),1,1),23,6)); return ps; },
+  card_table:it=>{ const ps=[]; [[.1,.1],[1.84,.1],[.1,1.84],[1.84,1.84]].forEach(([x,y])=>ps.push(P(x,y,0,.06,.06,20,'#2a2a30')));
+    ps.push(P(.04,.04,20,1.92,1.92,2,['#2b2b33','#1d1d24','#16161c'],{top:(c,w,h)=>{c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=.6;c.strokeRect(2,2,w-4,h-4);R(c,3,3,w*.35,1,'rgba(255,255,255,.18)');c.fillStyle='rgba(255,255,255,.06)';c.beginPath();c.arc(w*.3,h*.65,2.6,0,7);c.fill();}}));
+    ps.push(CU(-.25,-.25,2.5,2.5,(c,it)=>tableTop(c,it,octPts(-.22,-.22,2.22,2.22,.7),octPts(.05,.05,1.95,1.95,.55),1,1),22,6)); return ps; },
+  foldup_poker:it=>{ const ps=[]; [[.25,.15],[2.68,.15],[.25,1.78],[2.68,1.78]].forEach(([x,y])=>ps.push(P(x,y,0,.07,.07,16,'#8a9099'))); [[.28,.2,2.4],[.28,1.8,2.4]].forEach(([x,y,w])=>ps.push(P(x,y,6,w,.04,.8,'#8a9099')));
+    ps.push(CU(0,0,3,2,(c,it)=>tableTop(c,{...it,topper:true,real:true,cheap:true},stadiumPts(.02,.02,2.98,1.98),stadiumPts(.22,.22,2.78,1.78),1.5,1),16,7)); return ps; },
   poker_table:it=>[P(.5,.6,0,.5,.8,16,'#2a2230'),P(2,.6,0,.5,.8,16,'#2a2230'),
     CU(0,0,3,2,(c,it)=>tableTop(c,{...it,topper:true,real:true},stadiumPts(.02,.02,2.98,1.98),stadiumPts(.26,.26,2.74,1.74),1.5,1),16,7)],
   crate:it=>[P(.15,.15,0,.7,.7,13,'#3f7fd0',allSides(grid('rgba(10,30,70,.55)'))),P(.15,.15,13,.7,.7,0,'#2d5fa3',{top:grid('rgba(10,30,70,.5)')})],
@@ -621,15 +632,16 @@ function tableTop(c,it,rail,felt,cxm,cym){
   const real=it.real; if(!it.topper)return gearOnTable(c,it,23,1,1);
   const z=real?16:23;
   if(!real){ // fold seam + overhang shadow
-    prism(c,rail,z,4,'#2a2230','#1c1622'); } else prism(c,rail,z,7,'#241c2a','#191320');
-  const zt=z+(real?7:4);
-  const fp=felt.map(p=>iso(p[0],p[1],zt)); poly(c,fp,real?'#1f8a66':'#2f9a6a','rgba(0,0,0,.5)');
+    prism(c,rail,z,4,'#2a2230','#1c1622'); } else if(it.cheap) prism(c,rail,z,5,'#1b1b20','#111115'); else prism(c,rail,z,7,'#241c2a','#191320');
+  const zt=z+(it.cheap?5:real?7:4);
+  const fp=felt.map(p=>iso(p[0],p[1],zt)); poly(c,fp,it.cheap?'#3d7a4e':real&&state.gear.includes('custom_felt')&&!it.cheap?'#2a4fa0':real?'#1f8a66':'#2f9a6a','rgba(0,0,0,.5)');
   c.save();c.beginPath();c.moveTo(fp[0].x,fp[0].y);fp.forEach(p=>c.lineTo(p.x,p.y));c.clip();
   const m=iso(cxm,cym,zt);const gr=c.createRadialGradient(m.x,m.y,2,m.x,m.y,40);gr.addColorStop(0,'rgba(255,255,220,.22)');gr.addColorStop(1,'rgba(0,0,0,.12)');c.fillStyle=gr;c.fillRect(m.x-60,m.y-40,120,80);
   if(!real){const a=iso(cxm,.05,zt),b=iso(cxm,1.95,zt);c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=.7;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();}
   // ace-heart logo on felt
   c.fillStyle='rgba(255,79,139,.5)';const h=iso(cxm,cym,zt);c.beginPath();c.arc(h.x-1.6,h.y-1,1.7,0,7);c.arc(h.x+1.6,h.y-1,1.7,0,7);c.fill();c.beginPath();c.moveTo(h.x-3.2,h.y-.4);c.lineTo(h.x+3.2,h.y-.4);c.lineTo(h.x,h.y+3);c.fill();
   c.restore();
+  if(real&&!it.cheap&&state.gear.includes('custom_felt')){c.save();c.beginPath();c.moveTo(fp[0].x,fp[0].y);fp.forEach(p=>c.lineTo(p.x,p.y));c.clip();const h2=iso(cxm,cym,zt);c.strokeStyle='rgba(255,209,102,.55)';c.lineWidth=.8;c.beginPath();c.ellipse(h2.x,h2.y,16,8,0,0,7);c.stroke();c.restore();}
   rail.forEach((p,i)=>{ if(i%(real?4:2)===0){const q=rail[(i+1)%rail.length];disc(c,(p[0]+q[0])/2*.93+cxm*.07,(p[1]+q[1])/2*.93+cym*.07,zt+.3,.055,'#0c0810');} });
   gearOnTable(c,it,zt,cxm,cym);
 }
@@ -638,6 +650,7 @@ function gearOnTable(c,it,z,cx,cy){
   const card=(x,y,col)=>{const p=[iso(x,y,z+.6),iso(x+.2,y,z+.6),iso(x+.2,y+.3,z+.6),iso(x,y+.3,z+.6)];poly(c,p,col,'rgba(0,0,0,.5)');};
   if(G.includes('plastic_deck')){card(cx+.15,cy-.45,'#d23a44');card(cx+.42,cy-.42,'#3f7fd0');} else if(G.includes('bodega_deck'))card(cx+.2,cy-.45,'#c9c2b2');
   if(G.includes('clay_chips')){[[-.55,-.1,'#d23a44',5],[-.42,.02,'#3f7fd0',7],[-.6,.1,'#1b1424',4],[.5,.35,'#f4ead8',6],[.35,.5,'#2f9a6a',3],[-.1,.55,'#d23a44',4]].forEach(([dx,dy,col,n])=>{for(let i=0;i<n;i++)disc(c,cx+dx,cy+dy,z+i*.9+.5,.065,i%2?shade(col,.8):col);});}
+  if(G.includes('plastic_chips')&&!G.includes('clay_chips')){[[-.5,-.05,'#e04848',4],[-.38,.1,'#3f7fd0',5],[.45,.4,'#2f9a6a',3]].forEach(([dx,dy,col,n])=>{for(let i=0;i<n;i++)disc(c,cx+dx,cy+dy,z+i*.7+.5,.06,i%2?shade(col,.85):col);});}
   if(G.includes('shuffler')){box(c,cx-.75,cy-.6,z,.3,.24,5,'#3a3a44');}
   if(night&&night.pot>0){for(let i=0;i<Math.min(8,2+night.pot/4);i++)disc(c,cx+Math.sin(i*2.4)*.16,cy+Math.cos(i*1.7)*.16,z+.5+(i%3)*.8,.06,['#d23a44','#f4ead8','#3f7fd0'][i%3]);}
 }
@@ -689,6 +702,36 @@ const FIX={
   radiator:{w:2,d:1,parts:()=>[P(.1,.02,3,1.8,.26,15,'#d6cdb8',{front:(c,w,h)=>{for(let u=1;u<w;u+=2.6)R(c,u,1,1,h-2,'rgba(0,0,0,.28)');}}),P(.2,.05,0,.1,.2,3,'#8e877a'),P(1.7,.05,0,.1,.2,3,'#8e877a')]},
   bucket:{w:1,d:1,parts:()=>[CU(.25,.25,.5,.5,c=>{cone(c,.5,.5,0,.17,.22,10,'#5d7fa3','#2c4a6a');const t=(performance.now()/1400)%1,p=iso(.5,.5,10+ (1-t*t)*120);if(t<.92)R(c,p.x-.5,p.y,1,2.4,'#9fd8ff');else{c.strokeStyle='rgba(159,216,255,.8)';c.lineWidth=.6;c.beginPath();c.ellipse(p.x,iso(.5,.5,10).y,3*(t-.9)*10,1.5*(t-.9)*10,0,0,7);c.stroke();}},0,12)]},
 };
+// ---- Shop unlocks (2026-12-14, owner): new games start small and the shop opens up in stages.
+// A stage opens when its test passes; stages never close again. Saves from before this (no state.v) keep everything unlocked.
+const STAGES=[
+  {name:'Four friends and a card table', need:'', test:()=>true},
+  {name:'Six-handed', need:'snap the topper on and host 2 nights', test:s=>s.cap>=6&&state.hosted>=2},
+  {name:'Friends of friends', need:'6 regulars and Vibe 30', test:s=>regulars()>=6&&computeVibe(s)>=30},
+  {name:'A real card room', need:'a 9-seat table, 8 regulars and Vibe 50', test:s=>s.cap>=9&&regulars()>=8&&computeVibe(s)>=50},
+  {name:'Make it yours', need:'own the pedestal poker table', test:s=>state.items.some(i=>i.id==='poker_table')},
+];
+const GATE={};
+[[0,'card_table topper crate folding clamp_lamp couch side_crate dead_plant rug_mat tv_tray roach_motel crt_tv boombox poster cooler pennant bodega_deck plastic_chips plastic_deck'],
+ [1,'padded floor_lamp string_lights rug_ugly rug_check rug_runner end_table futon beanbag coat_rack dartboard wall_clock house_rules tiger_velvet snake_plant transit_map ace_print four_color_deck jumbo_deck bridge_deck clay_chips'],
+ [2,'foldup_poker diner lava_lamp mini_fridge rolling_cart cable_box ficus rug_nice rug_shag rug_felt rug_round rug_kilim bookshelf velvet_couch popcorn neon_spade bar_cart beer_mirror record_wall trophy_shelf'],
+ [3,'poker_table shuffler flat_tv turntable neon_ace leather_couch aquarium gamer rug_big arcade'],
+ [4,'chargers rail_neon custom_felt jukebox chesterfield']].forEach(([n,ids])=>ids.split(' ').forEach(id=>GATE[id]=n));
+GATE.kitchen_table=99;
+// Early-game cash bumps (owner, 2026-12-14): the start is tight on purpose, and a couple of small windfalls nudge you past the first walls.
+const WINDFALLS=[
+  {id:'rebate',after:3,amt:110,text:'A rebate check you completely forgot about showed up in the mail.'},
+  {id:'sweeps',after:7,amt:150,text:'You won a bodega scratch-off sweepstakes. The guy behind the counter is more excited than you are.'},
+  {id:'deposit',after:12,amt:250,text:'Your old landlord finally sent back the security deposit. With interest, somehow.'},
+];
+function windfallHint(){ const s=summary(), fix=[]; if(!state.gear.includes('plastic_deck'))fix.push('plastic cards that survive a whole night'); if(s.cap<6)fix.push('a poker topper so six can sit'); if(s.light<3)fix.push('a lamp so nobody misreads a card'); if(Math.min(...s.comforts)<1)fix.push('chairs that are not milk crates');
+  return fix.length?'Spend it on what hurt: '+fix.slice(0,2).join(' and ')+'.':'Put it back into the game.'; }
+function regulars(){ return Object.keys(state.met||{}).length; }
+function unlocked(id){ if(state.legacy)return true; const g=GATE[id]; return g==null?state.stage>=1:g<=state.stage; }
+function lockText(id){ const g=GATE[id]; if(g==null||g>=STAGES.length)return 'Not sold here'; return 'Unlocks at “'+STAGES[g].name+'”: '+STAGES[g].need; }
+function checkStages(s){ if(state.legacy)return; let opened=null; while(state.stage+1<STAGES.length&&STAGES[state.stage+1].test(s)){ state.stage++; opened=state.stage; }
+  if(opened!=null&&started){ const fresh=Object.keys(GATE).filter(k=>GATE[k]===opened).map(k=>CATALOG[k].name); $('bantxt').textContent='NEW IN THE SHOP: '+STAGES[opened].name; const b=$('banner');b.classList.remove('on');void b.offsetWidth;b.classList.add('on'); SFX.vibe(); confetti();
+    toast('Shop unlocked: '+fresh.slice(0,4).join(', ')+(fresh.length>4?' and '+(fresh.length-4)+' more':'')); save(); } }
 const FIXTURES=[{fix:'fridge',x:0,y:0,rot:3},{fix:'counter',x:0,y:1,rot:3},{fix:'stove',x:0,y:3,rot:3},{fix:'counter2',x:0,y:4,rot:3},{fix:'radiator',x:6,y:0,rot:0},{fix:'bucket',x:13,y:3,rot:0}];
 const DOOR=[[11,0],[12,0],[11,1],[12,1],[0,6]];
 FIX.bath={w:1,d:1,parts:()=>[]}; const BATH={fix:'bath',x:0,y:6};
@@ -697,9 +740,10 @@ const WALL_FREE=x=>x>=1&&x<5||x>=9&&x<11||x>=13&&x<14;
 // ===================== state =====================
 let state, night=null, hold=null, sel=null, hover=null, started=false;
 const SAVE='homegame.toy.v1';
-function fresh(){ return {money:150,night:1,hosted:0,gear:[],goals:[],searched:false,squashed:0,sound:true,tier:0,
-  items:[{id:'kitchen_table',x:2,y:5,rot:0},{id:'crate',x:2,y:4,rot:0},{id:'crate',x:4,y:6,rot:1},{id:'couch',x:6,y:1,rot:0}]}; }
-function load(){ try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.items){state=s;return;}}catch(e){} state=fresh(); }
+// v2 start (owner, 2026-12-14): a fold-up card table, four milk crates, and just enough cash for a light, a chip set and a 2-pack of cards.
+function fresh(){ return {v:2,stage:0,money:30,night:1,hosted:0,gear:[],goals:[],searched:false,squashed:0,sound:true,tier:0,
+  items:[{id:'card_table',x:2,y:5,rot:0},{id:'crate',x:2,y:4,rot:0},{id:'crate',x:4,y:6,rot:1},{id:'crate',x:1,y:5,rot:3},{id:'crate',x:3,y:7,rot:2},{id:'couch',x:6,y:1,rot:0}]}; }
+function load(){ try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.items){state=s;if(!s.v){s.legacy=true;s.v=2;}if(s.stage==null)s.stage=0;return;}}catch(e){} state=fresh(); }
 let wiping=false;
 function save(){ if(wiping)return; try{localStorage.setItem(SAVE,JSON.stringify(state));}catch(e){} }
 load();
@@ -777,11 +821,14 @@ function confetti(){for(let i=0;i<70;i++)parts.push({x:rnd(60,LW-60),y:rnd(-30,2
 let lastVibe=-1, shownMoney=0;
 function addMoney(n,x,y,z){state.money+=n; if(x!=null)floatText(x,y,z||20,(n>=0?'+$':'-$')+Math.abs(n),n>=0?'#7dffb0':'#ff7a7a'); const m=$('money');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash');}
 const GOALS=[
-  ['topper','Buy the fold-up poker topper',10,s=>s.table&&(s.table.topper||s.table.id==='poker_table')],
-  ['deck','Grab a deck of cards',5,s=>s.hasDeck],
-  ['seats','Get 4 seats around the table',10,s=>s.seats>=4],
   ['light','Let there be light: add a lamp',10,s=>s.light>=3],
+  ['chips','Buy a chip set',5,s=>state.gear.some(g=>/chips/.test(g))],
+  ['deck','Grab some cards',5,s=>s.hasDeck],
   ['host','Host your first game night',25,s=>state.hosted>=1],
+  ['plastic','Switch to plastic cards',10,s=>state.gear.includes('plastic_deck')],
+  ['topper','Snap a poker topper on the card table',10,s=>s.table&&(s.table.topper||s.cap>=6)],
+  ['seats','Get 6 seats around the table',15,s=>s.seats>=6],
+  ['nine','Get a full-size 9-seat table',40,s=>s.cap>=9],
   ['clean','Clean the bathroom',5,s=>state.cleaned],
   ['music','Get some music going',15,s=>s.music>=1],
   ['happy','Send every guest home happy (60+)',30,s=>state.allHappy],
@@ -791,7 +838,7 @@ const GOALS=[
   ['v80','Reach Vibe 80: legendary',150,s=>computeVibe(s)>=80],
 ];
 function hudStats(s){ s=s||summary(); const b=state.bath; $('stats').innerHTML=`☀${s.light} ♫${s.fun} ♠${s.cls} · <span style="color:${b>60?'#ff7a7a':b>=30?'#ffd166':'#7dffb0'}">WC ${b>60?'GROSS':b>=30?'meh':'clean'}</span>`; }
-function refresh(){ OCC=occ(); $('bDealer').hidden=!state.dealer; $('bDealer').onclick=openDealer; const s=summary(), v=computeVibe(s);
+function refresh(){ OCC=occ(); $('bDealer').hidden=!state.dealer; $('bDealer').onclick=openDealer; const s=summary(), v=computeVibe(s); checkStages(s);
   musicLevel=s.music;
   $('vnum').textContent=v; $('vfill').style.width=v+'%'; const tier=vibeTier(v); $('vdesc').textContent='“'+VIBE_TIERS[tier][1]+'”';
   $('seats').textContent=`Seats ${s.seats}/${s.cap||0}`; hudStats(s);
@@ -814,28 +861,31 @@ let shopCat='tables';
 function previewCanvas(id){ const c=mk(96,64),pc=c.getContext('2d'),d=CATALOG[id],save=[CAM.ox,CAM.oy,VR]; VR=0;
   if(d.gear||d.special){ pc.translate(48,34); if(id==='topper'){CAM.ox=0;CAM.oy=-10+0;pc.translate(0,-14);const it={topper:true};const sg=state.gear;state.gear=[];prism(pc,octPts(-.22,-.22,2.22,2.22,.7),0,4,'#2a2230','#1c1622');poly(pc,octPts(.05,.05,1.95,1.95,.55).map(p=>iso(p[0],p[1],4)),'#2f9a6a');state.gear=sg;}
     else{ const cols={bodega_deck:'#c9c2b2',plastic_deck:'#d23a44',clay_chips:'#3f7fd0',shuffler:'#3a3a44'}[id]; if(id==='clay_chips'){CAM.ox=0;CAM.oy=0;[['#d23a44',-.5,8],['#3f7fd0',0,11],['#f4ead8',.5,6],['#1b1424',.1,5]].forEach(([col,x,n],k)=>{for(let i=0;i<n;i++)disc(pc,x+k*.2,-x+k*.3-.2,i*1.6,.22,i%2?shade(col,.8):col);});}
+      else if(id==='plastic_chips'){CAM.ox=0;CAM.oy=0;box(pc,-.8,-.5,0,1.6,1,5,'#d9d4c8');[['#e04848',-.5],['#3f7fd0',-.1],['#2f9a6a',.3]].forEach(([col,x])=>{for(let i=0;i<6;i++)disc(pc,x,-.05,5+i*1.3,.17,i%2?shade(col,.8):col);});}
+      else if(id==='custom_felt'){CAM.ox=0;CAM.oy=0;pc.translate(-24,-14);poly(pc,stadiumPts(0,0,3,2).map(p=>iso(p[0],p[1],0)),'#2a4fa0','rgba(0,0,0,.5)');const h=iso(1.5,1,0);heart(pc,h.x,h.y,4,'#ffd166');}
       else if(id==='shuffler'){CAM.ox=0;CAM.oy=0;box(pc,-.7,-.5,0,1.4,1,14,'#3a3a44');box(pc,-.4,-.3,14,.8,.6,2,'#f4ead8');}
       else{pc.rotate(-.2);R(pc,-11,-15,22,30,'#f4ead8');R(pc,-9,-13,18,26,cols);heart(pc,0,0,6,id==='bodega_deck'?'#d23a44':'#fff');} }
   } else if(d.wall){ pc.translate(48-d.w*16,-6);pc.scale(2,2);WALLVIS[id](pc,performance.now()); }
   else { const w=d.w,dd=d.d; CAM.ox=48-(w-dd)*8; CAM.oy=40-(w+dd)*4+ (d.rug?0:8); if(w+dd>3){pc.translate(48,0);pc.scale(.8,.8);pc.translate(-48,6);} drawItem(pc,{id,x:0,y:0,rot:0,topper:false},true); }
   CAM.ox=save[0];CAM.oy=save[1];VR=save[2]; return c; }
-function statLine(d){const o=[];if(d.seat)o.push('comfort '+d.comfort+' (at the table)');if(d.lounge)o.push('lounge '+d.lounge);if(d.light)o.push('☀ '+d.light);if(d.fun)o.push('♫ '+d.fun);if(d.cls)o.push('♠ '+d.cls);if(d.speed)o.push('+'+d.speed+' hands an hour');if(d.deck)o.push(d.life>1?'lasts about '+d.life+' nights':'lasts one night');if(d.table)o.push('seats up to '+d.capTop);if(d.special)o.push('seats 8');if(d.noRoach)o.push('no more roaches');return o.join(' · ');}
+function statLine(d){const o=[];if(d.seat)o.push('comfort '+d.comfort+' (at the table)');if(d.lounge)o.push('lounge '+d.lounge);if(d.light)o.push('☀ '+d.light);if(d.fun)o.push('♫ '+d.fun);if(d.cls)o.push('♠ '+d.cls);if(d.speed)o.push('+'+d.speed+' hands an hour');if(d.deck)o.push(d.life>1?'lasts about '+d.life+' nights':'lasts one night');if(d.table)o.push(d.topperable&&d.capTop>d.capBare?'seats '+d.capBare+' ('+d.capTop+' with a topper)':'seats up to '+d.capTop);if(d.special)o.push(state.legacy?'seats 8':'seats 6');if(d.noRoach)o.push('no more roaches');return o.join(' · ');}
 function renderShop(){ $('tabs').innerHTML=''; CATS.forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;if(k===shopCat)b.className='on';b.onclick=()=>{shopCat=k;SFX.rot();renderShop();};$('tabs').appendChild(b);});
   const L=$('list');L.innerHTML='';
-  for(const id in CATALOG){const d=CATALOG[id]; if(d.cat!==shopCat)continue; const owned=d.gear&&state.gear.includes(id); const no=state.money<d.price&&!owned;
-    const el=document.createElement('div');el.className='card'+(no?' no':'');el.appendChild(previewCanvas(id));
-    el.insertAdjacentHTML('beforeend',`<div class="n">${d.name}</div><div class="d">${d.desc}</div><div class="s">${statLine(d)}</div><div class="p"><span class="${owned?'own':''}">${owned?'OWNED':'$'+d.price}</span><span>${owned?'':no?'':'Buy ▸'}</span></div>`);
+  const ids=Object.keys(CATALOG).filter(id=>CATALOG[id].cat===shopCat&&(state.legacy?GATE[id]!==99||state.items.some(i=>i.id===id):GATE[id]!==99)).sort((a,b)=>unlocked(b)-unlocked(a));
+  for(const id of ids){const d=CATALOG[id]; const lock=!unlocked(id); const owned=d.gear&&state.gear.includes(id); const no=(state.money<d.price&&!owned)||lock;
+    const el=document.createElement('div');el.className='card'+(no?' no':'')+(lock?' lock':'');el.appendChild(previewCanvas(id));
+    el.insertAdjacentHTML('beforeend',`<div class="n">${lock?'🔒 ':''}${d.name}</div><div class="d">${lock?lockText(id):d.desc}</div><div class="s">${lock?'':statLine(d)}</div><div class="p"><span class="${owned?'own':''}">${owned?'OWNED':'$'+d.price}</span><span>${owned||no?'':'Buy ▸'}</span></div>`);
     el.onclick=()=>buy(id); L.appendChild(el);} }
 function openShop(o){ if(night)return; $('shop').classList.toggle('open',o); if(o){renderShop();clearSel();} }
-function buy(id){ const d=CATALOG[id]; if(d.gear){ if(state.gear.includes(id))return; if(state.money<d.price){SFX.err();toast("Can't afford that yet. Host a game.");return;} addMoney(-d.price,player.x,player.y,40);state.gear.push(id);if(d.deck){state.deck=id;state.deckLife[id]=deckLife(id);}SFX.buy();const t=bestTable().table;if(t){const dm=dims(t);sparkle(t.x+dm.w/2,t.y+dm.d/2,30);}toast(d.name+' is on the table.');refresh();renderShop();return; }
+function buy(id){ const d=CATALOG[id]; if(!unlocked(id)){SFX.err();toast('🔒 '+lockText(id));return;} if(d.gear){ if(state.gear.includes(id))return; if(state.money<d.price){SFX.err();toast("Can't afford that yet. Host a game.");return;} addMoney(-d.price,player.x,player.y,40);state.gear.push(id);if(d.deck){state.deck=id;state.deckLife[id]=deckLife(id);}SFX.buy();const t=bestTable().table;if(t){const dm=dims(t);sparkle(t.x+dm.w/2,t.y+dm.d/2,30);}toast(d.name+' is on the table.');refresh();renderShop();return; }
   if(state.money<d.price){SFX.err();toast("Can't afford that yet. Host a game.");return;}
   hold={id,rot:0,isNew:true,drag:false}; SFX.pick(); openShop(false);
-  toast(d.special?'Click the kitchen table to snap the topper on.':d.wall?'Click the back wall to hang it.':'Click the floor to drop it.  R rotates · Esc cancels'); }
+  toast(d.special?'Click the card table to snap the topper on.':d.wall?'Click the back wall to hang it.':'Click the floor to drop it.  R rotates · Esc cancels'); }
 
 // ===================== placement =====================
 const mouse={sx:0,sy:0,x:0,y:0,down:false,pending:null};
 function wallU(){const sd=wallSide('N');if(!sd)return null;const o=wallOrigin(sd),u=mouse.sx-o.x;return {u,top:o.y+u*(sd==='R'?.5:-.5)};}
-function ghostPos(){ const d=CATALOG[hold.id]; if(d.special){ const t=hover&&hover.id==='kitchen_table'?hover:state.items.find(i=>i.id==='kitchen_table'&&!i.topper&&mouse.x>=i.x-1&&mouse.x<i.x+3&&mouse.y>=i.y-1&&mouse.y<i.y+3); return {table:t&&!t.topper?t:null}; }
+function ghostPos(){ const d=CATALOG[hold.id]; if(d.special){ const t=hover&&CATALOG[hover.id]&&CATALOG[hover.id].topperable?hover:state.items.find(i=>CATALOG[i.id].topperable&&!i.topper&&mouse.x>=i.x-1&&mouse.x<i.x+3&&mouse.y>=i.y-1&&mouse.y<i.y+3); return {table:t&&!t.topper?t:null}; }
   if(d.wall){ const wu=wallU(); if(!wu)return {x:0,y:0,ok:false,hidden:true}; const x=Math.round(wu.u/16-d.w/2); let ok=true; for(let i=0;i<d.w;i++){ if(!WALL_FREE(x+i))ok=false; if(state.items.some(o=>o!==hold.item&&CATALOG[o.id].wall&&x+i>=o.x&&x+i<o.x+CATALOG[o.id].w))ok=false; } return {x,y:0,ok}; }
   const dm=dims({id:hold.id,rot:hold.rot}); const x=Math.round(mouse.x-dm.w/2), y=Math.round(mouse.y-dm.d/2); let ok=x>=0&&y>=0&&x+dm.w<=GX&&y+dm.d<=GY;
   if(ok){ if(d.rug){ ok=!state.items.some(o=>{if(o===hold.item||!CATALOG[o.id].rug)return false;const od=dims(o);return x<o.x+od.w&&x+dm.w>o.x&&y<o.y+od.d&&y+dm.d>o.y;}); }
@@ -844,7 +894,7 @@ function ghostPos(){ const d=CATALOG[hold.id]; if(d.special){ const t=hover&&hov
 function faceTable(it){ if(!CATALOG[it.id].seat)return; for(const t of tables()){const {w,d}=dims(t); const ax=it.x>=t.x&&it.x<t.x+w, ay=it.y>=t.y&&it.y<t.y+d;
   if(ax&&it.y===t.y-1)it.rot=0; else if(ax&&it.y===t.y+d)it.rot=2; else if(ay&&it.x===t.x-1)it.rot=3; else if(ay&&it.x===t.x+w)it.rot=1; } }
 function tryPlace(){ if(!hold)return false; const d=CATALOG[hold.id], gp=ghostPos();
-  if(d.special){ if(!gp.table){SFX.err();toast('The topper goes on the kitchen table.');return false;} gp.table.topper=true; addMoney(-d.price,gp.table.x+1,gp.table.y+1,40); gp.table.drop=0; SFX.buy();SFX.drop(); sparkle(gp.table.x+1,gp.table.y+1,30,26); hold=null; refresh(); return true; }
+  if(d.special){ if(!gp.table){SFX.err();toast('The topper snaps onto the card table.');return false;} gp.table.topper=true; addMoney(-d.price,gp.table.x+1,gp.table.y+1,40); gp.table.drop=0; SFX.buy();SFX.drop(); sparkle(gp.table.x+1,gp.table.y+1,30,26); hold=null; refresh(); return true; }
   if(!gp.ok){SFX.err();if(gp.hidden)toast('That wall is behind the camera. Rotate the room (Q) to hang it.');return false;}
   let it=hold.item; if(hold.isNew){ it={id:hold.id,x:gp.x,y:gp.y,rot:hold.rot}; if(d.light)it.lit=0; state.items.push(it); addMoney(-d.price,gp.x+.5,gp.y+.5,36); SFX.buy(); } else { it.x=gp.x;it.y=gp.y;it.rot=hold.rot; }
   if(hold.isNew||!hold.rotated)faceTable(it); if(it.id==='crate'||CATALOG[it.id].seat)state.items.filter(o=>CATALOG[o.id].seat&&o!==it).forEach(()=>{});
@@ -921,7 +971,7 @@ function nearItem(){ let best=null,bd=1.1; for(const it of solidItems()){const d
 $('bShop').onclick=()=>{initAudio();openShop(!$('shop').classList.contains('open'));}; $('bClose').onclick=()=>openShop(false);
 function newGame(){ wiping=true; try{localStorage.removeItem(SAVE);}catch(e){} location.reload(); }
 function newGameAsk(){ if(night||prep||!$('modal').hidden)return; cancelHold(); clearSel(); openShop(false);
-  $('mbox').innerHTML=`<h2 class="disp" style="text-align:center">NEW GAME?</h2><div class="q" style="text-align:center">Fold the whole thing and go back to one wobbly table and two milk crates. Your cash, furniture and regulars are gone for good.</div>
+  $('mbox').innerHTML=`<h2 class="disp" style="text-align:center">NEW GAME?</h2><div class="q" style="text-align:center">Fold the whole thing and go back to a fold-up card table and four milk crates. Your cash, furniture and regulars are gone for good.</div>
     <div style="text-align:center;margin-top:10px"><button class="big" id="bWipe" data-enter style="background:#ff6b8a;border-color:#ff6b8a">Start over</button> <button id="bNope">Keep playing</button></div>`;
   $('bWipe').onclick=()=>{ SFX.err(); newGame(); }; $('bNope').onclick=()=>{$('modal').hidden=true;$('mbox').className='box';};
   SFX.pick(); $('modal').hidden=false; }
@@ -1052,6 +1102,8 @@ function startNight(){ const p=prep, cost=prepCost(); if(cost>state.money){SFX.e
   const cap=rakeCap(p.rake,p.stakes), sim=simulateRake({hands:Math.round(hours*hph),splash:guests.reduce((a,q)=>a+q.G.splash,0)/guests.length,pct:RAKES[p.rake].pct,cap,scale:STAKES[p.stakes].scale*(.6+guests.length*.08),bomb:p.bomb},Math.random);
   res.rake=Math.round(sim.rake*(state.rakeCut>0?.8:1)); const info={hours,hph,cap,sim,rake:p.rake,stakes:p.stakes,bomb:p.bomb};
   night={res,s,cost,info,cal:p.cal,game:p.game,music:s.music?p.music:null,dealer:dl,dealerAct:dl?dealerSpot(s.table,dl):null,mist:0,wins:{},t:0,phase:'arrive',guests,hands:0,maxHands:mh,handT:0,paid:0,pot:0,board:null,boardT:0,fast:false,quotes:[],creditAt:guests.length>=3&&Math.random()<.4?3:-1,floorAt:guests.length>=3?[2+Math.floor(Math.random()*3)].concat(Math.random()<.3?[5]:[]):[],floor:null}; prep=null;
+  // Paper cards never survive a real night (owner, 2026-12-14): the game ends early and the player learns to buy plastic.
+  if(!state.legacy&&CATALOG[p.deck]&&CATALOG[p.deck].paper){ night.paperAt=Math.max(2,Math.floor(mh/2)); night.floorAt=night.floorAt.filter(h=>h<night.paperAt); if(night.creditAt>=night.paperAt)night.creditAt=-1; }
   $('bHost').disabled=true;$('bShop').disabled=true; toast('Doorbell! The crew is here.  (Space to fast-forward)');
   guests.forEach(q=>{ const db=state.debt[q.L.id]; if(db){ addMoney(db.amt,q.x,q.y,40); night.quotes.push(`${q.L.name} squared up the $${db.amt} they owed you.`); q.m=Math.min(100,q.m+4); delete state.debt[q.L.id]; } }); }
 function startTrip(q){ const p=bfs(q.chair.x+.5,q.chair.y+.5,0,6,false); if(!p){q.m=Math.max(0,q.m-4);q.notes.unshift({d:-4,text:"couldn't get to the bathroom"});say(q,"can't even get to the bathroom");return;}
@@ -1063,7 +1115,7 @@ function tripStep(q,dt){
   else { q.trip=null;q.sat=true;q.walk=0;const c=chairSeatPos(q.chair);q.x=c.x;q.y=c.y;const f=frontVec(q.chair);facing(q,f[0],f[1]); } }
 function nightLines(s){ const L=['who dealt this garbage?','raise. no wait. call.',"I'm card dead, bro",'anybody got change for a fifty?','chop it?','ship it!!','one more orbit, then I gotta go','rivered AGAIN','Ziggy, you still owe me twenty','straddle!','is it on me?','I had outs!'];
   if(s.comforts.includes(0))L.push('this crate is leaving a waffle print','my legs are asleep');
-  if(s.table&&!s.table.topper&&s.table.id==='kitchen_table')L.push('the cards keep sliding off the table');
+  if(s.table&&!s.table.topper&&CATALOG[s.table.id].topperable)L.push('the cards keep sliding off the table');
   if(s.light<3)L.push('is that a 6 or a 9?','who can even see their cards?'); if(!s.music)L.push("it's library-quiet in here"); else L.push('this song RULES','turn it up!');
   if(s.tv)L.push("what's the score?"); if(night&&night.game)L.push('he was SAFE','my parlay is still alive','what inning is it?'); if(s.roaches)L.push('uh. something just ran over my foot'); if(s.cold)L.push('grabbing a cold one');
   if(s.comforts.includes(4))L.push('is this chair... breathing?'); if(s.table&&s.table.id==='poker_table')L.push('now THIS is a table'); if(state.items.some(i=>i.id==='neon_ace'))L.push('that sign is SICK'); return L; }
@@ -1150,7 +1202,7 @@ function updateNight(dt){ const n=night; if(n.fast)dt*=5; n.t+=dt; if(n.phase!==
   if(n.phase==='arrive'){ let all=true; for(const q of n.guests){ if(n.t<q.delay){all=false;continue;} if(q.alpha===0){SFX.door();q.alpha=1;q.path=bfs(q.x,q.y,q.chair.x,q.chair.y,true)||[[q.chair.x+.5,q.chair.y+.5]]; if(Math.random()<.6)say(q,pick(['yo!','deal me in','I brought chips. the potato kind.','smells like... home?','who\'s ready to lose?','sorry I\'m late, the train']));}
       if(!q.sat){ all=false; if(q.path.length){const [tx,ty]=q.path[0];const dx=tx-q.x,dy=ty-q.y,L=Math.hypot(dx,dy); if(L<.08)q.path.shift(); else{q.x+=dx/L*3.6*dt;q.y+=dy/L*3.6*dt;facing(q,dx,dy);q.walk+=dt*5;} } else { q.sat=true;q.walk=0;const f=frontVec(q.chair);facing(q,f[0],f[1]);const c=chairSeatPos(q.chair);q.x=c.x;q.y=c.y;SFX.pick(); } } }
     if(all||n.t>14){ n.guests.forEach(q=>{if(!q.sat){q.sat=true;q.alpha=1;const c=chairSeatPos(q.chair);q.x=c.x;q.y=c.y;const f=frontVec(q.chair);facing(q,f[0],f[1]);}}); n.phase='play'; n.handT=.6; } }
-  else if(n.phase==='play'){ n.handT-=dt; n.boardT-=dt; if(n.handT<=0){ if(n.hands>=n.maxHands){n.phase='leave';n.t=0;return;} if(n.creditAt===n.hands){n.creditAt=-1;if(askCredit())return;} if(n.floorAt.includes(n.hands)){n.floorAt=n.floorAt.filter(h=>h!==n.hands);if(callFloor())return;} if(n.dealer&&n.mist<2&&n.hands>0&&n.lastMist!==n.hands&&Math.random()<dealerMistakeChance(n.dealer.skill)){n.lastMist=n.hands;if(callFloor(true))return;}
+  else if(n.phase==='play'){ n.handT-=dt; n.boardT-=dt; if(n.handT<=0){ if(n.paperAt!=null&&n.hands>=n.paperAt){paperFail(n);return;} if(n.hands>=n.maxHands){n.phase='leave';n.t=0;return;} if(n.creditAt===n.hands){n.creditAt=-1;if(askCredit())return;} if(n.floorAt.includes(n.hands)){n.floorAt=n.floorAt.filter(h=>h!==n.hands);if(callFloor())return;} if(n.dealer&&n.mist<2&&n.hands>0&&n.lastMist!==n.hands&&Math.random()<dealerMistakeChance(n.dealer.skill)){n.lastMist=n.hands;if(callFloor(true))return;}
       const sd=dealShowdown(n.guests.length,Math.random); n.board=sd.board; n.boardT=1.7; n.hands++; n.handT=1.9; n.pot=rnd(8,30); SFX.card(); setTimeout(()=>SFX.card(),90); setTimeout(()=>{SFX.chips();},500);
       const w=n.guests[sd.winners[0]]; n.wins[w.L.id]=(n.wins[w.L.id]||0)+1; if(n.dealerAct&&Math.random()<.3)say(n.dealerAct,pick(['pot is right','seat open!','ante up','blinds, please','cards in the air']),1500); n.guests.forEach(q=>q.m=Math.max(0,Math.min(100,q.m+(q===w?5:-1)))); if(Math.random()<.4){const c=n.guests.filter(q=>q.sat&&!q.trip&&q!==w); if(c.length)startTrip(pick(c));}
       say(w,sd.winners.length>1?'chop it up':sd.name+'!',1700);
@@ -1158,6 +1210,11 @@ function updateNight(dt){ const n=night; if(n.fast)dt*=5; n.t+=dt; if(n.phase!==
       const share=n.hands===n.maxHands?n.res.rake-n.paid:Math.round(n.res.rake/n.maxHands); n.paid+=share; const dm=dims(n.s.table); setTimeout(()=>{ if(!night)return; floatText(n.s.table.x+dm.w/2,n.s.table.y+dm.d/2,48,'+$'+share,'#7dffb0'); SFX.coin(); const p=iso(n.s.table.x+dm.w/2,n.s.table.y+dm.d/2,30); for(let i=0;i<5;i++)parts.push({x:p.x,y:p.y,vx:rnd(-30,30),vy:rnd(-70,-30),g:160,life:.7,t:0,col:'#ffd166',type:'coin',size:1.6}); },900);
       if(sd.name.match(/full|Quad|flush/)&&!n.quotes.includes(sd.name))n.quotes.push(`${w.L.name} showed ${sd.name.toLowerCase()} and would not shut up about it.`); } }
   else if(n.phase==='leave'){ n.guests.forEach(q=>q.alpha=Math.min(q.alpha,Math.max(0,1-n.t*1.5))); if(n.t>.8)endNight(); } }
+function paperFail(n){ const frac=n.hands/n.maxHands, why=pick(['Somebody knocked a beer across the whole deck.','The cards are so bent and sticky nobody can shuffle them.','The jack of clubs has a crease you can see from the couch. Everybody knows where it is.','Two cards went missing and the rest are soaked in pizza grease.']);
+  n.paperFailed=why; n.res.rake=n.paid; n.info.hours=Math.max(1,Math.round(n.info.hours*frac*2)/2); n.info.sim.hands=Math.max(1,Math.round(n.info.sim.hands*frac)); n.guests.forEach(q=>q.m=Math.max(0,q.m-8));
+  SFX.err(); toast('The paper deck gave out. Game over, way early.'); const a=pick(n.guests); say(a,pick(['these cards are DONE','ugh, the deck is toast','we\'re playing with a wet napkin']),2200);
+  const b=n.guests.find(q=>q!==a); if(b)setTimeout(()=>night&&say(b,pick(['get plastic next time','I\'m out, see you next week','this is why we can\'t have nice things']),2000),800);
+  n.board=null; n.pot=0; n.phase='leave'; n.t=-1.6; }
 const face=m=>`<span class="dot" style="background:${m>=70?'#7dffb0':m>=40?'#ffd166':'#ff7a7a'}"></span>`;
 function endNight(){ const n=night,r=n.res,s=n.s; night=null; bubbles.length=0;
   const tips=n.guests.reduce((a,q)=>a+tipFor(q.G,q.m,q.comfort),0), total=r.rake+tips; addMoney(total);
@@ -1174,13 +1231,14 @@ function endNight(){ const n=night,r=n.res,s=n.s; night=null; bubbles.length=0;
   { const dk=state.deck; if(dk&&state.gear.includes(dk)){ if(state.deckLife[dk]==null)state.deckLife[dk]=deckLife(dk); let why=''; if(deckLife(dk)>1&&Math.random()<.12){state.deckLife[dk]=0;why=pick(DECK_ACCIDENTS)+' ';} else state.deckLife[dk]--;
       if(state.deckLife[dk]<=0){ state.gear.splice(state.gear.indexOf(dk),1); delete state.deckLife[dk]; brought.push(why+'The '+CATALOG[dk].name.toLowerCase()+' is finished. '+(state.gear.some(x=>CATALOG[x].deck)?'You still have another deck.':'Buy cards before the next game.')); state.deck=state.gear.filter(x=>CATALOG[x].deck).pop()||null; }
       else if(state.deckLife[dk]===1)brought.push('The '+CATALOG[dk].name.toLowerCase()+' has one more night in it.'); } }
+  { const wf=!state.legacy&&WINDFALLS.find(w=>w.after===state.hosted+1&&!(state.windfalls||[]).includes(w.id)); if(wf){ state.windfalls=(state.windfalls||[]).concat(wf.id); addMoney(wf.amt); brought.unshift(wf.text+' +$'+wf.amt+'. '+windfallHint()); } }
   if(n.info.credit)brought.push(`Credit: ${n.info.credit.name} owes you $${n.info.credit.amt}. The extra hour raked $${n.info.credit.extra}.`);
   for(const id in state.debt){ const db=state.debt[id], nm=CAST.find(c=>c.id===id).name; if(n.info.credit&&CAST.find(c=>c.name===n.info.credit.name).id===id){ db.dodging=Math.random()>CREDIT_REPAY_CHANCE; continue; }
     if(db.dodging){ db.dodges++; if(db.dodges>=CREDIT_MAX_DODGES){ brought.push(`${nm} never came up with the $${db.amt}. You wrote it off, and they are showing their face again.`); delete state.debt[id]; } else if(Math.random()<.45){ db.dodging=false; brought.push(`Word is ${nm} has your money and will be at the next game.`); } else if(db.dodges===1)brought.push(`${nm} did not show. Still owes you $${db.amt} and is ducking you.`); } }
   if(state.plan&&n.cal)state.plan.done.push(n.cal.idx); state.day++; if(state.day%7===0)state.plan=null; payBills().forEach(b=>brought.push(b));
   n.offer=offer; n.brought=brought; n.dtips=dtips;
   state.hosted++; state.night++; state.searched=false; $('bHost').disabled=false;$('bShop').disabled=false; SFX.vibe(); confetti();
-  const q=n.quotes.slice(0,1).concat(r.notes).concat(n.brought); if(n.dealer){q.push(`${n.dealer.name} dealt ${n.info.sim.hands} hands, made ${n.mist} mistake${n.mist===1?'':'s'} and took home $${n.dtips} in tips.`); if(state.dealer&&state.dealer.nights>=2)q.push(`${n.dealer.name} has been talking the game up.`);}
+  const q=n.quotes.slice(0,1).concat(r.notes).concat(n.brought); if(n.paperFailed){ q.unshift(n.paperFailed+' The paper deck could not make it through the night, so everybody went home early.'+(state.paperLessons?'':' Plastic cards last about six nights. They are in the shop under Cards & chips.')); state.paperLessons=(state.paperLessons||0)+1; } if(n.dealer){q.push(`${n.dealer.name} dealt ${n.info.sim.hands} hands, made ${n.mist} mistake${n.mist===1?'':'s'} and took home $${n.dtips} in tips.`); if(state.dealer&&state.dealer.nights>=2)q.push(`${n.dealer.name} has been talking the game up.`);}
   if(!s.music)q.push('"Great game. Weirdly quiet." Maybe get some tunes.'); if(s.roaches)q.push('A roach got more action than Ziggy.'); if(state.bath>60)q.push('The bathroom has become a situation. Mop it before the next game.');
   if(happy>sad)q.push('Word is spreading. More people will show next time.'); if(n.guests.length>=s.cap&&s.cap<9)q.push('Every seat was full. Time for a bigger table?');
   $('mbox').className='box wide';
@@ -1265,7 +1323,7 @@ function itemParts(it){ const fixed=it.fix?FIX[it.fix]:null, raw=fixed?fixed.par
   return raw.map(p=>{const b=rotBox(p,W,D,r); return {...p,x0:it.x+b.x,y0:it.y+b.y,x1:it.x+b.x+b.w,y1:it.y+b.y+b.d,z0:p.z,z1:p.z+(p.h||0),bw:b.w,bd:b.d};}); }
 function drawItem(c,it,preview,sitter){ const d=it.fix?null:CATALOG[it.id]; const dz=it.drop!=null&&it.drop<1?dropZ(it.drop):0; c.save(); if(dz)c.translate(0,-dz);
   if(d&&d.rug){ const dm=dims(it); c.save();topXf(c,it.x,it.y,0); const w=dm.w*16,h=dm.d*16; if(RUGVIS[it.id]){RUGVIS[it.id](c,w,h);} else if(d.pal){const [a1,a2,a3]=d.pal;R(c,1,1,w-2,h-2,a3);R(c,2.5,2.5,w-5,h-5,a1);c.strokeStyle=a2;c.lineWidth=1;c.strokeRect(4.5,4.5,w-9,h-9);for(let u=8;u<w-8;u+=8)for(let v=8;v<h-8;v+=8){R(c,u,v,2,2,a2);} if(w>40&&h>40){c.fillStyle=a2;c.beginPath();c.moveTo(w/2,h/2-9);c.lineTo(w/2+13,h/2);c.lineTo(w/2,h/2+9);c.lineTo(w/2-13,h/2);c.fill();heart(c,w/2,h/2-.5,3.5,a1);}} else if(it.id==='rug_ugly'){R(c,1,1,w-2,h-2,'#c9772e');for(let u=1;u<w-2;u+=6)for(let v=1;v<h-2;v+=6){R(c,u,v,3,3,'#e8c547');R(c,u+3,v+3,3,3,'#7a3fd0');}c.strokeStyle='#5a2e12';c.lineWidth=1;c.strokeRect(1,1,w-2,h-2);} else {R(c,1,1,w-2,h-2,'#8e1f35');R(c,3,3,w-6,h-6,'#f0d9a8');R(c,4.5,4.5,w-9,h-9,'#a52a42');c.fillStyle='#f0d9a8';c.beginPath();c.moveTo(w/2,h/2-7);c.lineTo(w/2+10,h/2);c.lineTo(w/2,h/2+7);c.lineTo(w/2-10,h/2);c.fill();heart(c,w/2,h/2-.5,3,'#8e1f35');for(let u=7;u<w-7;u+=5){R(c,u,6,2,2,'#ffd166');R(c,u,h-8,2,2,'#ffd166');}} c.restore(); c.restore(); return; }
-  let ps=itemParts(it); if(it.fix&&!wallSide('W')&&it.x===0)ps=ps.filter(p=>p.z<40); if(it.id==='kitchen_table'&&!it.topper&&!state.gear.length)ps=ps.filter(p=>!p.fn);
+  let ps=itemParts(it); if(it.fix&&!wallSide('W')&&it.x===0)ps=ps.filter(p=>p.z<40); if(!it.fix&&CATALOG[it.id].topperable&&!it.topper&&!state.gear.length)ps=ps.filter(p=>!p.fn);
   let order=topo(ps);
   if(sitter){ const f=rotVec(frontVec(it),VR), camFacing=f[0]===1||f[1]===1; const backs=order.filter(p=>p.tag==='back'), rest=order.filter(p=>p.tag!=='back'); order=camFacing?[...backs,...rest,'S']:[...rest,'S',...backs]; }
   if(!preview&&!d?.wall&&!(it.fix==='bucket')){ const dm=dims(it); c.fillStyle='rgba(0,0,0,.2)'; const a=iso(it.x+dm.w/2,it.y+dm.d/2,0); c.beginPath();c.ellipse(a.x,a.y+1,(dm.w+dm.d)*7.5,(dm.w+dm.d)*3.6,0,0,7);c.fill(); }
