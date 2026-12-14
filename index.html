@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>The Home Game · pre-alpha toy · Suited Ace</title>
 <meta name="description" content="A pre-alpha toy: grow a poker home game from a fold-up card table. Not even a beta.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -175,6 +176,45 @@ input.name{font-family:inherit;font-size:18px;padding:6px 10px;border-radius:8px
 #stage.sm #peek{left:auto;right:6px;top:46px;width:236px;max-height:50%;font-size:11px;padding:4px 8px}
 #stage.sm.night #mapctl{display:none}
 #stage:has(#shop.open) #side{display:none}
+
+/* Phone landscape (2026-12-14, owner): the room gets the middle of the screen, the HUD lives in the side gutters, extra buttons fold into the menu. */
+#bFS{padding-left:9px;padding-right:9px;line-height:0}#bFS .fsi{vertical-align:middle}
+#rdock{display:none}
+button[hidden]{display:none!important}
+#stage.xs #hint{display:none}
+#stage.cmp #hint{display:none}
+#stage.cmp #top,#stage.cmp #rdock,#stage.cmp #goals,#stage.cmp #mapctl,#stage.cmp #toyTag,#stage.cmp #menu,#stage.cmp #shop,#stage.cmp #nhud,#stage.cmp #toast,#stage.cmp #peek,#stage.cmp .overlay{position:fixed}
+#stage.cmp #top{left:4px;top:4px;right:auto;width:auto;max-width:calc(50vw - 40px);flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;padding:0;z-index:4}
+#stage.cmp #top .sp{display:none}
+#stage.cmp #brand canvas,#stage.cmp #brand b{display:none}
+#stage.cmp #brand small{font-size:10px;max-width:118px;line-height:1.2}
+#stage.cmp #top .pill{padding:3px 7px}
+#stage.cmp #money{font-size:16px;min-width:0;text-align:center}
+#stage.cmp #clkT{font-size:12px}#stage.cmp #clkFace{width:16px;height:16px}#stage.cmp #clkFace b{left:7px;bottom:8px}#stage.cmp #clkH{height:4px}#stage.cmp #clkM{height:6px}
+#stage.cmp #vibe{min-width:0;width:118px}
+#stage.cmp #vibe .row{font-size:10px}
+#stage.cmp #vibe #vdesc,#stage.cmp #vibe .row+#vbar+.row{display:none}
+#stage.cmp #rdock{display:flex;flex-direction:column;gap:5px;right:4px;top:4px;z-index:5;align-items:stretch}
+#stage.cmp #rdock button{font-size:12px;padding:5px 9px}
+#stage.cmp #rdock kbd{display:none}
+#stage.cmp #rdock .rrow{display:flex;gap:5px}#stage.cmp #rdock .rrow button{flex:1}
+#stage.cmp #menu{right:4px;top:4px;z-index:9;max-height:calc(100vh - 8px);overflow:auto;padding:6px}
+#stage.cmp #menu button{font-size:12px;padding:5px 9px}
+#stage.cmp #side{display:none}
+#stage.cmp #goals{left:4px;bottom:4px;width:200px;font-size:10px;max-height:46vh;overflow:auto;padding:4px 8px;z-index:4}
+#stage.cmp #goals.min{width:auto}
+#stage.cmp #goals h4{font-size:10px;margin:0}
+#stage.cmp #mapctl{right:4px;bottom:26px;z-index:4}
+#stage.cmp #mapctl button{font-size:11px;padding:3px 7px}
+#stage.cmp #toyTag{right:4px;bottom:3px;font-size:9px;padding:2px 6px}
+#stage.cmp #shop{top:4px;bottom:4px;right:4px;width:min(360px,62vw);z-index:8}
+#stage.cmp .overlay{z-index:20}
+#stage.cmp .box{max-height:calc(100vh - 16px);overflow:auto;padding:12px 16px;max-width:min(560px,94vw)}
+#stage.cmp #nhud{left:130px;right:96px;bottom:4px;z-index:6}
+#stage.cmp #peek{right:4px;left:auto;top:4px;width:230px;max-height:calc(100vh - 60px);z-index:7}
+#stage.cmp #toast{bottom:44px;font-size:12px;padding:5px 10px}
+#stage.cmp.night #vibe{display:none}
+#stage.cmp.night #goals{display:none}
 </style>
 </head>
 <body>
@@ -191,6 +231,7 @@ input.name{font-family:inherit;font-size:18px;padding:6px 10px;border-radius:8px
   <button id="bDealer" hidden title="Your dealer's numbers">Dealer</button>
   <button id="bSheet" hidden title="Who owes you money">Sheet <b id="sheetN"></b></button>
   <button id="bMenu" title="Sound, save backup, club name, new game">☰</button>
+  <button id="bFS" title="Full screen (F)" aria-label="Full screen"><svg class="fsi" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
   <button id="bHost" class="go">Host game night<kbd>N</kbd></button>
   <button id="bShop" class="big">Shop<kbd>B</kbd></button>
 </div>
@@ -546,9 +587,9 @@ function clampView(){ view.z=clamp(view.z,1,ZMAX); view.x=clamp(view.x,0,LW-LW/v
 function zoomAt(f,bx,by){ const z0=view.z, wx=view.x+bx/z0, wy=view.y+by/z0; view.z=clamp(z0*f,1,ZMAX); if(Math.abs(view.z-1)<.04)view.z=1; view.x=wx-bx/view.z; view.y=wy-by/view.z; view.free=view.z>1; clampView(); }
 const applyView=(c,dx=0,dy=0)=>c.setTransform(view.z,0,0,view.z,-view.x*view.z+dx,-view.y*view.z+dy);
 function resize(){
-  const m=Math.min(innerWidth/LW, innerHeight/LH);
-  S = m>=2 ? Math.floor(m) : Math.max(1, Math.floor(m*4)/4);
-  cv.width=LW*S; cv.height=LH*S; $('stage').classList.toggle('sm',S<3); $('stage').style.width=cv.width+'px'; $('stage').style.height=cv.height+'px';
+  const m=Math.min(innerWidth/LW, innerHeight/LH), cmp=innerHeight<=540&&innerWidth>innerHeight*1.2;
+  S = cmp ? Math.max(.6, Math.floor(m*20)/20) : m>=2 ? Math.floor(m) : Math.max(1, Math.floor(m*4)/4);
+  cv.width=Math.round(LW*S); cv.height=Math.round(LH*S); $('stage').classList.toggle('sm',S<3); $('stage').classList.toggle('xs',S<1.5); if(typeof setCompact==='function')setCompact(cmp); $('stage').style.width=cv.width+'px'; $('stage').style.height=cv.height+'px';
 }
 addEventListener('resize',resize); resize();
 // View rotation: VR = 0..3 quarter turns. World coords stay fixed; only the projection turns.
@@ -1984,6 +2025,32 @@ requestAnimationFrame(tick);
   setInterval(function(){if(!document.hidden)send('ping');},120000);
   addEventListener('pagehide',function(){send('close');});
 }catch(e){}})();
+
+// ===================== phone landscape + full screen (2026-12-14, owner) =====================
+// On a short landscape screen the room fills the height, the HUD moves to the side gutters, and Week/Crew/Dealer/Sheet fold into the ☰ menu.
+let CMP=false; const cmpHome=new Map();
+function cmpMove(id,to){ const el=$(id); if(!el)return; if(!cmpHome.has(id))cmpHome.set(id,{p:el.parentNode,n:el.nextSibling}); to.appendChild(el); }
+function cmpBack(){ [...cmpHome.keys()].reverse().forEach(id=>{ const h=cmpHome.get(id), el=$(id); if(h.n&&h.n.parentNode===h.p)h.p.insertBefore(el,h.n); else h.p.appendChild(el); }); cmpHome.clear(); }
+function setCompact(on){ if(on===CMP)return; CMP=on; const st=$('stage'); st.classList.toggle('cmp',on);
+  let rd=$('rdock'); if(!rd){ rd=document.createElement('div'); rd.id='rdock'; st.appendChild(rd); }
+  if(on){ rd.innerHTML='<div class="rrow" id="rdTop"></div>'; cmpMove('bShop',rd); cmpMove('bHost',rd); const rr=$('rdTop'); cmpMove('bMenu',rr); cmpMove('bFS',rr); rd.prepend(rr);
+    const mn=$('menu'); ['bSheet','bDealer','bCrew','bWeek'].forEach(id=>{ cmpMove(id,mn); mn.prepend($(id)); });
+    if(!setCompact.once&&typeof state!=='undefined'&&state&&!state.goalsMin){ setCompact.once=1; state.goalsMin=true; try{refresh();}catch(e){} } }
+  else { cmpBack(); rd.innerHTML=''; }
+  $('bHost').firstChild.textContent=on?'Host night':'Host game night'; }
+const FS_IN='<svg class="fsi" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>', FS_OUT='<svg class="fsi" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M4 1v3H1M11 4H8V1M8 11V8h3M1 8h3v3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+function fsOn(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
+function toggleFS(){ const d=document, el=d.documentElement;
+  if(fsOn()){ (d.exitFullscreen||d.webkitExitFullscreen).call(d); return; }
+  const rq=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(rq){ try{ const p=rq.call(el,{navigationUI:'hide'}); if(p&&p.then)p.then(()=>{ try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){} }).catch(()=>toast('Full screen was blocked. Try your browser menu.')); }catch(e){} }
+  else toast(/iP(hone|od|ad)/.test(navigator.userAgent)?'On iPhone: tap Share, then "Add to Home Screen". It opens full screen from there.':'Full screen is not available in this browser.',4200); }
+$('bFS').onclick=()=>{ $('menu').hidden=true; toggleFS(); };
+if(navigator.standalone||matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)$('bFS').hidden=true;
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{ $('bFS').innerHTML=fsOn()?FS_OUT:FS_IN; setTimeout(resize,60); }));
+addEventListener('keydown',e=>{ if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&$('modal').hidden)toggleFS(); });
+addEventListener('orientationchange',()=>setTimeout(resize,200));
+resize();
 </script>
 </body>
 </html>
