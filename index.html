@@ -177,6 +177,10 @@ input.name{font-family:inherit;font-size:18px;padding:6px 10px;border-radius:8px
 #stage.sm.night #mapctl{display:none}
 #stage:has(#shop.open) #side{display:none}
 
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--vh:100vh}
+@supports (height:100dvh){:root{--vh:100dvh}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 /* Phone landscape (2026-12-14, owner): the room gets the middle of the screen, the HUD lives in the side gutters, extra buttons fold into the menu. */
 #bFS{padding-left:9px;padding-right:9px;line-height:0}#bFS .fsi{vertical-align:middle}
 #rdock{display:none}
@@ -184,7 +188,7 @@ button[hidden]{display:none!important}
 #stage.xs #hint{display:none}
 #stage.cmp #hint{display:none}
 #stage.cmp #top,#stage.cmp #rdock,#stage.cmp #goals,#stage.cmp #mapctl,#stage.cmp #toyTag,#stage.cmp #menu,#stage.cmp #shop,#stage.cmp #nhud,#stage.cmp #toast,#stage.cmp #peek,#stage.cmp .overlay{position:fixed}
-#stage.cmp #top{left:4px;top:4px;right:auto;width:auto;max-width:calc(50vw - 40px);flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;padding:0;z-index:4}
+#stage.cmp #top{left:calc(4px + var(--sl));top:calc(4px + var(--st));right:auto;width:auto;max-width:calc(50vw - 40px);flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;padding:0;z-index:4}
 #stage.cmp #top .sp{display:none}
 #stage.cmp #brand canvas,#stage.cmp #brand b{display:none}
 #stage.cmp #brand small{font-size:10px;max-width:118px;line-height:1.2}
@@ -194,27 +198,30 @@ button[hidden]{display:none!important}
 #stage.cmp #vibe{min-width:0;width:118px}
 #stage.cmp #vibe .row{font-size:10px}
 #stage.cmp #vibe #vdesc,#stage.cmp #vibe .row+#vbar+.row{display:none}
-#stage.cmp #rdock{display:flex;flex-direction:column;gap:5px;right:4px;top:4px;z-index:5;align-items:stretch}
+#stage.cmp #rdock{display:flex;flex-direction:column;gap:5px;right:calc(4px + var(--sr));top:calc(4px + var(--st));z-index:5;align-items:stretch}
 #stage.cmp #rdock button{font-size:12px;padding:5px 9px}
 #stage.cmp #rdock kbd{display:none}
 #stage.cmp #rdock .rrow{display:flex;gap:5px}#stage.cmp #rdock .rrow button{flex:1}
-#stage.cmp #menu{right:4px;top:4px;z-index:9;max-height:calc(100vh - 8px);overflow:auto;padding:6px}
+#stage.cmp #menu{right:calc(4px + var(--sr));top:calc(4px + var(--st));z-index:9;max-height:calc(var(--vh) - 8px);overflow:auto;padding:6px}
 #stage.cmp #menu button{font-size:12px;padding:5px 9px}
 #stage.cmp #side{display:none}
-#stage.cmp #goals{left:4px;bottom:4px;width:200px;font-size:10px;max-height:46vh;overflow:auto;padding:4px 8px;z-index:4}
+#stage.cmp #goals{left:calc(4px + var(--sl));bottom:calc(4px + var(--sb));width:200px;font-size:10px;max-height:46vh;overflow:auto;padding:4px 8px;z-index:4}
 #stage.cmp #goals.min{width:auto}
 #stage.cmp #goals h4{font-size:10px;margin:0}
-#stage.cmp #mapctl{right:4px;bottom:26px;z-index:4}
+#stage.cmp #mapctl{right:calc(4px + var(--sr));bottom:calc(26px + var(--sb));z-index:4}
 #stage.cmp #mapctl button{font-size:11px;padding:3px 7px}
-#stage.cmp #toyTag{right:4px;bottom:3px;font-size:9px;padding:2px 6px}
-#stage.cmp #shop{top:4px;bottom:4px;right:4px;width:min(360px,62vw);z-index:8}
+#stage.cmp #toyTag{right:calc(4px + var(--sr));bottom:calc(3px + var(--sb));font-size:9px;padding:2px 6px}
+#stage.cmp #shop{top:calc(4px + var(--st));bottom:calc(4px + var(--sb));right:calc(4px + var(--sr));width:min(360px,62vw);z-index:8}
 #stage.cmp .overlay{z-index:20}
-#stage.cmp .box{max-height:calc(100vh - 16px);overflow:auto;padding:12px 16px;max-width:min(560px,94vw)}
-#stage.cmp #nhud{left:130px;right:96px;bottom:4px;z-index:6}
-#stage.cmp #peek{right:4px;left:auto;top:4px;width:230px;max-height:calc(100vh - 60px);z-index:7}
-#stage.cmp #toast{bottom:44px;font-size:12px;padding:5px 10px}
+#stage.cmp .box{max-height:calc(var(--vh) - 16px);overflow:auto;padding:12px 16px;max-width:min(560px,94vw)}
+#stage.cmp #nhud{left:calc(130px + var(--sl));right:calc(96px + var(--sr));bottom:calc(4px + var(--sb));z-index:6}
+#stage.cmp #peek{right:calc(4px + var(--sr));left:auto;top:calc(4px + var(--st));width:230px;max-height:calc(var(--vh) - 60px);z-index:7}
+#stage.cmp #toast{bottom:calc(44px + var(--sb));font-size:12px;padding:5px 10px}
 #stage.cmp.night #vibe{display:none}
 #stage.cmp.night #goals{display:none}
+.grow .up{color:#7dffb0}.grow .dn{color:#ff8fa8}
+.fx{display:flex;flex-direction:column;gap:1px;margin:3px 0 5px;font-size:13px;padding-left:8px;border-left:3px solid var(--gold)}.fx i{font-style:normal;color:var(--gold);font-size:12px}
+.q.cause b{color:var(--cream);font-weight:400}
 </style>
 </head>
 <body>
@@ -807,7 +814,7 @@ const FIX={
   counter2:{w:1,d:1,parts:()=>[P(0,.08,0,1,.9,20,'#7d5a3c',{front:(c,w,h)=>{R(c,1,3,w-2,4,'rgba(0,0,0,.18)');R(c,1,9,w-2,h-11,'rgba(0,0,0,.18)');R(c,w/2-.7,4.5,1.4,1.4,'#d9c7a3');}}),P(0,.04,20,1,.96,2,'#b9c0c9'),
     P(.15,.2,22,.7,.5,9,'#3a3a44',{front:(c,w,h)=>{R(c,1,1.5,w-4.5,h-3,'#1b2a2c');R(c,w-3,2,1.6,1.2,'#7dffb0');}}),P(0,0,40,1,.5,20,'#8a6444',{front:(c,w,h)=>{R(c,1,2,w-2,h-4,'rgba(0,0,0,.18)');}})]},
   radiator:{w:2,d:1,parts:()=>[P(.1,.02,3,1.8,.26,15,'#d6cdb8',{front:(c,w,h)=>{for(let u=1;u<w;u+=2.6)R(c,u,1,1,h-2,'rgba(0,0,0,.28)');}}),P(.2,.05,0,.1,.2,3,'#8e877a'),P(1.7,.05,0,.1,.2,3,'#8e877a')]},
-  bucket:{w:1,d:1,parts:()=>[CU(.25,.25,.5,.5,c=>{cone(c,.5,.5,0,.17,.22,10,'#5d7fa3','#2c4a6a');const t=(performance.now()/1400)%1,p=iso(.5,.5,10+ (1-t*t)*120);if(t<.92)R(c,p.x-.5,p.y,1,2.4,'#9fd8ff');else{c.strokeStyle='rgba(159,216,255,.8)';c.lineWidth=.6;c.beginPath();c.ellipse(p.x,iso(.5,.5,10).y,3*(t-.9)*10,1.5*(t-.9)*10,0,0,7);c.stroke();}},0,12)]},
+  bucket:{w:1,d:1,parts:()=>[CU(.25,.25,.5,.5,c=>{cone(c,.5,.5,0,.17,.22,10,'#5d7fa3','#2c4a6a');const t=(performance.now()/1400)%1,p=iso(.5,.5,10+ (1-t*t)*120); if(t>=.92){const cy=Math.floor(performance.now()/1400); if(cy!==plinkCy){plinkCy=cy; if(cy%2===0)SFX.plink();}}if(t<.92)R(c,p.x-.5,p.y,1,2.4,'#9fd8ff');else{c.strokeStyle='rgba(159,216,255,.8)';c.lineWidth=.6;c.beginPath();c.ellipse(p.x,iso(.5,.5,10).y,3*(t-.9)*10,1.5*(t-.9)*10,0,0,7);c.stroke();}},0,12)]},
 };
 // ---- Shop unlocks (2026-12-14, owner): new games start small and the shop opens up in stages.
 // A stage opens when its test passes; stages never close again. Saves from before this (no state.v) keep everything unlocked.
@@ -850,7 +857,7 @@ const SAVE='homegame.toy.v1';
 // v2 start (owner, 2026-12-14): a fold-up card table, four milk crates, and just enough cash for a light, a chip set and a 2-pack of cards.
 function fresh(){ return {v:2,stage:0,money:30,night:1,hosted:0,gear:[],goals:[],searched:false,squashed:0,sound:true,tier:0,
   items:[{id:'card_table',x:2,y:5,rot:0},{id:'crate',x:2,y:4,rot:0},{id:'crate',x:4,y:6,rot:1},{id:'crate',x:1,y:5,rot:3},{id:'crate',x:3,y:7,rot:2},{id:'couch',x:6,y:1,rot:0}]}; }
-function load(){ try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.items){state=s;if(!s.v){s.legacy=true;s.v=2;}if(s.stage==null)s.stage=0;if(s.heat==null)s.heat=0;return;}}catch(e){} state=fresh(); }
+function load(){ try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.items){state=s;if(!s.v){s.legacy=true;s.v=2;}if(s.stage==null)s.stage=0;if(s.heat==null)s.heat=0;if(s.dealer&&s.dealer.id==='velvet')s.dealer.name='Lex';return;}}catch(e){} state=fresh(); }
 let wiping=false;
 function save(){ if(wiping)return; try{localStorage.setItem(SAVE,JSON.stringify(state));}catch(e){} }
 load();
@@ -892,7 +899,9 @@ let noiseBuf=null;
 function noise(d,v=.1,hp=0,t0=0,dest=null,lp=0){ if(!AC)return; if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;}
   const t=AC.currentTime+t0,s=AC.createBufferSource(),gn=AC.createGain();s.buffer=noiseBuf;let n=s; if(hp||lp){const f=AC.createBiquadFilter();f.type=hp?'highpass':'lowpass';f.frequency.value=hp||lp;s.connect(f);n=f;}
   gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0008,t+d);n.connect(gn);gn.connect(dest||master);s.start(t,Math.random()*.5,d+.02); }
+let plinkCy=-1;
 const SFX={
+  plink(){tone(rnd(1900,2300),.05,'sine',.025,rnd(2600,3000));},
   buy(){tone(1320,.08,'square',.09);tone(1760,.25,'square',.09,null,.07);noise(.12,.06,5000,.0);},
   drop(){tone(150,.16,'sine',.35,50);noise(.09,.12,0,0,null,900);},
   pick(){tone(520,.06,'triangle',.12,780);},
@@ -1321,6 +1330,39 @@ function ruleFloor(i){ const n=night; if(!n||!n.floor)return; const {call,actor,
   n.quotes.unshift(`Floor call: ${call.title.toLowerCase()}. ${up} liked your ruling, ${down} did not, ${n.guests.length-up-down} did not care.`);
   toast(`Ruling made. ${up} pleased, ${down} unhappy, ${n.guests.length-up-down} indifferent.`,3200); SFX.pick(); n.phase='play'; n.handT=1.6; save&&save(); }
 const face=m=>`<span class="dot" style="background:${m>=70?'#7dffb0':m>=40?'#ffd166':'#ff7a7a'}"></span>`;
+// ---- recap: what caused what (2026-12-14, owner). Every grumble names its fix. ----
+const FIXES=[
+  [/sat on a milk crate/,'Real chairs. Shop › Chairs, from $10 a seat.','My back is killing me. I am bringing my own chair next week.'],
+  [/hard chair/,'Padded seats keep people in the game longer.','That chair has a personal grudge against my spine.'],
+  [/no food at all/,'Put out some food when you prep the night.','Not even a bag of chips?'],
+  [/nothing they could eat/,'Add food they can eat. The Crew page lists diets.','I watched you all eat for five hours.'],
+  [/wanted a beer|nothing to drink|beer or nothing/,'Stock the drinks people want when you prep.','Nothing to drink? Really?'],
+  [/hated the cards/,'Get the deck they like. Shop › Cards & chips.','I can barely read these cards.'],
+  [/couldn't see the game|crane their neck/,'Turn the TV or the seats so the fans can see it.','I missed the whole fourth quarter.'],
+  [/too quiet, no music/,'Get something that plays music.','It was like playing poker in a library.'],
+  [/hated the /,'Try a different playlist when you prep.','Who picked this music?'],
+  [/nowhere to put a drink/,'A side table or TV tray next to the seats.','I held my beer for five hours.'],
+  [/^the bathroom$/,'Mop the bathroom before the game.','Somebody has to do something about that bathroom.'],
+  [/grumbled about the rake/,'The nits think the rake is steep. Try the rake steppers.','The house is the only one winning in here.'],
+  [/hates bomb pots/,'Fewer bomb pots when nits are sitting.',null],
+  [/empties piled up/,'Clear the empties during the night. Tap the Empties chore.','Are we playing on a recycling bin?'],
+  [/the food ran out/,'More food, or refill it during the night.','Where did the food go?'],
+  [/the drinks ran dry/,'More drinks, or a fridge run mid-game.','Dry. Bone dry.'],
+  [/music got way too loud/,'Turn the radio down when it starts blasting.',null],
+  [/wanted the fight on/,'Buy the fight on pay-per-view nights.','We missed the fight for THIS?'],
+  [/picture kept cutting out/,'A cable box would fix the picture.',null],
+  [/couldn't get to the bathroom/,'Clear a path to the bathroom door.',null]];
+function recapCauses(n){ const gs=n.guests, groups=[];
+  for(const q of gs)for(const x of q.notes){ if(x.d>=0)continue; const f=FIXES.find(f=>f[0].test(x.text)); if(!f)continue; let g=groups.find(g=>g.f===f); if(!g)groups.push(g={f,who:[],d:0,text:x.text,worst:null}); if(!g.who.includes(q)){ g.who.push(q); g.d+=x.d; if(!g.worst||x.d<g.worst.d)g.worst={q,d:x.d}; } }
+  groups.sort((a,b)=>a.d-b.d); const top=groups.slice(0,3);
+  const ups={}; for(const q of gs)for(const x of q.notes)if(x.d>0){ const k=x.text; (ups[k]=ups[k]||{k,d:0,who:[]}); ups[k].d+=x.d; if(!ups[k].who.includes(q.L.name))ups[k].who.push(q.L.name); }
+  const best=Object.values(ups).sort((a,b)=>b.d-a.d)[0];
+  const first=state.hosted===0, grump=top[0]&&top[0].f[2]?top[0].worst.q:null;
+  let head='';
+  if(first)head+=`<div class="q">Night one is in the books. Milk crates, a bucket catching the ceiling, a roach or two. ${gs.some(q=>q.m<30)?'Not everybody loved it.':'And everybody wants to come back.'}</div>`;
+  if(best||grump)head+=`<div class="q cause">${best?`What worked: <b>${best.k}</b>${best.who.length>1?` (${listNames(best.who)})`:best.who[0]?` (${best.who[0]})`:''}.`:''}${grump?` ${grump.L.name} on the way out: “${top[0].f[2]}”`:''}</div>`;
+  const fix=top.length?`<h4>FIX BEFORE NEXT TIME</h4>`+top.map(g=>`<div class="fx"><span><b>${listNames(g.who.map(q=>q.L.name))}</b> · ${g.text}</span><i>${g.f[1]}</i></div>`).join(''):`<h4>FIX BEFORE NEXT TIME</h4><div class="fx"><span>Nobody had a real complaint tonight.</span><i>Keep it up, or spend on something that makes it better.</i></div>`;
+  return {head,fix}; }
 function endNight(){ const n=night,r=n.res,s=n.s; night=null; bubbles.length=0; closeHud(); player.busy=0; player.job=null;
   n.info.hours=Math.max(.5,Math.round(n.gt*2)/2); n.info.sim.avgPot=n.info.sim.hands?Math.round(n.info.sim.pots/n.info.sim.hands):0; n.guests.forEach(q=>q.m=Math.round(q.m));
   const rate=Math.round(r.rake/Math.max(.5,n.gt)), lateRake=r.rake-(n.rakeAt5==null?r.rake:n.rakeAt5);
@@ -1328,7 +1370,9 @@ function endNight(){ const n=night,r=n.res,s=n.s; night=null; bubbles.length=0; 
   const tips=tipCut(n,n.guests.reduce((a,q)=>a+tipFor(q.G,q.m,q.comfort),0)), total=r.rake+tips; addMoney(total);
   for(const id in state.sulk)if(state.sulk[id]>0)state.sulk[id]--;
   let happy=0,sad=0; const rows=n.guests.map(q=>{ state.known[q.L.id]=true; let after=''; if(q.m>=75){happy++;after=' · telling friends';} if(q.m<30){sad++;state.sulk[q.L.id]=1;after=' · sitting out the next one';}
-    const top=q.notes[0]; return `<div class="grow">${face(q.m)}<b>${q.L.name}</b> ${q.m} <i>${top?top.text:'had a fine time'}${q.G.tip===0?' · tipped nothing, as usual':''}${after}</i></div>`; }).join('');
+    const up=q.notes.filter(x=>x.d>0).sort((a,b)=>b.d-a.d)[0], dn=q.notes.filter(x=>x.d<0).sort((a,b)=>a.d-b.d)[0];
+    return `<div class="grow">${face(q.m)}<b>${q.L.name}</b> ${q.m} <i>${up?`<span class="up">▲ ${up.text}</span> `:''}${dn?`<span class="dn">▼ ${dn.text}</span>`:''}${!up&&!dn?'had a fine time':''}${q.G.tip===0?' · tipped nothing, as usual':''}${after}</i></div>`; }).join('');
+  const why=recapCauses(n);
   state.rep=Math.max(2,state.rep+.5+happy*.5-sad*.75); state.allHappy=state.allHappy||n.guests.every(q=>q.m>=60); state.bath=Math.min(100,state.bath+8);
   const brought=[]; state.bring=[]; n.guests.forEach(q=>{ state.met[q.L.id]=true; if(q.m>=75){ const f=CAST.find(c=>GUESTS[c.id].via===q.L.id&&!state.met[c.id]); if(f&&brought.length<1){state.met[f.id]=true;state.bring.push(f.id);brought.push(`${q.L.name} is bringing a friend next time: ${f.name}.`);} } });
   let dtips=0; if(n.dealer&&state.dealer){ const d=state.dealer; dtips=Math.round(n.guests.reduce((a,q)=>a+q.m/100*(2+d.skill*4),0)); d.nights++; d.hands+=n.info.sim.hands; d.hours=(d.hours||0)+n.info.hours; d.rake+=r.rake; d.tips+=dtips; d.skill=Math.min(1,d.skill+.018*n.info.hours); if(d.nights>=2)state.rep+=.25; }
@@ -1357,7 +1401,7 @@ function endNight(){ const n=night,r=n.res,s=n.s; night=null; bubbles.length=0; 
   $('mbox').className='box wide';
   $('mbox').innerHTML=`<h2 class="disp">${n.cal?n.cal.name.toUpperCase()+' NIGHT':'NIGHT '+(state.night-1)} RECAP</h2><div class="q" style="text-align:center">Vibe ${r.vibe}: “${VIBE_TIERS[vibeTier(r.vibe)][1]}”</div>
     <table><tr><td>${n.guests.length} players, ${STAKES[n.info.stakes].name}${n.info.bomb?' with bomb pots':''}, 8 PM to ${fmtTod(TOD_GAME+n.gt*60)}</td><td></td></tr><tr><td>${n.info.sim.hands} hands at ${n.info.hph} an hour${n.dealer?', dealt by '+n.dealer.name:''}</td><td></td></tr><tr><td>Average pot $${n.info.sim.avgPot} · ${n.info.sim.capped} pots hit the $${n.info.cap} cap</td><td></td></tr><tr><td>Rake (${Math.round(n.pct*1000)/10}% up to $${n.info.cap})</td><td>+$${r.rake}</td></tr><tr><td>Tips</td><td>+$${tips}</td></tr><tr><td>Food and drinks (paid up front)</td><td>-$${n.cost}</td></tr><tr class="tot"><td>Take-home</td><td>$${total-n.cost}</td></tr></table>
-    <div class="q">${lenLine}</div><h4>HOW THEY FELT</h4>${rows}
+    <div class="q">${lenLine}</div>${why.head}<h4>HOW THEY FELT</h4>${rows}${why.fix}
     ${q.slice(0,4).map(x=>`<div class="q">${x}</div>`).join('')}<div style="text-align:center;margin-top:10px"><button class="big" id="bNext" data-enter>Sweet. Next night ▸</button></div>`;
   $('modal').hidden=false; $('bNext').onclick=()=>{$('modal').hidden=true;$('mbox').className='box';refresh(); if(n.rival)rivalEvent(); else if(n.post)n.post(); else if(n.offer)dealerOffer(n.offer);}; refresh(); }
 
@@ -1844,7 +1888,7 @@ const POOL=[
 ];
 const BLURB={velvet:'dealt in card rooms from here to Atlantic City'};
 POOL.forEach(([id,name,pool,t,wants,look,blurb,tip])=>{ GUESTS[id]=mkGuest(t,wants,pool,tip); CAST.push(Object.assign({id,name},look)); BLURB[id]=blurb; });
-GUESTS.velvet=mkGuest([.6,.6,.5,.2,1],{drink:'any'},'story',1); CAST.push({id:'velvet',name:'Velvet',skin:'#d09a70',hair:'#1b1424',style:'slick',chain:true,shirt:'#6a1f3f',shirt2:'#4f1730',pants:'#1b1424',shoe:'#1b1424'});
+GUESTS.velvet=mkGuest([.6,.6,.5,.2,1],{drink:'any'},'story',1); CAST.push({id:'velvet',name:'Lex',skin:'#d09a70',hair:'#1b1424',style:'slick',chain:true,shirt:'#6a1f3f',shirt2:'#4f1730',pants:'#1b1424',shoe:'#1b1424'});
 const nameOf=id=>{ const c=CAST.find(c=>c.id===id); return c?c.name:id; };
 const listNames=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function drawPool(kind,k){ return POOL.filter(p=>p[2]===kind).map(p=>p[0]).sort(()=>Math.random()-.5).slice(0,k); }
@@ -1863,20 +1907,20 @@ function offer(o){ cancelHold(); clearSel(); openShop(false); $('mbox').classNam
   (o.bad?SFX.err:SFX.pick)(); $('modal').hidden=false; }
 // ---- the dealer who brings a crowd (owner's first story event) ----
 function velvetOffer(){ const d0=state.dealer;
-  offer({title:'A WORD AFTER THE GAME',text:[`Velvet hangs back while the others file out, squaring the deck with one hand and not looking at it.`,`"Nice little game. You deal it like a guy who also has to run the snacks, though." He has dealt in card rooms from here to Atlantic City, he says. "Let me deal the next one. I work for tips. And I know people who are looking for a game exactly like this."`],
+  offer({title:'A WORD AFTER THE GAME',text:[`Lex hangs back while the others file out, squaring the deck with one hand and not looking at it.`,`"Nice little game. You deal it like a guy who also has to run the snacks, though." He has dealt in card rooms from here to Atlantic City, he says. "Let me deal the next one. I work for tips. And I know people who are looking for a game exactly like this."`],
     note:`A pro dealer runs about 32 hands an hour and almost never makes a mistake, and you are free to work the room. The players he brings are his people first, yours second.${d0?' '+d0.name+' goes back to a seat.':''}`,
-    opts:[{label:'Let Velvet deal the next one',sub:'He deals, and he starts bringing people in a few at a time.',fx:()=>{ state.dealer={id:'velvet',name:'Velvet',skill:.85,nights:0,hands:0,mistakes:0,rake:0,tips:0,pro:true}; state.vel.s=2; SFX.goal(); toast('Velvet is dealing your next game. Check the Dealer and Crew pages.',4200); }},
+    opts:[{label:'Let Lex deal the next one',sub:'He deals, and he starts bringing people in a few at a time.',fx:()=>{ state.dealer={id:'velvet',name:'Lex',skill:.85,nights:0,hands:0,mistakes:0,rake:0,tips:0,pro:true}; state.vel.s=2; SFX.goal(); toast('Lex is dealing your next game. Check the Dealer and Crew pages.',4200); }},
       {label:'Not yet',sub:'He keeps coming as a player. He will ask again.',fx:()=>{ state.vel.pass=state.night+3; }}]}); }
-function velvetRake(){ offer({title:'LEAVING MONEY ON THE TABLE',text:[`Velvet counts down the drop after everybody leaves. "Ten percent up to twenty, every night, no matter who is sitting? You are either leaving money on the table or scaring off the nits. Depends on the night."`,`He walks you through how the rooms he has worked set the percent and the cap for the crowd in the seats.`],
+function velvetRake(){ offer({title:'LEAVING MONEY ON THE TABLE',text:[`Lex counts down the drop after everybody leaves. "Ten percent up to twenty, every night, no matter who is sitting? You are either leaving money on the table or scaring off the nits. Depends on the night."`,`He walks you through how the rooms he has worked set the percent and the cap for the crowd in the seats.`],
     note:'New in Tonight\'s List: a rake you set yourself. Go light and the bottom-line players stay loyal. Over-take and you make more tonight, and find out who was counting.',
     opts:[{label:'Show me',fx:()=>{ state.rakeTune=true; state.customRake=state.customRake||{pct:10,cap:20}; syncRake(); SFX.goal(); toast('Unlocked: set your own rake in Tonight\'s List.',3600); }}]}); }
 function velvetForecast(){ const t=tiedTo('velvet'); return {stay:t.filter(id=>loyOf(id)>=KEEP),go:t.filter(id=>loyOf(id)<KEEP)}; }
 function velvetCaught(inf){ const v=state.vel, f=velvetForecast(), again=!!(v.warned||v.look!=null);
-  offer({title:'THE JAR IS LIGHT',bad:true,text:[again?`It is happening again, and this time the table has noticed. ${inf} is not the only one counting the jar.`:`${inf} catches you by the door. "Watch your dealer's left hand when he pushes a pot. Then count the jar."`,`You count it. It is light. It has been light for a while. Velvet has been palming tips meant for the house, and a chip off the bigger pots when nobody is looking.`],
-    note:`${f.stay.length+f.go.length} of your players came in with Velvet. If he walks tonight: ${f.go.length?listNames(f.go.map(nameOf))+' would follow him':'nobody follows him'}${f.stay.length?', and '+listNames(f.stay.map(nameOf))+' would stay with you':''}. Players stay once their loyalty to you is ${KEEP} or better.`,
+  offer({title:'THE JAR IS LIGHT',bad:true,text:[again?`It is happening again, and this time the table has noticed. ${inf} is not the only one counting the jar.`:`${inf} catches you by the door. "Watch your dealer's left hand when he pushes a pot. Then count the jar."`,`You count it. It is light. It has been light for a while. Lex has been palming tips meant for the house, and a chip off the bigger pots when nobody is looking.`],
+    note:`${f.stay.length+f.go.length} of your players came in with Lex. If he walks tonight: ${f.go.length?listNames(f.go.map(nameOf))+' would follow him':'nobody follows him'}${f.stay.length?', and '+listNames(f.stay.map(nameOf))+' would stay with you':''}. Players stay once their loyalty to you is ${KEEP} or better.`,
     opts:[{label:'"You are done here."',sub:'He walks, and so do his people who are not yours yet. A clean game is worth something around town.',fx:()=>()=>velvetOut('fired')},
-      {label:'"This happens once."',sub:'A warning. He stops. Probably.',off:again,fx:()=>{ v.warned=true; v.skim=false; v.resume=v.n+3; toast('Velvet nods, slowly. "Understood."'); }},
-      {label:'"Half of what you lift is mine."',sub:'He keeps at it and you get a cut every night. If the sticklers find out, it is your name too.',fx:()=>{ v.s=5; v.skim=true; state.heat=(state.heat||0)+.5; toast('Velvet smiles for the first time. "Now you are running a card room."',3600); }},
+      {label:'"This happens once."',sub:'A warning. He stops. Probably.',off:again,fx:()=>{ v.warned=true; v.skim=false; v.resume=v.n+3; toast('Lex nods, slowly. "Understood."'); }},
+      {label:'"Half of what you lift is mine."',sub:'He keeps at it and you get a cut every night. If the sticklers find out, it is your name too.',fx:()=>{ v.s=5; v.skim=true; state.heat=(state.heat||0)+.5; toast('Lex smiles for the first time. "Now you are running a card room."',3600); }},
       {label:'Look the other way',sub:'He brings players. Maybe that is worth a few tips.',off:again,fx:()=>{ v.look=v.n; toast('You put the jar back on the shelf and say nothing.'); }}]}); }
 function velvetOut(why){ const f=velvetForecast(), v=state.vel; state.dealer=null; state.dealerPass=state.night+2; state.rivalDone=true; v.s=9; v.skim=false;
   f.go.forEach(id=>{ state.poached[id]=8; }); f.stay.forEach(id=>{ delete state.tie[id]; loyal(id,5); });
@@ -1897,22 +1941,22 @@ function referralOffer(q,fid,asks){ const nm=q.L.name, f=nameOf(fid), fee=FINDER
       {label:`"Bring them. And here is $${Math.max(3,Math.round(fee/2))} for thinking of the game."`,sub:'Nobody asked. People remember things like that.',off:state.money<Math.max(3,Math.round(fee/2)),fx:()=>{ addMoney(-Math.max(3,Math.round(fee/2)),player.x,player.y,50); addPlayer(fid,id); loyal(id,10); state.rep+=.3; toast(`${nm} did not expect that. ${f} is coming to the next game.`); }},
       {label:'"Not right now."',fx:()=>{ state.refBack=(state.refBack||[]).concat(fid); }}]}); }
 // ---- hooks called from the night ----
-function peopleStart(q,deep){ const id=q.L.id; loyOf(id); if(state.miss&&state.miss[id]>0){ state.miss[id]--; q.m=Math.max(0,q.m-6); q.notes.unshift({d:-6,text:'misses Velvet dealing'}); }
+function peopleStart(q,deep){ const id=q.L.id; loyOf(id); if(state.miss&&state.miss[id]>0){ state.miss[id]--; q.m=Math.max(0,q.m-6); q.notes.unshift({d:-6,text:'misses Lex dealing'}); }
   if(deep){ const d=q.G.pinch>=.6?-3:q.G.splash>=.6?3:0; if(d){ q.m=clamp(q.m+d,0,100); q.notes.push({d,text:d>0?'loves a deep game':'the buy-in was too deep'}); } } }
 function tipCut(n,tips){ const v=state.vel; if(n.dealer&&n.dealer.id==='velvet'&&v&&v.skim){ n.skim=Math.round(tips*.4); return tips-n.skim; } return tips; }
 // Runs at the end of every night. Adds lines to the recap and returns the one after-the-game conversation, if any.
 function peopleEndNight(n,brought,dtips){ let post=null; const here=n.guests.map(q=>q.L.id), feel=(RAKES[n.info.rake]||{}).feel||0, v=state.vel, custom=state.gear.includes('custom_chips');
   n.guests.forEach(q=>{ const id=q.L.id; loyal(id,2+(q.m-50)/8+(custom?1:0)-(feel>.5?feel*q.G.pinch*2.5:feel<-.5?feel*q.G.pinch*1.5:0));
     if(n.dealer){ const k=n.dealer.id+':'+id; state.fond=state.fond||{}; if(q.m>=60)state.fond[k]=Math.min(5,(state.fond[k]||0)+1); } });
-  for(const id of tiedTo('velvet'))if(loyOf(id)>=KEEP&&!state.won?.[id]){ (state.won=state.won||{})[id]=true; brought.push(`${nameOf(id)} is your player now. If Velvet ever leaves, ${nameOf(id)} stays.`); }
+  for(const id of tiedTo('velvet'))if(loyOf(id)>=KEEP&&!state.won?.[id]){ (state.won=state.won||{})[id]=true; brought.push(`${nameOf(id)} is your player now. If Lex ever leaves, ${nameOf(id)} stays.`); }
   for(const fid in state.refDue||{}){ const r=state.refDue[fid]; if(!here.includes(fid))continue; if(--r.n<=0){ if(state.money>=r.amt){ addMoney(-r.amt); loyal(r.to,8); brought.push(`${nameOf(fid)} stuck around for three games, so you paid ${nameOf(r.to)} the $${r.amt} finder's fee. A deal is a deal.`); } else { loyal(r.to,-8); brought.push(`You owe ${nameOf(r.to)} a $${r.amt} finder's fee and could not cover it. That one stings.`); } delete state.refDue[fid]; } }
-  // Velvet's arc
-  if(!v&&state.hosted>=4&&n.s.cap>=6&&n.guests.length>=3&&!n.paperFailed){ const by=n.guests.slice().sort((a,b)=>b.m-a.m)[0]; state.vel={s:1,by:by.L.id,n:0,crowd:drawPool('crowd',5),next:0}; addPlayer('velvet',by.L.id); brought.unshift(`${by.L.name} is bringing a friend of a friend next time. Everybody just calls him Velvet.`); }
+  // Lex's arc
+  if(!v&&state.hosted>=4&&n.s.cap>=6&&n.guests.length>=3&&!n.paperFailed){ const by=n.guests.slice().sort((a,b)=>b.m-a.m)[0]; state.vel={s:1,by:by.L.id,n:0,crowd:drawPool('crowd',5),next:0}; addPlayer('velvet',by.L.id); brought.unshift(`${by.L.name} is bringing a friend of a friend next time. Everybody just calls him Lex.`); }
   else if(v&&v.s===1&&here.includes('velvet')&&(v.pass||0)<=state.night&&!state.barred?.velvet)post=velvetOffer;
   else if(v&&v.s>=2&&v.s<9&&n.dealer&&n.dealer.id==='velvet'&&state.dealer&&state.dealer.id==='velvet'){ v.n++;
-    if(v.next<v.crowd.length){ const ids=v.crowd.slice(v.next,v.next+(v.n===1?2:1+(Math.random()<.4?1:0))); v.next+=ids.length; ids.forEach(id=>addPlayer(id,'velvet','velvet')); brought.unshift(`Velvet is bringing ${listNames(ids.map(nameOf))} next time. His people, for now.`); }
-    if(n.skim)brought.push(v.s===5?`Velvet slid you $${Math.round(n.skim/2)} under the table. Your half.`:'The tip jar felt light tonight.');
-    if(v.s===5&&n.skim){ addMoney(Math.round(n.skim/2)); const st=n.guests.filter(q=>q.G.rules>=.7); if(st.length&&Math.random()<.15){ const q=pick(st); loyal(q.L.id,-12); state.heat=(state.heat||0)+.5; state.rep=Math.max(2,state.rep-.5); brought.push(`${q.L.name} saw Velvet palm a chip and saw you see it. Word gets around.`); } }
+    if(v.next<v.crowd.length){ const ids=v.crowd.slice(v.next,v.next+(v.n===1?2:1+(Math.random()<.4?1:0))); v.next+=ids.length; ids.forEach(id=>addPlayer(id,'velvet','velvet')); brought.unshift(`Lex is bringing ${listNames(ids.map(nameOf))} next time. His people, for now.`); }
+    if(n.skim)brought.push(v.s===5?`Lex slid you $${Math.round(n.skim/2)} under the table. Your half.`:'The tip jar felt light tonight.');
+    if(v.s===5&&n.skim){ addMoney(Math.round(n.skim/2)); const st=n.guests.filter(q=>q.G.rules>=.7); if(st.length&&Math.random()<.15){ const q=pick(st); loyal(q.L.id,-12); state.heat=(state.heat||0)+.5; state.rep=Math.max(2,state.rep-.5); brought.push(`${q.L.name} saw Lex palm a chip and saw you see it. Word gets around.`); } }
     if(v.resume!=null&&v.n>=v.resume){ v.resume=null; if(Math.random()<.6)v.skim=true; }
     if(v.n>=3&&!v.skim&&!v.warned&&v.s===2)v.skim=true;
     if(v.n>=2&&!state.rakeTune)post=velvetRake;
@@ -1922,7 +1966,7 @@ function peopleEndNight(n,brought,dtips){ let post=null; const here=n.guests.map
     const c=n.guests.filter(q=>!q.G.pool&&q.m>=55&&loyOf(q.L.id)>=40&&!(state.noRefs&&state.noRefs[q.L.id])).sort((a,b)=>traitsOf(b.L.id).social-traitsOf(a.L.id).social+Math.random()*.4-.2);
     if(fid&&c.length){ const q=c[0]; state.refNext=state.night+3; post=()=>referralOffer(q,fid,q.G.pinch>=.6); } else if(fid)state.refPool.unshift(fid); }
   return post; }
-// ---- rake you set yourself (Velvet teaches it) ----
+// ---- rake you set yourself (Lex teaches it) ----
 RAKES.custom={name:'Your call',pct:.10,cap:20,feel:0,note:'Set the percent and the cap yourself. Somebody has to show you how first.',locked:true,custom:true};
 const PCTS=[5,7.5,10,12.5,15];
 function syncRake(){ const r=RAKES.custom; if(!state.rakeTune){r.locked=true;return;} const c=state.customRake=state.customRake||{pct:10,cap:20}; r.locked=false; r.pct=c.pct/100; r.cap=c.cap; r.feel=Math.round(((c.cap/20-1)*1.5+(c.pct-10)*.24)*100)/100;
