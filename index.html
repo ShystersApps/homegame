@@ -84,6 +84,9 @@ input.name{font-family:inherit;font-size:18px;padding:6px 10px;border-radius:8px
 #hint{position:absolute;left:280px;right:200px;bottom:8px;text-align:center;font-size:12px;color:var(--dim);pointer-events:none;text-shadow:0 1px 0 #000}
 #shop{position:absolute;right:8px;top:70px;bottom:34px;width:372px;background:linear-gradient(#241a3cf5,#17102af5);border:2px solid var(--line);border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 30px #000a;transform:translateX(110%);transition:transform .25s cubic-bezier(.2,1.2,.4,1)}
 #shop.open{transform:none}
+/* A closed shop is hidden outright, not just slid off. On iPhones the notch inset pushed the slid-off panel partly back on screen. */
+#shop:not(.open){visibility:hidden;pointer-events:none;transition:transform .25s cubic-bezier(.2,1.2,.4,1),visibility 0s .25s}
+#stage.cmp #shop:not(.open){transform:translateX(calc(110% + 80px))}
 #shop header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:2px solid var(--line)}
 #shop header b{color:var(--gold);font-size:16px}
 #tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px}
