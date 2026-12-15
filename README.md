@@ -13,3 +13,7 @@ If you enjoy it: [Buy me a coffee](https://buymeacoffee.com/shysapps) · [suited
 ## One source, two addresses
 
 This repo is the only place the game is edited. It is served at homegame.suitedace.com, and a workflow in ShystersApps/suitedace.com (`sync-homegame.yml`) copies `index.html` to suitedace.com/homegame/ within about 10 minutes of each change to `main`. Don't open mirror PRs there.
+
+## Copyright
+
+© 2026 ShysApps. All rights reserved. The Home Game is proprietary, not open source. You're welcome to play it at [homegame.suitedace.com](https://homegame.suitedace.com), but no part of it (code, art, sound, text, characters or design) may be copied, modified, redistributed or hosted elsewhere without written permission. See [LICENSE](LICENSE). Questions: feedback@suitedace.com
