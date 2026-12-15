@@ -128,6 +128,10 @@ input.name{font-family:inherit;font-size:18px;padding:6px 10px;border-radius:8px
 .box h2{margin:0 0 8px;font-size:26px;color:var(--gold)}
 .box table{margin:8px auto;font-size:16px;border-collapse:collapse}.box td{padding:2px 12px;text-align:left}.box td:last-child{text-align:right;color:var(--gold)}
 .box .q{color:var(--dim);font-size:14px;margin:4px 0;font-style:italic}
+.box{max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.box .acts{position:sticky;bottom:-22px;margin:10px -8px -10px;padding:10px 0 12px;background:linear-gradient(#17102a00,#17102a 35%);text-align:center}
+#stage.cmp .box .acts{bottom:-12px}
+.box .bx{position:sticky;top:-10px;float:right;margin:-12px -18px 0 0;width:34px;height:34px;padding:0;border-radius:50%;font-size:16px;line-height:1;z-index:2}
 .box .tot td{border-top:2px solid var(--line);font-size:20px;color:#7dffb0!important}
 #title .logo{font-size:64px;line-height:.95;color:var(--pink);text-shadow:0 0 12px #ff4f8b,0 0 40px #ff4f8b99,0 5px 0 #7a1f47;animation:flick 4s infinite}
 #title .logo em{font-style:normal;color:var(--gold);text-shadow:0 0 12px #ffd166,0 0 40px #ffd16699,0 5px 0 #8a5a12}
@@ -1280,9 +1284,10 @@ function openDealer(){ const d=state.dealer; if(!d||night)return; const st=deale
     <div style="margin:10px 0;height:10px;border-radius:5px;background:#1a1426;overflow:hidden"><div style="height:100%;width:${Math.round(d.skill*100)}%;background:linear-gradient(90deg,#7a3fd0,#ff4f8b,#ffd166)"></div></div>
     <table>${row('Nights dealt',d.nights)}${row('Hours at the table',Math.round(st.hours*10)/10)}${row('Hands per hour',st.hands)}${row('Rake per hour','$'+st.rake)}${row('Mistakes per hour',st.mistakes)}${row('Tips per hour','$'+st.tips)}${row('Pace if they deal tonight',handsPerHour({dealerSkill:d.skill,speed:summary().speed||0,players:6})+' hands an hour (you: '+handsPerHour({dealerSkill:null,speed:summary().speed||0,players:6})+')')}${row('Mistake chance per hand',Math.round(dealerMistakeChance(d.skill)*100)+'%')}</table>
     <div class="q">${d.pro?`${tiedTo(d.id).length} of your players came in with ${d.name}. The ones who are not loyal to you yet leave when ${d.name} does. `:''}${d.name} works for tips and does not take a seat.${d.nights>=2?' They talk the game up around the neighborhood.':''}</div>
-    <div style="text-align:center;margin-top:10px"><button class="big" id="bNext" data-enter>Good to know</button> <button id="bFire">Let ${d.name} go</button></div>`;
-  const close=()=>{$('modal').hidden=true;$('mbox').className='box';refresh();};
-  $('bNext').onclick=close; $('bFire').onclick=()=>{ if(d.pro){ $('modal').hidden=true; $('mbox').className='box'; velvetOut('fired'); return; } toast(d.name+' is back to being a player. You are dealing again.'); state.dealer=null; state.dealerPass=state.night+3; save(); close(); }; SFX.pick(); $('modal').hidden=false; }
+    <div class="acts"><button class="big" id="bNext" data-enter>Good to know</button> <button id="bFire">Let ${d.name} go</button></div>`;
+  $('mbox').insertAdjacentHTML('afterbegin','<button class="bx" id="bX" aria-label="Close">✕</button>');
+  const close=()=>{$('modal').onclick=null;$('modal').hidden=true;$('mbox').className='box';refresh();};
+  $('bNext').onclick=close; $('bX').onclick=close; $('modal').onclick=e=>{ if(e.target===$('modal'))close(); }; $('bFire').onclick=()=>{ $('modal').onclick=null; if(d.pro){ $('modal').hidden=true; $('mbox').className='box'; velvetOut('fired'); return; } toast(d.name+' is back to being a player. You are dealing again.'); state.dealer=null; state.dealerPass=state.night+3; save(); close(); }; SFX.pick(); $('modal').hidden=false; }
 function rivalEvent(){ const d=state.dealer; if(!d)return; state.rivalDone=true;
   const takes=CAST.filter(c=>state.met[c.id]&&c.id!==d.id&&(!GUESTS[c.id].via||true)).sort((a,b)=>GUESTS[a.id].tip-GUESTS[b.id].tip+(Math.random()-.5)*.4).slice(0,2), names=takes.map(c=>c.name).join(' and ');
   $('mbox').className='box';
