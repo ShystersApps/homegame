@@ -1623,6 +1623,22 @@ function tick(now){ const dt=Math.min(.05,(now-last)/1000); last=now;
 (function(){const c=$('logo').getContext('2d');R(c,4,1,18,24,'#f4ead8');R(c,5,2,16,22,'#fff');heart(c,13,13,7,'#ff4f8b');R(c,10,10,2,2,'#140e1e');R(c,14,10,2,2,'#140e1e');R(c,11,15,1,2,'#140e1e');R(c,13,15,1,2,'#140e1e');R(c,15,15,1,2,'#140e1e');R(c,6,3,2,3,'#ff4f8b');})();
 state.tier=vibeTier(computeVibe(summary())); state.items.forEach(i=>{delete i.drop;delete i.lit;}); refresh(); shownMoney=state.money; $('money').textContent='$'+state.money;
 // ===================== club name, save backup, menu, pause =====================
+// A pasted save code can come from anyone, so it is treated as plain text only (house rule): every string in it loses
+// < > ` and control characters, " turns into a curly quote, odd keys are dropped, and the club name is capped. That way
+// nothing in a shared code can turn into HTML or run as code when the game draws it.
+function cleanSave(o,depth=0){
+  if(depth>12)return null;
+  if(typeof o==='string')return o.replace(/[<>`\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').replace(/"/g,'\u201d').slice(0,2000);
+  if(typeof o==='number')return Number.isFinite(o)?o:0;
+  if(o===null||typeof o==='boolean')return o;
+  if(Array.isArray(o))return o.slice(0,5000).map(x=>cleanSave(x,depth+1));
+  if(typeof o!=='object')return null;
+  const out={};
+  for(const k of Object.keys(o)){ if(!/^[\w$.\- ]{1,60}$/.test(k)||k==='__proto__'||k==='constructor'||k==='prototype')continue; out[k]=cleanSave(o[k],depth+1); }
+  if(depth===0&&typeof out.club==='string')out.club=out.club.slice(0,28);
+  return out;
+}
+
 function clubName(){ return state.club||'The Home Game'; }
 const CLUB_IDEAS=['The Back Room','The Quarter Pot','3B After Dark','The Felt Shack','Late Bus Poker','The Tuesday Club','Card Table Society','The Radiator Room','Chips & Crates','The Night Shift'];
 function nameClub(first){ cancelHold(); clearSel(); openShop(false); $('menu').hidden=true; const ideas=CLUB_IDEAS.slice().sort(()=>Math.random()-.5).slice(0,4);
@@ -1651,7 +1667,7 @@ function openRestore(){ $('menu').hidden=true; cancelHold(); clearSel(); openSho
     <textarea class="code" id="codeIn" placeholder="HG1...."></textarea><div id="codeErr" style="color:#ff7a7a;font-size:12px;min-height:16px"></div>
     <div style="text-align:center;margin-top:4px"><button class="big" id="bLoad" data-enter>Load it</button> <button id="bNope">Cancel</button></div>`;
   $('modal').hidden=false;
-  $('bLoad').onclick=()=>{ const raw=$('codeIn').value.trim().replace(/\s+/g,''); try{ if(!raw.startsWith('HG1.'))throw 0; const st=JSON.parse(decodeURIComponent(escape(atob(raw.slice(4))))); if(!st||!Array.isArray(st.items)||typeof st.money!=='number')throw 0; wiping=true; localStorage.setItem(SAVE,JSON.stringify(st)); location.reload(); }catch(e){ SFX.err(); $('codeErr').textContent="That code didn't work. Copy the whole thing, starting with HG1."; } };
+  $('bLoad').onclick=()=>{ const raw=$('codeIn').value.trim().replace(/\s+/g,''); try{ if(!raw.startsWith('HG1.'))throw 0; const st=cleanSave(JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))))); if(!st||!Array.isArray(st.items)||typeof st.money!=='number')throw 0; wiping=true; localStorage.setItem(SAVE,JSON.stringify(st)); location.reload(); }catch(e){ SFX.err(); $('codeErr').textContent="That code didn't work. Copy the whole thing, starting with HG1."; } };
   $('bNope').onclick=()=>{$('modal').hidden=true;$('mbox').className='box';}; }
 let paused=false;
 function setPause(v){ paused=false; }
