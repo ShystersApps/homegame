@@ -318,6 +318,8 @@ const CATALOG = {
   roach_motel:{name:'Roach motel',cat:'furniture',price:4,w:1,d:1,noRoach:true,desc:"Roaches check in. They don't check out."},
   crt_tv:{line:'tv',name:'Curb TV',cat:'fun',price:20,w:1,d:1,rot:true,fun:2,tv:true,desc:"Gets one channel. It's always the game."},
   flat_tv:{line:'tv',name:'Flatscreen',cat:'fun',price:220,w:2,d:1,rot:true,fun:5,cls:1,tv:true,desc:'So big the neighbors can watch too.'},
+  console:{name:'Used game console',cat:'fun',price:45,gear:true,mult:0,desc:'Two controllers, one of them sticky. Plugs into your TV so early birds have something to do while you wait on the late ones.'},
+  hoop:{name:'Over-the-door hoop',cat:'fun',price:12,gear:true,mult:0,desc:'Foam ball, plastic rim. Something to do while you wait on the guy who is always late.'},
   cable_box:{name:'Cable box',cat:'fun',price:90,gear:true,mult:0,cable:true,desc:'Every game, clear picture, and pay-per-view some nights. Adds $80 a month to the bills.'},
   boombox:{line:'sound',name:'Boombox',cat:'fun',price:25,w:1,d:1,rot:true,fun:2,music:1,desc:"Plays one mixtape. It's a really good mixtape."},
   turntable:{line:'sound',name:'Turntable + speakers',cat:'fun',price:150,w:2,d:1,rot:true,fun:4,cls:2,music:2,desc:'Vinyl sounds warmer. So do the noise complaints.'},
@@ -843,7 +845,7 @@ const GATE={};
  [2,'foldup_poker diner lava_lamp mini_fridge rolling_cart cable_box ficus rug_nice rug_shag rug_felt rug_round rug_kilim bookshelf velvet_couch popcorn neon_spade bar_cart beer_mirror record_wall trophy_shelf'],
  [3,'poker_table shuffler flat_tv turntable neon_ace leather_couch aquarium gamer rug_big arcade'],
  [4,'chargers rail_neon custom_felt jukebox chesterfield custom_chips']].forEach(([n,ids])=>ids.split(' ').forEach(id=>GATE[id]=n));
-GATE.kitchen_table=99;
+GATE.kitchen_table=99; GATE.hoop=0;
 // Early-game cash bumps (owner, 2026-12-14): the start is tight on purpose, and a couple of small windfalls nudge you past the first walls.
 const WINDFALLS=[
   {id:'rebate',after:3,amt:110,text:'A rebate check you completely forgot about showed up in the mail.'},
@@ -1194,11 +1196,11 @@ function hostNight(){ if(night||hold||prep)return; clearSel(); openShop(false); 
   if(!s.hasDeck&&!(state.orders||[]).some(o=>CATALOG[o.id].deck)){SFX.err();toast('No cards! Grab a deck from the Shop (Cards & chips).');return;}
   if(state.visit&&state.visit.due<=state.night){ landlordVisit(); return; }
   const cal=nextGameDay(); if(!cal)return; Object.assign(s,summary()); if(!s.hasDeck){SFX.err();toast('No cards yet: your order is not here. Grab a paper deck from the Shop for tonight.',3600);return;}
-  const n=Math.max(2,Math.min(s.seats,s.cap,Math.floor(state.rep)+cal.turnout-burnout(cal.nights)));
+  const tseats=Math.min(s.seats,s.cap), want=Math.floor(state.rep)+cal.turnout-burnout(cal.nights), n=Math.max(2,Math.min(want,tseats+(want>tseats&&tseats>=5?Math.min(FLOW.LIST_MAX,want-tseats):0)));
   const can=c=>(!(GUESTS[c.id].via||GUESTS[c.id].pool)||state.met[c.id])&&!(state.dealer&&state.dealer.id===c.id)&&!(state.poached[c.id]>0)&&!(state.debt[c.id]&&state.debt[c.id].dodging)&&!(state.barred&&state.barred[c.id]);
-  let pool=CAST.filter(c=>can(c)&&!(state.sulk[c.id]>0)).map(c=>[c,Math.random()+loyOf(c.id)/100+(state.bring.includes(c.id)?5:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,n); if(pool.length<2)pool=CAST.filter(can).sort(()=>Math.random()-.5).slice(0,2);
-  const seats=s.seatItems.slice().sort(()=>Math.random()-.5).slice(0,pool.length);
-  prep={s,guests:pool.slice(0,seats.length).map((L,i)=>({L,G:GUESTS[L.id],chair:seats[i]})),foods:new Set(state.lastPrep.foods),drinks:new Set(state.lastPrep.drinks),music:state.lastPrep.music||'punk',deck:state.deck,decks:state.gear.filter(x=>CATALOG[x].deck),rake:RAKES[state.lastPrep.rake]&&!RAKES[state.lastPrep.rake].locked?state.lastPrep.rake:'standard',stakes:STAKES[state.lastPrep.stakes]&&STAKES[state.lastPrep.stakes].rep<=state.rep?state.lastPrep.stakes:'friendly',bomb:!!state.lastPrep.bomb,deep:!!state.lastPrep.deep,cal,game:cal.game&&(s.cable||cal.local)?pick(GAMES):null,ppv:cal.ppv&&s.cable&&s.tv?{name:pick(FIGHTS),cost:30,buy:false}:null};
+  let pool=CAST.filter(c=>can(c)&&!(state.sulk[c.id]>0)).map(c=>[c,Math.random()+loyOf(c.id)/100+(state.bring.includes(c.id)?5:0)+attendBias(c.id).b]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,n); if(pool.length<2)pool=CAST.filter(can).sort(()=>Math.random()-.5).slice(0,2);
+  const seats=s.seatItems.slice().sort((a,b)=>CATALOG[b.id].comfort-CATALOG[a.id].comfort||Math.random()-.5).slice(0,Math.min(tseats,pool.length)), sk=flowSkips(pool);
+  prep={s,chairs:seats,texted:sk.texted,skip:sk.skip,guests:pool.map((L,i)=>({L,G:GUESTS[L.id],chair:seats[i%seats.length]})),foods:new Set(state.lastPrep.foods),drinks:new Set(state.lastPrep.drinks),music:state.lastPrep.music||'punk',deck:state.deck,decks:state.gear.filter(x=>CATALOG[x].deck),rake:RAKES[state.lastPrep.rake]&&!RAKES[state.lastPrep.rake].locked?state.lastPrep.rake:'standard',stakes:STAKES[state.lastPrep.stakes]&&STAKES[state.lastPrep.stakes].rep<=state.rep?state.lastPrep.stakes:'friendly',bomb:!!state.lastPrep.bomb,deep:!!state.lastPrep.deep,cal,game:cal.game&&(s.cable||cal.local)?pick(GAMES):null,ppv:cal.ppv&&s.cable&&s.tv?{name:pick(FIGHTS),cost:30,buy:false}:null};
   SFX.pick(); renderPrep(); $('modal').hidden=false; }
 function sightFor(chair){ let best=0; const f=frontVec(chair); for(const tv of state.items){ if(!CATALOG[tv.id].tv)continue; const dm=dims(tv); best=Math.max(best,sightline([chair.x+.5,chair.y+.5],f,[tv.x+dm.w/2,tv.y+dm.d/2],frontVec(tv))); } return best; }
 function prepCtx(q){ const p=prep; return {vibe:computeVibe(p.s),comfort:CATALOG[q.chair.id].comfort,foods:[...p.foods],drinks:[...p.drinks],deck:CATALOG[p.deck],game:!!p.game,sight:sightFor(q.chair),music:p.s.music?p.music:null,bath:state.bath,cold:p.s.cold,side:p.s.side*2>=p.guests.length,chargers:!!p.s.chargers,ppv:p.ppv?(p.ppv.buy?'bought':'skipped'):null,fuzzy:!p.s.cable,rakeFeel:RAKES[p.rake].feel,bomb:p.bomb}; }
@@ -1210,7 +1212,7 @@ function traitChips(q){ const G=q.G; if(!state.known[q.L.id])return '<span class
 function renderPrep(){ const p=prep, cost=prepCost(), opt=(on,label,sub,attr)=>`<button class="opt${on?' on':''}" ${attr}>${on?'✓ ':''}${label}<small>${sub}</small></button>`;
   $('mbox').className='box wide';
   $('mbox').innerHTML=`<h2 class="disp">TONIGHT'S LIST</h2><div class="q" style="text-align:center">${p.cal.name}, week ${Math.floor(state.day/7)+1}${p.cal.tag?' ('+p.cal.tag+')':''} · ${p.game?'On TV tonight: '+p.game+'.':'Nothing on TV tonight.'}${p.game&&!p.s.tv?' You have no TV.':p.game&&!p.s.cable?' Antenna only, so the picture is fuzzy.':''}${state.rakeCut>0?' · Rake cut ('+state.rakeCut+' more night'+(state.rakeCut>1?'s':'')+').':''}${state.dealer?' · Dealing tonight: '+state.dealer.name+'.':' · You are dealing.'}</div>${p.ppv?`<h4>PAY-PER-VIEW TONIGHT</h4><div class="opts">${opt(p.ppv.buy,p.ppv.name+' · $'+p.ppv.cost,'The fans will love it. Skip it and they will sulk a little.','data-ppv="1"')}</div>`:''}
-    <h4>WHO'S COMING (${p.guests.length})</h4>${p.guests.map(q=>`<div class="prow"><b>${q.L.name}</b>${traitChips(q)}</div>`).join('')}
+    <h4>WHO'S COMING (${p.guests.length}${p.guests.length>p.chairs.length?' for '+p.chairs.length+' seats':''})</h4>${p.texted>p.guests.length||p.skip.length?`<div class="q">You put the word out to ${Math.max(p.texted,p.guests.length)}.${p.skip.length?' Not tonight: '+p.skip.map(x=>x[0].name+' ('+x[1]+')').join(' · ')+'.':''} Doors at 7:30, cards at 8.</div>`:''}${p.guests.map((q,i)=>`<div class="prow"><b>${q.L.name}</b>${i>=p.chairs.length?`<span class="chip bad">waitlist</span><button class="opt" style="padding:2px 8px;font-size:11px" data-seat="${i}">Hold them a seat</button>`:p.guests.length>p.chairs.length?'<span class="chip good">seat held</span>':''}${traitChips(q)}${flowChips(q.L.id)}</div>`).join('')}
     <h4>THE GAME</h4><div class="opts">${Object.keys(STAKES).map(k=>{const st=STAKES[k],ok=st.rep<=state.rep;return `<button class="opt${p.stakes===k?' on':''}" ${ok?'':'disabled style="opacity:.5"'} data-st="${k}">${p.stakes===k?'✓ ':''}${st.name}<small>${ok?st.blinds:'needs a bigger name around town'}</small></button>`;}).join('')}${opt(p.bomb,'Bomb pots','Everyone antes, no folding before the flop. Big pots, slower game.','data-bomb="1"')}${p.stakes!=='friendly'?opt(p.deep,'Uncapped buy-in','Deep stacks. Bigger pots, more of them hit the cap, and more people go broke.','data-deep="1"'):''}</div>
     <h4>RAKE (a percent of the pot, up to a cap)</h4><div class="opts">${Object.keys(RAKES).map(k=>{const r=RAKES[k];return `<button class="opt${p.rake===k?' on':''}" ${r.locked?'disabled style="opacity:.5"':''} data-rk="${k}">${p.rake===k?'✓ ':''}${r.name} · up to $${rakeCap(k,p.stakes)}<small>${r.note}</small></button>`;}).join('')}</div>${p.rake==='custom'&&state.rakeTune?rakeSteps():''}
     <h4>FOOD (price per head)</h4><div class="opts">${Object.keys(FOODS).map(f=>opt(p.foods.has(f),`${FOODS[f].name} · $${FOODS[f].cost}`,FOODS[f].desc,`data-f="${f}"`)).join('')}</div>
@@ -1225,11 +1227,12 @@ function renderPrep(){ const p=prep, cost=prepCost(), opt=(on,label,sub,attr)=>`
   $('mbox').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{p.music=b.dataset.m;SFX.rot();renderPrep();});
   $('mbox').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{p.stakes=b.dataset.st;SFX.rot();renderPrep();}); $('mbox').querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{p.rake=b.dataset.rk;SFX.rot();renderPrep();}); $('mbox').querySelectorAll('[data-bomb]').forEach(b=>b.onclick=()=>{p.bomb=!p.bomb;SFX.rot();renderPrep();});
   $('mbox').querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>rakeStep(b.dataset.rc)); $('mbox').querySelectorAll('[data-deep]').forEach(b=>b.onclick=()=>{p.deep=!p.deep;SFX.rot();renderPrep();});
+  $('mbox').querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.seat, j=p.chairs.length-1, t=p.guests[i]; p.guests[i]=p.guests[j]; p.guests[j]=t; p.guests.forEach((q,k)=>q.chair=p.chairs[k%p.chairs.length]); SFX.rot(); renderPrep(); });
   $('mbox').querySelectorAll('[data-ppv]').forEach(b=>b.onclick=()=>{p.ppv.buy=!p.ppv.buy;SFX.rot();renderPrep();});
   $('bOpen').onclick=startNight; $('bNope').onclick=()=>{prep=null;$('modal').hidden=true;$('mbox').className='box';}; }
 function startNight(){ const p=prep, cost=prepCost(); if(cost>state.money){SFX.err();return;}
   $('modal').hidden=true; $('mbox').className='box'; state.lastPrep={foods:[...p.foods],drinks:[...p.drinks],music:p.music,rake:p.rake,stakes:p.stakes,bomb:p.bomb,deep:p.deep&&p.stakes!=='friendly'}; if(p.stakes==='friendly')p.deep=false; state.deck=p.deck; if(cost)addMoney(-cost,player.x,player.y,40);
-  const s=summary();
+  const s=summary(); p.ctx0=prepCtx(p.guests[0]);
   const guests=p.guests.map((q,i)=>{ const ctx=prepCtx(q), r=computeMorale(q.G,ctx); return {L:q.L,G:q.G,chair:q.chair,m:r.m,notes:r.notes,comfort:ctx.comfort,x:11.5+(i%2),y:.4,delay:i*.7,path:null,sat:false,walk:0,alpha:0}; });
   guests.forEach(q=>{ if((state.heat||0)>=1&&q.G.rules>.5){ const d=-Math.round(state.heat*2); q.m=Math.max(0,q.m+d); q.notes.unshift({d,text:'heard about the muscle you sent'}); } tiltStart(q); peopleStart(q,p.deep); });
   s.morales=guests.map(q=>q.m); s.prepCost=cost; s.guestCount=guests.length; const res=computeNight(s,Math.random); const dl=state.dealer, mh=dl?dealerHands(dl.skill):6;
@@ -1239,16 +1242,16 @@ function startNight(){ const p=prep, cost=prepCost(); if(cost>state.money){SFX.e
   night={res,s,cost,info,cal:p.cal,game:p.game,music:s.music?p.music:null,dealer:dl,dealerAct:dl?dealerSpot(s.table,dl):null,mist:0,wins:{},t:0,gt:0,speed:1,phase:'arrive',guests,hands:0,handT:0,pot:0,board:null,boardT:0,quotes:[],floor:null,
     pct:RAKES[p.rake].pct,foods:[...p.foods],drinks:[...p.drinks],breakAt:guests.length<=3?2:Math.max(3,Math.ceil(guests.length*.5)),nextFloor:guests.length>=3?.8+Math.random()*1.4:99,creditAt:guests.length>=3&&Math.random()<(p.deep?.85:.5)?1.5+Math.random()*2:99,
     ch:{empties:0,snacks:p.foods.size?100:null,drinks:p.drinks.size?100:null,loud:false,loudAt:1+Math.random()*2.5,loudT:0}}; prep=null;
-  night.helper=guests.find(q=>state.debt[q.L.id]&&state.debt[q.L.id].workoff)||null;
+  night.helper=guests.find(q=>state.debt[q.L.id]&&state.debt[q.L.id].workoff)||null; flowInit(night,p);
   // Paper cards never survive a real night (owner, 2026-12-14): the game ends early and the player learns to buy plastic.
   if(!state.legacy&&CATALOG[p.deck]&&CATALOG[p.deck].paper)night.paperAt=1.1+Math.random()*.7;
   buildHud(night);
-  $('bHost').disabled=true;$('bShop').disabled=true; toast('Doorbell! The crew is here.  (Space changes speed)');
-  guests.forEach(q=>{ const db=state.debt[q.L.id]; if(!db)return; const rel=q.G.rel, r=Math.random();
+  $('bHost').disabled=true;$('bShop').disabled=true; toast('Doors are open. Cards at 8.  (Space changes speed)');
+  night.debtIn=q=>{ const db=state.debt[q.L.id]; if(!db)return; const rel=q.G.rel, r=Math.random();
     if(db.workoff){ const pay=Math.min(db.amt,Math.max(5,Math.round((CREDIT[night.info.stakes]||20)*.25))); db.amt-=pay; addMoney(pay,q.x,q.y,40); night.quotes.push(`${q.L.name} dealt a down and ran snacks to work off the sheet: $${pay} off${db.amt>0?`, $${db.amt} to go`:', all square'}.`); if(db.amt<=0)delete state.debt[q.L.id]; return; }
     if(r<rel){ addMoney(db.amt,q.x,q.y,40); night.quotes.push(`${q.L.name} squared up the $${db.amt} they owed you.`); q.m=Math.min(100,q.m+4); delete state.debt[q.L.id]; }
     else if(r<rel+.3){ const part=Math.max(1,Math.round(db.amt*(.3+Math.random()*.3))); db.amt-=part; addMoney(part,q.x,q.y,40); night.quotes.push(`${q.L.name} handed you $${part} with an apology. Still owes $${db.amt}.`); }
-    else { night.quotes.push(`${q.L.name} sat down like they don't owe you $${db.amt}.`); q.m=Math.max(0,q.m-3); } }); }
+    else { night.quotes.push(`${q.L.name} sat down like they don't owe you $${db.amt}.`); q.m=Math.max(0,q.m-3); } }; }
 function startTrip(q){ const p=bfs(q.chair.x+.5,q.chair.y+.5,0,6,false); if(!p){q.m=Math.max(0,q.m-4);q.notes.unshift({d:-4,text:"couldn't get to the bathroom"});say(q,"can't even get to the bathroom");return;}
   p.shift(); q.trip='go';q.sat=false;q.path=p; say(q,pick(['deal me out one hand','nature calls','be right back']),1400); }
 function tripStep(q,dt){
@@ -1300,8 +1303,8 @@ function rivalEvent(){ const d=state.dealer; if(!d)return; state.rivalDone=true;
   $('bLet').onclick=()=>{ takes.forEach(c=>state.poached[c.id]=3); state.rep=Math.max(2,state.rep-1.5); SFX.err(); done(d.name+' is out. You are dealing again.'); };
   $('bMatch').onclick=()=>{ state.rakeCut=3; SFX.pick(); done(d.name+' is out. Rake is cut for 3 nights and you are dealing again.'); };
   SFX.err(); $('modal').hidden=false; }
-function askCredit(){ const n=night, c=n.guests.filter(q=>q.sat&&!q.trip&&!q.out&&!(state.debt[q.L.id]&&state.debt[q.L.id].amt>=CREDIT[n.info.stakes]*2)); if(c.length<2)return false;
-  const q=c.slice().sort((a,b)=>(n.wins[a.L.id]||0)-(n.wins[b.L.id]||0)+(b.G.splash-a.G.splash)*.5)[0], amt=CREDIT[n.info.stakes];
+function askCredit(){ const n=night, tq=n.creditQ; n.creditQ=null; if(!tq&&n.bi)return false; const c=n.guests.filter(q=>q.sat&&!q.trip&&!q.out&&!(state.debt[q.L.id]&&state.debt[q.L.id].amt>=CREDIT[n.info.stakes]*2)); if(c.length<2&&!tq)return false;
+  const q=tq||c.slice().sort((a,b)=>(n.wins[a.L.id]||0)-(n.wins[b.L.id]||0)+(b.G.splash-a.G.splash)*.5)[0], amt=CREDIT[n.info.stakes];
   n.phase='floor'; n.speed=1; hudDirty=true; say(q,'I am busto',2400); SFX.err();
   setTimeout(()=>{ if(!night||night!==n)return;
     $('mbox').className='box';
@@ -1311,8 +1314,8 @@ function askCredit(){ const n=night, c=n.guests.filter(q=>q.sat&&!q.trip&&!q.out
       <div class="opts" style="flex-direction:column;margin-top:8px"><button class="opt" style="max-width:none;font-size:13px;padding:8px 11px" id="bLend">Put ${q.L.name} on the books for $${amt}<small>The game runs longer. They may pay you back next time, or dodge you until they can.</small></button>
       <button class="opt" style="max-width:none;font-size:13px;padding:8px 11px" id="bNoLend">Cash only. Sorry.<small>${q.L.name} goes home sore and the table is one player short.</small></button></div>`;
     const go=()=>{$('modal').hidden=true;$('mbox').className='box';n.phase='play';n.handT=1.4;};
-    $('bLend').onclick=()=>{ addMoney(-amt,q.x,q.y,50); addDebt(q.L.id,amt); q.ext=(q.ext||0)+1.5; n.info.credit={name:q.L.name,amt}; q.m=Math.min(100,q.m+8); q.notes.unshift({d:8,text:'you put them on the books'}); say(q,'you are a prince',2200); SFX.coin(); loyal(q.L.id,4); go(); };
-    $('bNoLend').onclick=()=>{ q.m=Math.max(0,q.m-10); q.notes.unshift({d:-10,text:'went broke and you would not spot them'}); loyal(q.L.id,-3); SFX.pick(); go(); guestLeaves(n,q,'cold. real cold.'); };
+    $('bLend').onclick=()=>{ addMoney(-amt,q.x,q.y,50); addDebt(q.L.id,amt); q.ext=(q.ext||0)+1.5; if(q.inFor){q.inFor+=amt;q.stack+=amt;q.buys++;} n.info.credit={name:q.L.name,amt}; q.m=Math.min(100,q.m+8); q.notes.unshift({d:8,text:'you put them on the books'}); say(q,'you are a prince',2200); SFX.coin(); loyal(q.L.id,4); go(); };
+    $('bNoLend').onclick=()=>{ q.m=Math.max(0,q.m-10); q.notes.unshift({d:-10,text:'went broke and you would not spot them'}); loyal(q.L.id,-3); SFX.pick(); go(); if(q.inFor)flowLeave(n,q,'bust'); else guestLeaves(n,q,'cold. real cold.'); };
     $('modal').hidden=false; },1000);
   return true; }
 function callFloor(byDealer){ const n=night, c=n.guests.filter(q=>q.sat&&!q.trip); if(c.length<2)return false;
@@ -1377,15 +1380,15 @@ function recapCauses(n){ const gs=n.guests, groups=[];
   const fix=top.length?`<h4>FIX BEFORE NEXT TIME</h4>`+top.map(g=>`<div class="fx"><span><b>${listNames(g.who.map(q=>q.L.name))}</b> · ${g.text}</span><i>${g.f[1]}</i></div>`).join(''):`<h4>FIX BEFORE NEXT TIME</h4><div class="fx"><span>Nobody had a real complaint tonight.</span><i>Keep it up, or spend on something that makes it better.</i></div>`;
   return {head,fix}; }
 function endNight(){ const n=night,r=n.res,s=n.s; night=null; bubbles.length=0; closeHud(); player.busy=0; player.job=null;
-  n.info.hours=Math.max(.5,Math.round(n.gt*2)/2); n.info.sim.avgPot=n.info.sim.hands?Math.round(n.info.sim.pots/n.info.sim.hands):0; n.guests.forEach(q=>q.m=Math.round(q.m));
+  if(n.off==null)n.off=0; n.info.hours=Math.max(.5,Math.round(n.gt*2)/2); n.info.sim.avgPot=n.info.sim.hands?Math.round(n.info.sim.pots/n.info.sim.hands):0; n.guests.forEach(q=>q.m=Math.round(q.m));
   const rate=Math.round(r.rake/Math.max(.5,n.gt)), lateRake=r.rake-(n.rakeAt5==null?r.rake:n.rakeAt5);
   const lenLine=(n.broke==='paper'?`The deck died ${n.info.hours} hour${n.info.hours===1?'':'s'} in.`:n.info.hours<4?`An early night: the game broke after ${n.info.hours} hours${n.broke==='call'?' because you called it':''}. At about $${rate} an hour, two more hours was about $${rate*2} you did not rake.`:n.info.hours>=6?`A long one: ${n.info.hours} hours${n.broke==='sun'?', until the sun came up':''}. Everything after 1 AM raked $${lateRake} on its own, with deeper stacks and bigger pots.`:`A solid ${n.info.hours}-hour night, about $${rate} an hour.`)+(n.awayH>.4?` Nobody dealt for about ${Math.round(n.awayH*60)} minutes while you ran around.`:'');
   const tips=tipCut(n,n.guests.reduce((a,q)=>a+tipFor(q.G,q.m,q.comfort),0)), total=r.rake+tips; addMoney(total);
   for(const id in state.sulk)if(state.sulk[id]>0)state.sulk[id]--;
   let happy=0,sad=0; const rows=n.guests.map(q=>{ state.known[q.L.id]=true; let after=''; if(q.m>=75){happy++;after=' · telling friends';} if(q.m<30){sad++;state.sulk[q.L.id]=1;after=' · sitting out the next one';}
     const up=q.notes.filter(x=>x.d>0).sort((a,b)=>b.d-a.d)[0], dn=q.notes.filter(x=>x.d<0).sort((a,b)=>a.d-b.d)[0];
-    return `<div class="grow">${face(q.m)}<b>${q.L.name}</b> ${q.m} <i>${up?`<span class="up">▲ ${up.text}</span> `:''}${dn?`<span class="dn">▼ ${dn.text}</span>`:''}${!up&&!dn?'had a fine time':''}${q.G.tip===0?' · tipped nothing, as usual':''}${after}</i></div>`; }).join('');
-  const why=recapCauses(n);
+    return `<div class="grow">${face(q.m)}<b>${q.L.name}</b> ${q.m}${flowTag(q)} <i>${up?`<span class="up">▲ ${up.text}</span> `:''}${dn?`<span class="dn">▼ ${dn.text}</span>`:''}${!up&&!dn?'had a fine time':''}${q.G.tip===0?' · tipped nothing, as usual':''}${after}</i></div>`; }).join('');
+  const why=recapCauses(n); n.flowLine=flowEnd(n,n.quotes);
   state.rep=Math.max(2,state.rep+.5+happy*.5-sad*.75); state.allHappy=state.allHappy||n.guests.every(q=>q.m>=60); state.bath=Math.min(100,state.bath+8);
   const brought=[]; state.bring=[]; n.guests.forEach(q=>{ state.met[q.L.id]=true; if(q.m>=75){ const f=CAST.find(c=>GUESTS[c.id].via===q.L.id&&!state.met[c.id]); if(f&&brought.length<1){state.met[f.id]=true;state.bring.push(f.id);brought.push(`${q.L.name} is bringing a friend next time: ${f.name}.`);} } });
   let dtips=0; if(n.dealer&&state.dealer){ const d=state.dealer; dtips=Math.round(n.guests.reduce((a,q)=>a+q.m/100*(2+d.skill*4),0)); d.nights++; d.hands+=n.info.sim.hands; d.hours=(d.hours||0)+n.info.hours; d.rake+=r.rake; d.tips+=dtips; d.skill=Math.min(1,d.skill+.018*n.info.hours); if(d.nights>=2)state.rep+=.25; }
@@ -1413,8 +1416,8 @@ function endNight(){ const n=night,r=n.res,s=n.s; night=null; bubbles.length=0; 
   if(happy>sad)q.push('Word is spreading. More people will show next time.'); if(n.guests.length>=s.cap&&s.cap<9)q.push('Every seat was full. Time for a bigger table?');
   $('mbox').className='box wide';
   $('mbox').innerHTML=`<h2 class="disp">${n.cal?n.cal.name.toUpperCase()+' NIGHT':'NIGHT '+(state.night-1)} RECAP</h2><div class="q" style="text-align:center">Vibe ${r.vibe}: “${VIBE_TIERS[vibeTier(r.vibe)][1]}”</div>
-    <table><tr><td>${n.guests.length} players, ${STAKES[n.info.stakes].name}${n.info.bomb?' with bomb pots':''}, 8 PM to ${fmtTod(TOD_GAME+n.gt*60)}</td><td></td></tr><tr><td>${n.info.sim.hands} hands at ${n.info.hph} an hour${n.dealer?', dealt by '+n.dealer.name:''}</td><td></td></tr><tr><td>Average pot $${n.info.sim.avgPot} · ${n.info.sim.capped} pots hit the $${n.info.cap} cap</td><td></td></tr><tr><td>Rake (${Math.round(n.pct*1000)/10}% up to $${n.info.cap})</td><td>+$${r.rake}</td></tr><tr><td>Tips</td><td>+$${tips}</td></tr><tr><td>Food and drinks (paid up front)</td><td>-$${n.cost}</td></tr><tr class="tot"><td>Take-home</td><td>$${total-n.cost}</td></tr></table>
-    <div class="q">${lenLine}</div>${why.head}<h4>HOW THEY FELT</h4>${rows}${why.fix}
+    <table><tr><td>${n.guests.length} players, ${STAKES[n.info.stakes].name}${n.info.bomb?' with bomb pots':''}, ${fmtTod(TOD_GAME+n.off*60)} to ${fmtTod(TOD_GAME+(n.off+n.gt)*60)}</td><td></td></tr><tr><td>${n.info.sim.hands} hands at ${n.info.hph} an hour${n.dealer?', dealt by '+n.dealer.name:''}</td><td></td></tr><tr><td>Average pot $${n.info.sim.avgPot} · ${n.info.sim.capped} pots hit the $${n.info.cap} cap</td><td></td></tr><tr><td>Rake (${Math.round(n.pct*1000)/10}% up to $${n.info.cap})</td><td>+$${r.rake}</td></tr><tr><td>Tips</td><td>+$${tips}</td></tr><tr><td>Food and drinks (paid up front)</td><td>-$${n.cost}</td></tr><tr class="tot"><td>Take-home</td><td>$${total-n.cost}</td></tr></table>
+    <div class="q">${lenLine}</div>${n.flowLine?`<div class="q">How it went: ${n.flowLine}</div>`:''}${why.head}<h4>HOW THEY FELT</h4>${rows}${why.fix}
     ${q.slice(0,4).map(x=>`<div class="q">${x}</div>`).join('')}<div style="text-align:center;margin-top:10px"><button class="big" id="bNext" data-enter>Sweet. Next night ▸</button></div>`;
   $('modal').hidden=false; $('bNext').onclick=()=>{$('modal').hidden=true;$('mbox').className='box';refresh(); if(n.rival)rivalEvent(); else if(n.post)n.post(); else if(n.offer)dealerOffer(n.offer);}; refresh(); }
 
@@ -1782,7 +1785,7 @@ function choreTick(n,dh){ const c=n.ch, act=nightIn(n).filter(q=>q.sat||q.trip),
   if(c.drinks!=null)c.drinks=Math.max(0,c.drinks-30*k*dh);
   if(CHORES.radio.on(n)&&!c.loud&&n.gt>=c.loudAt){ c.loud=true; c.loudT=0; const f=act.find(q=>q.G.music&&q.G.music.love===n.music)||pick(act); if(f)say(f,pick(['this is my JAM','turn it UP','oh this song!!']),2000); }
   // somebody working off the sheet runs the kitchen for you
-  if(n.helper&&!n.helper.out){ for(const key of ['snacks','drinks'])if(c[key]!=null&&c[key]<12){ c[key]=100; say(n.helper,key==='snacks'?'I got the snacks':'fresh round, coming up',1800); } }
+  if(n.helper&&!n.helper.out&&n.helper.sat){ for(const key of ['snacks','drinks'])if(c[key]!=null&&c[key]<12){ c[key]=100; say(n.helper,key==='snacks'?'I got the snacks':'fresh round, coming up',1800); } }
   const hit=(q,d,key,text)=>{ q.m=clamp(q.m+d*dh,0,100); q.tilt=Math.min(120,(q.tilt||0)-d*dh*.8); if(!q['n_'+key]){q['n_'+key]=1;q.notes.unshift({d:Math.round(d*1.5),text});} };
   const smooth=c.empties<70&&c.snacks!==0&&c.drinks!==0&&!c.loud&&state.bath<=60;
   for(const q of act){ if(smooth)q.m=Math.min(100,q.m+.9*dh); if(c.empties>=70)hit(q,c.empties>=96?-7:-3,'emp','empties piled up on the table');
@@ -1793,7 +1796,7 @@ function choreTick(n,dh){ const c=n.ch, act=nightIn(n).filter(q=>q.sat||q.trip),
   // first time a chore turns bad: say so, and drop out of fast-forward
   for(const key in CHORES){ const ch=CHORES[key]; if(key==='deal'||!ch.on(n))continue; const bad=ch.lvl(n)>=ch.bad; if(bad&&!c['a_'+key]){ c['a_'+key]=true; SFX.err(); toast({bath:'The bathroom is getting ugly.',empties:'Empties are piling up on the table.',snacks:'The food is gone.',drinks:'The drinks ran dry.',radio:'Somebody cranked the music way up.'}[key],2600); if(n.speed>2)setSpeed(1,true); } else if(!bad)c['a_'+key]=false; } }
 function stayFor(q){ return Math.max(1,2.6+q.m/100*4.2+q.stam+(q.ext||0)); }
-function guestLeaves(n,q,line){ q.out=true; q.gone=true; q.sat=false; q.trip=null; q.leftAt=n.gt; q.leaving=true; q.walk=0; q.path=bfs(q.chair.x+.5,q.chair.y+.5,11,0,true)||[[11.5,.5]]; q.path.shift();
+function guestLeaves(n,q,line){ const sx=q.sat&&q.chair?q.chair.x+.5:q.x, sy=q.sat&&q.chair?q.chair.y+.5:q.y; q.out=true; q.gone=true; q.sat=false; q.trip=null; q.go=null; q.leftAt=n.gt; q.leaving=true; q.walk=0; q.path=bfs(sx,sy,11,0,true)||[[11.5,.5]]; q.path.shift();
   say(q,line||pick(n.gt>=5?["I have work in four hours","my wife is going to kill me","that's it, I'm cooked","great game. I can't feel my legs"]:["that's it for me","I'm out, good game","gotta run, deal me out","early day tomorrow"]),2200);
   const o=nightSeated(n).filter(x=>x!==q); if(o.length&&Math.random()<.6)setTimeout(()=>night===n&&say(pick(o),pick(['seat open!','see you next week','and then there were '+nightIn(n).length,'one more orbit'])),900); hudDirty=true; }
 function leaveStep(q,ds){ if(q.path&&q.path.length){ const [tx,ty]=q.path[0],dx=tx-q.x,dy=ty-q.y,L=Math.hypot(dx,dy); if(L<.1)q.path.shift(); else{q.x+=dx/L*3.6*ds;q.y+=dy/L*3.6*ds;facing(q,dx,dy);q.walk+=ds*5;} return; } q.leaving=false; q.alpha=0; SFX.door(); }
@@ -1822,30 +1825,27 @@ function dealVisible(n){ const act=nightSeated(n); if(act.length<2){n.handT=1;re
   const ex=simulateRake({hands,splash,pct:n.pct,cap:n.info.cap,scale,bomb:false},Math.random); let rake=ex.rake;
   n.bombC=(n.bombC||0)+hands; const bomb=n.info.bomb&&n.bombC>=10; if(bomb){ n.bombC-=10; const bp=ex.avgPot*3; rake+=Math.max(0,Math.round(Math.min(bp*n.pct,n.info.cap)-Math.min(ex.avgPot*n.pct,n.info.cap))); if(Math.min(bp*n.pct,n.info.cap)>=n.info.cap)ex.capped++; }
   const share=Math.round(rake*(state.rakeCut>0?.8:1)), sim=n.info.sim; n.res.rake+=share; sim.hands+=ex.hands; sim.capped+=ex.capped; sim.raked+=ex.raked; sim.pots+=ex.avgPot*ex.hands*(bomb?1.2:1); n.pot=Math.round(ex.avgPot*(bomb?3:1+Math.random()));
-  if(n.gt<5)n.rakeAt5=n.res.rake;
+  if(n.gt<5)n.rakeAt5=n.res.rake; flowSettle(n,act,h,hands);
   const w=act[h.winners[0]], big=!!(h.name&&/full|Quad|flush|Straight/i.test(h.name))||bomb; tiltHand(n,w,big); n.wins[w.L.id]=(n.wins[w.L.id]||0)+1;
   const N=act.length; act.forEach(q=>q.m=clamp(q.m+(q===w?.2*(N-1):-.2),0,100));
   if(n.dealerAct&&Math.random()<.2)say(n.dealerAct,pick(['pot is right','seat open!','ante up','blinds, please','cards in the air']),1500);
   if(Math.random()<.1){ const c=act.filter(q=>q!==w); if(c.length)startTrip(pick(c)); }
   const delay=n.watch?dur*.78*1000:0;
   setTimeout(()=>{ if(night!==n||n.phase==='leave')return; say(w,bomb?'BOMB POT, baby':h.name?(h.winners.length>1?'chop it up':h.name+'!'):pick(['take it down','no callers? ship it','thought so','pay the man']),1700); },delay);
-  const others=act.filter(q=>q!==w); if(others.length&&Math.random()<.5)setTimeout(()=>night===n&&say(pick(others),pick(nightLines(n.s))),delay+700);
+  const others=act.filter(q=>q!==w); if(others.length&&Math.random()<.5)setTimeout(()=>night===n&&flowTalk(n,others.filter(o=>!o.out)),delay+700);
   const dm=dims(n.s.table); setTimeout(()=>{ if(night!==n)return; floatText(n.s.table.x+dm.w/2,n.s.table.y+dm.d/2,48,'+$'+share,'#7dffb0'); SFX.coin(); const p=iso(n.s.table.x+dm.w/2,n.s.table.y+dm.d/2,30); for(let i=0;i<5;i++)parts.push({x:p.x,y:p.y,vx:rnd(-30,30),vy:rnd(-70,-30),g:160,life:.7,t:0,col:'#ffd166',type:'coin',size:1.6}); },delay+200);
   if(h.name&&/full|Quad|flush/i.test(h.name)&&!n.quotes.some(x=>x.includes(h.name.toLowerCase())))n.quotes.push(`${w.L.name} showed ${h.name.toLowerCase()} and would not shut up about it.`);
   hudDirty=true; }
 // Fast-forward runs the same small steps more times, so nobody overshoots a doorway at 6x.
 function updateNight(dt){ const n=night; let rem=dt*n.speed; while(rem>1e-6&&night===n&&$('modal').hidden){ const ds=Math.min(rem,.04); rem-=ds; nightStep(n,ds); } }
 function nightStep(n,ds){ n.t+=ds;
-  for(const q of n.guests){ if(q.trip&&n.phase!=='arrive')tripStep(q,ds); if(q.leaving)leaveStep(q,ds); }
-  if(n.phase==='arrive'){ let all=true; for(const q of n.guests){ if(n.t<q.delay){all=false;continue;} if(q.alpha===0){SFX.door();q.alpha=1;q.path=bfs(q.x,q.y,q.chair.x,q.chair.y,true)||[[q.chair.x+.5,q.chair.y+.5]]; if(Math.random()<.6)say(q,pick(['yo!','deal me in','I brought chips. the potato kind.','smells like... home?','who\'s ready to lose?','sorry I\'m late, the train']));}
-      if(!q.sat){ all=false; if(q.path.length){const [tx,ty]=q.path[0];const dx=tx-q.x,dy=ty-q.y,L=Math.hypot(dx,dy); if(L<.08)q.path.shift(); else{q.x+=dx/L*3.6*ds;q.y+=dy/L*3.6*ds;facing(q,dx,dy);q.walk+=ds*5;} } else { q.sat=true;q.walk=0;const f=frontVec(q.chair);facing(q,f[0],f[1]);const c=chairSeatPos(q.chair);q.x=c.x;q.y=c.y;SFX.pick(); } } }
-    if(all||n.t>14){ n.guests.forEach(q=>{if(!q.sat){q.sat=true;q.alpha=1;const c=chairSeatPos(q.chair);q.x=c.x;q.y=c.y;const f=frontVec(q.chair);facing(q,f[0],f[1]);}}); n.phase='play'; n.handT=.6; backToTable(); hudDirty=true; } }
+  for(const q of n.guests){ if(q.trip&&n.phase!=='arrive')tripStep(q,ds); if(q.leaving)leaveStep(q,ds); else if(q.go&&!q.trip)flowWalk(n,q,ds); }
+  if(n.phase==='arrive'){ flowPre(n,ds); }
   else if(n.phase==='play'){ const dh=ds/NIGHT.SEC_PER_HOUR; n.gt+=dh; n.boardT-=ds; n.handClock=(n.handClock||0)+ds; choreTick(n,dh); if(typeof leakTick==='function')leakTick(n,dh);
-    for(const q of nightSeated(n))if(n.gt>=stayFor(q)){ guestLeaves(n,q); break; }
-    if(nightIn(n).length<n.breakAt){ nightBreak(n,'short'); return; }
+    if(flowPlay(n,ds,dh))return;
     if(n.gt>=NIGHT.MAX_HOURS){ nightBreak(n,'sun'); return; }
-    if(n.gt>=5&&!n.late1){ n.late1=true; toast('1 AM and still going. The stacks are deep and the pots are getting bigger.',3400); SFX.vibe(); }
-    if(n.gt>=7&&!n.late2){ n.late2=true; toast('3 AM. This is a marathon now. The whole building can hear the chips.',3400); SFX.vibe(); }
+    if(n.off+n.gt>=5&&!n.late1){ n.late1=true; toast('1 AM and still going. The stacks are deep and the pots are getting bigger.',3400); SFX.vibe(); }
+    if(n.off+n.gt>=7&&!n.late2){ n.late2=true; toast('3 AM. This is a marathon now. The whole building can hear the chips.',3400); SFX.vibe(); }
     if(hostAway(n)){ n.awayH=(n.awayH||0)+dh; n.awayT=(n.awayT||0)+ds; if(n.awayT>3){ n.awayT=-3; const c=nightSeated(n); if(c.length)say(pick(c),pick(["who's dealing?",'we playing or what?','deal the cards!','hello? host?']),1700); } return; }
     n.handT-=ds; if(n.handT>0)return;
     if(n.paperAt!=null&&n.gt>=n.paperAt){ paperFail(n); return; }
@@ -1867,7 +1867,7 @@ let hudDirty=true;
 function setSpeed(v,quiet){ const n=night; if(!n)return; n.speed=v; if(v>1&&n.watch)setWatch(false); if(!quiet)SFX.rot(); hudDirty=true; }
 function cycleSpeed(){ const n=night; if(!n)return; setSpeed(n.speed===1?2:n.speed===2?6:1); }
 function setWatch(on){ const n=night; if(!n)return; n.watch=!!on; if(on&&n.speed!==1)n.speed=1; $('peek').hidden=!on; if(on)$('peekBody').innerHTML='<div class="q">Pulling up a chair. The next hand is yours to watch.</div>'; hudDirty=true; }
-function lastCall(){ const n=night; if(!n||n.phase!=='play'||n.lastCall!=null)return; n.lastCall=2; SFX.pick(); toast('Last call! Two more hands and you are closing up.',2800); const c=nightSeated(n); if(c.length)say(pick(c),pick(['already?!','one more orbit, come on','boo','fine, I was stuck anyway']),1800); hudDirty=true; }
+function lastCall(){ const n=night; if(n&&n.phase==='arrive'){ dealNow(); return; } if(!n||n.phase!=='play'||n.lastCall!=null)return; n.lastCall=2; SFX.pick(); toast('Last call! Two more hands and you are closing up.',2800); const c=nightSeated(n); if(c.length)say(pick(c),pick(['already?!','one more orbit, come on','boo','fine, I was stuck anyway']),1800); hudDirty=true; }
 const cardHTML=(c,dim)=>`<span class="cd${c.s===1||c.s===2?' r':''}${dim?' dim':''}">${RL(c.r)}<i>${SUITS[c.s]}</i></span>`;
 function peekTick(n){ const h=n.hand; if(!n.watch||!h||n.phase!=='play')return; const f=n.handClock/n.handDur, st=f<.18?0:f<.38?1:f<.56?2:f<.72?3:4; if(st===n.peekStage)return; n.peekStage=st; if(st>0&&st<4)SFX.card();
   const kShow=[0,3,4,5,5][st], shown=h.streets.filter(s=>s.k<=kShow), cur=shown[shown.length-1], liveNow=cur?cur.live:h.live, done=st===4||(st>0&&h.lastK<kShow), act=n.handAct;
@@ -1878,10 +1878,10 @@ function buildHud(n){ $('stage').classList.add('night'); const keys=Object.keys(
   $('nhCh').innerHTML=keys.map(k=>`<button class="ch" data-ch="${k}" title="${CHORES[k].tip}"><span>${CHORES[k].name}</span><i><b></b></i></button>`).join('');
   $('nhCh').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{ const m=night; if(!m||m.phase!=='play'||!$('modal').hidden)return; if(!m.speed)setSpeed(1,true); CHORES[b.dataset.ch].go(m); });
   $('nhud').hidden=false; $('peek').hidden=true; hudDirty=true; hudTick(n); }
-function hudTick(n){ $('nhClock').textContent=n.phase==='arrive'?'Doors open':fmtTod(TOD_GAME+n.gt*60);
-  $('nhInfo').textContent=n.phase==='arrive'?'the crew is walking in':`hour ${Math.floor(n.gt)+1} · ${nightIn(n).length} playing · $${n.res.rake} raked`+(n.lastCall!=null?' · last call':'');
+function hudTick(n){ $('nhClock').textContent=fmtTod(TOD_GAME+flowClock(n)*60);
+  $('nhInfo').textContent=n.phase==='arrive'?flowInfo(n):`hour ${Math.floor(n.gt)+1} · ${flowCount(n)} · $${n.res.rake} raked`+(n.lastCall!=null?' · last call':'');
   document.querySelectorAll('#nhCh [data-ch]').forEach(b=>{ const c=CHORES[b.dataset.ch], l=clamp(c.lvl(n),0,100), bad=l>=c.bad; b.classList.toggle('bad',bad); b.classList.toggle('warn',!bad&&l>=c.bad*.7); b.querySelector('b').style.width=l+'%'; });
-  if(hudDirty){ hudDirty=false; document.querySelectorAll('#nhSp [data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===n.speed)); $('nhWatch').classList.toggle('on',!!n.watch); $('nhWatch').textContent=n.watch?'Stop watching':'Watch a hand'; $('nhLast').disabled=n.lastCall!=null||n.phase!=='play'; $('paused').hidden=n.speed!==0; }
+  if(hudDirty){ hudDirty=false; document.querySelectorAll('#nhSp [data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===n.speed)); $('nhWatch').classList.toggle('on',!!n.watch); $('nhWatch').textContent=n.watch?'Stop watching':'Watch a hand'; $('nhLast').disabled=n.phase==='arrive'?n.guests.filter(q=>!q.out&&q.chair).length<2:(n.lastCall!=null||n.phase!=='play'); $('nhLast').textContent=n.phase==='arrive'?'Deal now':'Last call'; $('paused').hidden=n.speed!==0; }
   peekTick(n); }
 function closeHud(){ $('stage').classList.remove('night'); $('nhud').hidden=true; $('peek').hidden=true; $('paused').hidden=true; }
 function choreMarks(c,font){ const n=night; if(!n||n.phase!=='play')return; for(const key in CHORES){ const ch=CHORES[key]; if(key==='deal'||!ch.on(n)||ch.lvl(n)<ch.bad)continue; const s=ch.spot(n); if(!s)continue; const p=iso(s[0],s[1],60+Math.sin(timeNow/160)*2); c.font=font(5.5); const tx=ch.name+'!', w=c.measureText(tx).width+6;
@@ -2082,7 +2082,183 @@ function landlordVisit(){ const list=stashList(), T=Math.max(7,Math.min(13,list.
           <div class="q">${miss.length?`${miss.length} thing${miss.length>1?'s':''} he noticed. Heat is now ${heatWord()}. Bigger, fancier setups are harder to hide.`:'A perfect cover-up.'}</div><div style="text-align:center;margin-top:8px"><button class="big" id="bNope" data-enter>Put everything back</button></div>`;
         if(!miss.length)confetti(); $('bNope').onclick=()=>{ $('modal').hidden=true; $('mbox').className='box'; save(); refresh(); }; } },100); }; }
 
-window.HG={unlocked,hostAway,stayFor,setSpeed,setWatch,lastCall,CHORES,NIGHT,playHand,get player(){return player;},openCrew,landlordVisit,velvetOffer,velvetRake,velvetCaught,velvetOut,referralOffer,leakAfter,loyOf,loyal,traitsOf,GUESTS,deliver,openSheet,nameClub,openBackup,openRestore,endNight,nightBreak,guestLeaves,askCredit,openPlanner,payBills,rivalEvent,openDealer,dealerOffer,upgradePath,canSwap,openUpgrade,ruleFloor,get floor(){return night&&night.floor;},get prep(){return prep;},startNight,iso,playerPos(){return player.x.toFixed(1)+','+player.y.toFixed(1);},view,zoomStep,setRot,get rot(){return VR;},order(){return drawOrder.map(o=>o.it?(o.it.id||o.it.fix)+'['+[o.x0,o.y0,o.x1,o.y1]+']':'p').join(' ');},get state(){return state;},get night(){return night;},CATALOG,summary,refresh,start,hostNight,place(id,x,y,rot){hold={id,rot:rot||0,isNew:true};const p=iso(x+CATALOG[id].w/2,y+(CATALOG[id].d||1)/2,0);mouse.sx=p.x;mouse.sy=p.y;mouse.x=x+CATALOG[id].w/2;mouse.y=y+(CATALOG[id].d||1)/2;if(CATALOG[id].wall){mouse.sx=CAM.ox+(x+CATALOG[id].w/2)*16;}const ok=tryPlace();hold=null;return ok;},topper(){hold={id:'topper',rot:0,isNew:true};mouse.x=3;mouse.y=6;hover=null;const ok=tryPlace();hold=null;return ok;},buy,reset:newGame,newGameAsk};
+// ===================== game-night flow (owner, 2026-12-18): people come and go like a real home game =====================
+// Doors open 7:30, call time is 8. Early birds, on-timers who gripe when the start slips, chronic late ones, and plain bad luck.
+// The game starts 3 to 5 handed, fills up, keeps a waitlist, then thins out: busts and rebuys from the real hands, booked wins,
+// "I don't play short", tired players, stuck players chasing, texted-in friends who pump it back up, and a heads-up call at the end.
+// Every number in FLOW (and the bankroll/income figures below) is Claude's placeholder, not the owner's real figure. Tune from playtests.
+const FLOW={DOORS:-.5,BI:{friendly:20,low:200,mid:500},DEEP:2.5,SWING:.55,LIST_MAX:2,LIST_GIVEUP:1.25,TEXT_P:.45,HOLD_UNTIL:.5};
+function hash01(s){ let h=2166136261; for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619); return ((h>>>0)%10007)/10007; }
+// Punctuality: 0 = always late, 1 = always early. Mostly follows reliability, with a personal twist.
+function puncOf(id){ const G=GUESTS[id]; if(G&&G.punc!=null)return G.punc; return clamp(.12+(G?G.rel:.5)*.5+(hash01(id+':punc')-.5)*.8,0,1); }
+const puncWord=v=>v<.22?'always late':v<.4?'runs late':v>=.72?'always early':null;
+function griper(q){ return puncOf(q.L.id)>=.6&&traitsOf(q.L.id).rules>=.45; } // on time, and lets you hear about it when the start slips
+// How often someone comes out (owner, 2026-12-18): every game, about weekly, once a month, or in streaks (a month on, a couple off).
+const RHYTHMS=['core','weekly','monthly','streaky','core','weekly'];
+function rhythmOf(id){ return RHYTHMS[Math.floor(hash01(id+':rhy')*RHYTHMS.length)]; }
+const RHYTHM_WORD={core:'comes every game',weekly:'about once a week',monthly:'once a month, maybe',streaky:'comes in streaks'};
+function buyIn(st,deep){ return Math.round((FLOW.BI[st]||200)*(deep?FLOW.DEEP:1)); }
+// Imagined bankroll: real hand results move it; a losing run keeps people home until payday refills it.
+function brOf(id){ state.br=state.br||{}; if(state.br[id]==null){ const w=traitsOf(id).wallet; state.br[id]=Math.round(300+w*1700+hash01(id+':br')*600); } return state.br[id]; }
+function histOf(id){ state.hist=state.hist||{}; return state.hist[id]||(state.hist[id]={n:0,booked:0,busted:0,late:0,chased:0}); }
+function histWords(id){ const h=(state.hist||{})[id]; if(!h||h.n<2)return []; const o=[]; if(h.booked>=2&&h.booked/h.n>=.3)o.push('books wins early'); if(h.chased>=2&&h.chased/h.n>=.3)o.push('chases losses all night'); if(h.busted>=2&&h.busted/h.n>=.4)o.push('goes broke a lot'); if(h.late>=2&&h.late/h.n>=.5)o.push('late again'); return o; }
+function flowChips(id){ if(!state.known[id])return ''; const o=[], p=puncWord(puncOf(id)); if(p)o.push([p,p.includes('late')?'bad':'good']); if(rhythmOf(id)!=='core')o.push([RHYTHM_WORD[rhythmOf(id)],'dim']); histWords(id).forEach(w=>o.push([w,/early|all night/.test(w)?'dim':'bad'])); return o.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join(''); }
+const SKIP_WHY=['family thing','working late','kid has a recital','says next week for sure','left you on read','date night'];
+function attendBias(id){ const r=rhythmOf(id), seen=(state.seen||{})[id], since=seen==null?99:state.night-seen; let b=0, why=null;
+  if(r==='core')b+=.5; else if(r==='weekly'){ if(since<3){b-=.6;why='was just here';} else b+=.2; } else if(r==='monthly'){ if(since<8){b-=.9;why='only comes out once a month';} else b+=.3; }
+  else if(r==='streaky'){ if(Math.floor((state.night+hash01(id+':str')*30)/9)%3===2){b-=1.4;why='taking a break from cards';} else b+=.4; }
+  if(brOf(id)<buyIn((state.lastPrep&&state.lastPrep.stakes)||'friendly')*1.2){b-=1.2;why='short on cash after a rough run';}
+  return {b,why}; }
+function canCome(c){ return (!(GUESTS[c.id].via||GUESTS[c.id].pool)||state.met[c.id])&&!(state.dealer&&state.dealer.id===c.id)&&!(state.poached[c.id]>0)&&!(state.debt[c.id]&&state.debt[c.id].dodging)&&!(state.barred&&state.barred[c.id])&&!(state.sulk[c.id]>0); }
+function flowSkips(pool){ const all=CAST.filter(c=>canCome(c)&&state.known[c.id]); return {texted:all.length, skip:all.filter(c=>!pool.includes(c)).slice(0,3).map(c=>[c,attendBias(c.id).why||pick(SKIP_WHY)])}; }
+
+const LATE_WHY=['the train sat in a tunnel for twenty minutes','had to put the kids down','work ran late','could not find parking','the Uber went to the wrong building','lost my keys, found them in the fridge'];
+function arrivalFor(id){ const p=puncOf(id), G=GUESTS[id], u=Math.random(); let t, why=null;
+  if(p>=.72)t=-.5+Math.random()*.4; else if(p>=.4)t=-.2+Math.random()*.35; else if(p>=.22)t=.1+Math.random()*.45; else t=.35+Math.random()*.8;
+  if(u<.1){ t=Math.max(t,0)+.4+Math.random()*.9; why=pick(LATE_WHY); } else if(p<.4&&u<.2){ t=-.1+Math.random()*.15; why='ontime'; } // sometimes things happen, both ways
+  return {t:Math.max(FLOW.DOORS+.03,t), why, noshow:G.rel<.45&&Math.random()<.07}; }
+// Things to do while you wait on the late ones. Early birds who have something to do don't mind the wait as much.
+const WAIT_FUN={ dartboard:{v:1,name:'on the dartboard',lines:['180! ...okay, 18','who moved the line?','closest to the bull deals first']},
+  arcade:{v:2,name:'on the arcade cabinet',lines:['winner stays on','you are cheesing, stop it','one more round']},
+  console:{v:2,name:'on the game console',lines:['pass the sticky controller','rematch. RIGHT now','who taught you that combo?']},
+  jukebox:{v:.5,name:'by the jukebox',lines:['who put this song on?','B7. trust me']},
+  tv:{v:.5,name:'watching the game',lines:['did you see that?','refs are blind tonight']} };
+function waitSpots(n){ const out=[]; for(const it of state.items){ const d=CATALOG[it.id]; const w=WAIT_FUN[it.id]||(d.tv&&state.gear.includes('console')?WAIT_FUN.console:d.tv&&n.game?WAIT_FUN.tv:null); if(!w)continue; const sp=standBy(it,2); if(sp)out.push({x:sp[0],y:sp[1],it,w}); } return out; }
+function funScore(n){ let f=0; for(const sp of n.spots)f+=sp.w.v; if(state.gear.includes('hoop'))f+=.6; return Math.min(3,f); }
+function funName(n){ const best=n.spots.slice().sort((a,b)=>b.w.v-a.w.v)[0]; return best?best.w.name:state.gear.includes('hoop')?'on the door hoop':null; }
+
+function flowInit(n,p){ n.clk=FLOW.DOORS; n.off=0; n.flow=[]; n.due=[]; n.noShow=[]; n.chairs=p.chairs&&p.chairs.length?p.chairs:[...new Set(n.guests.map(q=>q.chair))];
+  n.bi=buyIn(n.info.stakes,n.info.deep); n.ctx=p.ctx0; n.spots=waitSpots(n); n.fun=funScore(n); n.rail=standBy(n.s.table,3); n.textT=1+Math.random()*.8; n.peak=0; n.creditAt=99;
+  n.guests.forEach((q,i)=>{ const a=arrivalFor(q.L.id); Object.assign(q,{arr:a.t,why:a.why,noshow:a.noshow,held:i<n.chairs.length,chair:null,stack:0,inFor:0,buys:0,x:11.5,y:.4,alpha:0,sat:false,path:null}); n.due.push(q); });
+  n.due.sort((a,b)=>a.arr-b.arr); n.invited=n.due.length; n.guests=[]; }
+function mkNightGuest(n,L,chair){ const G=GUESTS[L.id], ctx=Object.assign({},n.ctx,{comfort:CATALOG[chair.id].comfort,sight:sightFor(chair),bath:state.bath}), r=computeMorale(G,ctx);
+  const q={L,G,chair:null,m:r.m,notes:r.notes,comfort:ctx.comfort,x:11.5,y:.4,path:null,sat:false,walk:0,alpha:0,stack:0,inFor:0,buys:0};
+  if((state.heat||0)>=1&&G.rules>.5){ const d=-Math.round(state.heat*2); q.m=Math.max(0,q.m+d); q.notes.unshift({d,text:'heard about the muscle you sent'}); }
+  tiltStart(q); peopleStart(q,n.info.deep); q.stam=(Math.random()-.5)*1.6+G.splash*.5; return q; }
+const flowClock=n=>n.phase==='arrive'?n.clk:(n.off||0)+n.gt;
+const COMFY_TXT=['comfy seat','sat on a milk crate','hard chair'];
+function adjComfort(q,ch){ const c=CATALOG[ch.id].comfort; if(c===q.comfort)return; q.m=clamp(q.m+(c-q.comfort)*5,0,100); q.comfort=c; q.notes=q.notes.filter(x=>!COMFY_TXT.includes(x.text)); const d=c*5-5; if(d)q.notes.push({d,text:c>=2?'comfy seat':c===0?'sat on a milk crate':'hard chair'}); }
+function freeChairs(n){ return n.chairs.filter(c=>!n.guests.some(o=>!o.out&&o.chair===c)); }
+function heldDue(n){ return flowClock(n)<FLOW.HOLD_UNTIL?n.due.filter(o=>o.held&&!o.noshow).length:0; } // seats you promised, held until 8:30
+function goChair(q){ q.path=bfs(q.x,q.y,q.chair.x,q.chair.y,true)||[[q.chair.x+.5,q.chair.y+.5]]; q.path.shift(); q.go='chair'; q.sat=false; }
+function goSpot(n,q){ const sp=n.spots.length?pick(n.spots):n.rail?{x:n.rail[0],y:n.rail[1],it:n.s.table}:null; if(!sp){q.go=null;return;} q.spot=sp; q.path=bfs(q.x,q.y,sp.x,sp.y,false)||[]; q.path.shift(); q.go='spot'; q.sat=false; }
+function takeChair(n,q,ch){ q.chair=ch; adjComfort(q,ch); if(n.phase==='arrive'&&n.spots.length&&Math.random()<.65){ q.milling=true; goSpot(n,q); return; } goChair(q); }
+function placeGuest(n,q){ const free=freeChairs(n), room=q.held?free.length:free.length-heldDue(n);
+  if(room>0){ q.list=false; takeChair(n,q,free[0]); return; }
+  q.list=true; q.listAt=flowClock(n); goSpot(n,q); n.listPeak=Math.max(n.listPeak||0,n.guests.filter(o=>o.list&&!o.out).length);
+  if(n.phase==='play')setTimeout(()=>night===n&&say(q,pick(['put me on the list','I will wait for a seat','who is close to leaving?']),1800),900); }
+function walkStep(q,ds){ if(!q.path||!q.path.length)return true; const [tx,ty]=q.path[0],dx=tx-q.x,dy=ty-q.y,L=Math.hypot(dx,dy); if(L<.08)q.path.shift(); else{q.x+=dx/L*3.6*ds;q.y+=dy/L*3.6*ds;facing(q,dx,dy);q.walk+=ds*5;} return !q.path.length; }
+function flowWalk(n,q,ds){ if(!walkStep(q,ds))return; const g=q.go; q.go=null; q.walk=0;
+  if(g==='chair'){ q.sat=true; const c=chairSeatPos(q.chair); q.x=c.x; q.y=c.y; const f=frontVec(q.chair); facing(q,f[0],f[1]); SFX.pick(); q.milling=false;
+    if(!q.inFor){ q.inFor=n.bi; q.stack=n.bi; q.buys=1; } if(n.phase==='play'&&q.satAt==null)q.satAt=n.gt; hudDirty=true; }
+  else if(q.spot&&q.spot.it){ const dm=dims(q.spot.it); facing(q,q.spot.it.x+dm.w/2-q.x,q.spot.it.y+dm.d/2-q.y); } }
+function lineFor(q,clock){ if(q.walkin)return pick([`${q.walkin} said there was a game?`,'heard you needed bodies','where do I sit?']);
+  if(clock>.25)return q.why&&q.why!=='ontime'?'sorry I\'m late, '+q.why:pick(['sorry sorry, traffic','what did I miss?','deal me in, deal me in','I know, I know']);
+  if(clock<-.15)return pick(['doors open yet?','early bird gets the good seat','I brought chips. the potato kind.']);
+  return pick(['yo!','deal me in','smells like... home?',"who's ready to lose?"]); }
+function flowArrive(n,clock){ while(n.due.length&&n.due[0].arr<=clock){ const q=n.due.shift(); if(n.phase==='leave')continue;
+    if(q.noshow){ n.noShow.push(q.L.name); toast(`${q.L.name} texted: "can't make it tonight, sorry"`,2600); const g=n.guests.filter(o=>!o.out&&griper(o)); if(g.length)say(pick(g),pick(['typical','of course','called it']),1600); continue; }
+    q.alpha=1; q.x=11.5; q.y=.4; SFX.door(); n.guests.push(q); q.cameAt=clock; hudDirty=true; if(n.debtIn)n.debtIn(q);
+    if(clock>.25){ histOf(q.L.id).late++; q.late=true; }
+    if(Math.random()<.75)say(q,lineFor(q,clock),2200);
+    const g=n.guests.filter(o=>o!==q&&!o.out&&griper(o));
+    if(clock>.3&&g.length&&!q.walkin&&Math.random()<.7)setTimeout(()=>night===n&&say(pick(g),pick(['look who finally showed','nice of you to join us',`it's ${fmtTod(TOD_GAME+clock*60)}, bro`]),1800),1100);
+    else if(q.why==='ontime'&&puncOf(q.L.id)<.4&&n.guests.length>1)setTimeout(()=>night===n&&say(pick(n.guests.filter(o=>o!==q&&!o.out))||q,pick(['look who is on time!','is it your birthday?']),1700),1100);
+    if(n.phase==='play'){ const seatedN=nightSeated(n).length; if(seatedN<=4&&(q.walkin||q.late)){ n.guests.forEach(o=>{ if(o===q||o.out||o.n_pump)return; o.n_pump=1; o.m=Math.min(100,o.m+3); o.notes.push({d:3,text:`${q.L.name} showed up and got the game going again`}); }); }
+      n.lastIn={name:q.L.name,t:n.gt}; if(q.walkin)n.flow.push(`${q.walkin} texted ${q.L.name}, who came by at ${fmtTod(TOD_GAME+clock*60)}.`); else (n.lateIn=n.lateIn||[]).push(`${q.L.name} (${fmtTod(TOD_GAME+clock*60)})`); }
+    placeGuest(n,q); } }
+// Before the first hand: the crew trickles in, early birds kill time, and the on-time crowd starts to grumble once 8 o'clock passes.
+function flowPre(n,ds){ const dh=ds/NIGHT.SEC_PER_HOUR; n.clk+=dh; flowArrive(n,n.clk); if(n.phase!=='arrive')return;
+  const here=n.guests.filter(q=>!q.out), withSeat=here.filter(q=>q.chair).length, coming=n.due.filter(q=>!q.noshow);
+  if(n.clk>0)for(const q of here){ const loss=(1.5+7*puncOf(q.L.id))*(1-Math.min(.8,n.fun*.3))*dh; q.m=Math.max(0,q.m-loss); q.waitLoss=(q.waitLoss||0)+loss; q.tilt=(q.tilt||0)+loss*.4; }
+  n.chat=(n.chat||1.5)-ds; if(n.chat<=0&&here.length){ n.chat=2.4+Math.random()*2.2; const mill=here.filter(q=>q.milling&&!q.go&&q.spot), gr=here.filter(griper);
+    if(n.clk>.12&&gr.length&&coming.length&&Math.random()<.6){ const late=pick(coming); say(pick(gr),pick([`are we waiting on ${late.L.name} again?`,`it's ${fmtTod(TOD_GAME+n.clk*60)}. we said eight.`,'deal the cards already','every week with this']),2200); }
+    else if(mill.length){ const q=pick(mill); say(q,pick(q.spot.w?q.spot.w.lines:['who has next?']),1800); }
+    else if(here.length>1)say(pick(here),pick(['how was your week?','you see the game last night?','I am feeling lucky tonight','who is still coming?']),1800); }
+  const enough=withSeat>=2&&((n.clk>=0&&withSeat>=Math.min(4,withSeat+coming.length,n.chairs.length))||(n.clk>=.33&&withSeat>=3)||n.clk>=(n.invited<=3?.5:.9));
+  if(enough)startGame(n); else if(n.clk>=0&&!coming.length&&withSeat<2||n.clk>=1.6&&withSeat<2){ n.off=n.clk; nightBreak(n,'short'); } }
+function startGame(n){ if(n.phase!=='arrive')return; n.phase='play'; n.off=n.clk; n.gt=0; n.handT=.6;
+  const here=n.guests.filter(q=>!q.out&&q.chair), fname=funName(n), mins=Math.round(n.off*60);
+  here.forEach(q=>{ q.satAt=0; if(q.milling||(!q.sat&&!q.go)){ q.milling=false; goChair(q); } });
+  n.guests.forEach(q=>{ if(q.waitLoss>=2)q.notes.unshift({d:-Math.round(q.waitLoss),text:`waited ${mins} minutes past eight on late people`});
+    else if(q.cameAt<=0&&mins<=6&&puncOf(q.L.id)>=.6){ q.m=Math.min(100,q.m+3); q.notes.push({d:3,text:'the game started right on time'}); }
+    if(fname&&q.cameAt<n.off-.15){ q.m=Math.min(100,q.m+2); q.notes.push({d:2,text:'killed time '+fname}); } });
+  const late=n.due.filter(q=>!q.noshow).map(q=>q.L.name);
+  n.startN=here.length; n.flow.unshift(`Cards went in the air at ${fmtTod(TOD_GAME+n.off*60)}, ${here.length}-handed${late.length?', still waiting on '+late.slice(0,2).join(' and '):''}.`);
+  toast(`Shuffle up and deal: ${here.length}-handed${late.length?', '+late.length+' still on the way':''}.`,2600); SFX.chips(); backToTable(); hudDirty=true; }
+function dealNow(){ const n=night; if(!n||n.phase!=='arrive')return; if(n.guests.filter(q=>!q.out&&q.chair).length<2){ SFX.err(); toast('You need at least two players to deal.',2200); return; } startGame(n); }
+// Winners, losers and busts come from the real hands: everyone in the pot puts money in, the winner drags it.
+function flowSettle(n,act,h,hands){ if(!n.bi)return; const live=h.live.map(i=>act[i]).filter(q=>q.inFor&&!q.out&&q.stack>0), win=h.winners.map(i=>act[i]).filter(q=>live.includes(q)); if(live.length<2||!win.length)return;
+  const per=n.pot*Math.sqrt(hands)*FLOW.SWING/live.length; let pot=0; live.forEach(q=>{ const p=Math.min(Math.max(q.stack,0),per); q.stack-=p; pot+=p; });
+  win.forEach(w=>w.stack+=pot*.94/win.length); for(const q of live)if(!win.includes(q)&&q.stack<=n.bi*.04&&!q.out)bust(n,q); }
+function bust(n,q){ if(n.creditQ===q)return; const T=traitsOf(q.L.id), avail=brOf(q.L.id)-q.inFor, want=.15+T.wallet*.55+Math.min(.25,(q.tilt||0)/300)-(q.buys-1)*.18+(n.gt<4?.1:-.1);
+  if(avail>=n.bi&&Math.random()<want){ q.buys++; q.inFor+=n.bi; q.stack+=n.bi; n.rebuys=(n.rebuys||0)+1; setTimeout(()=>night===n&&say(q,pick(['rebuy. gimme another','reload me','I am going deeper','that was a warm-up']),1800),600); return; }
+  if(Math.random()<want&&(n.creditAsk||0)<2&&!n.creditQ){ q.stack=0; n.creditAsk=(n.creditAsk||0)+1; n.creditQ=q; n.creditAt=0; return; } // wants back in but the money is gone: the sheet question
+  flowLeave(n,q,'bust'); }
+const LEAVE_LINES={book:["I'm booking it. good game, fellas","gotta lock this up. see you next week","that's a win. I'm out"],short:["I don't play short. good game","too short for me","three-handed isn't my thing"],
+  bust:["felted. good game","I'm busto. that's my night","no more bullets. see you next week"],list:["I'll catch the next one","can't wait all night. next time"],'chase-done':["I'm done. I'll get it back next week","okay okay, I'm out. that hurt"],hu:["I'm not playing heads-up. good game"]};
+function leaveWhy(n,q,N){ const T=traitsOf(q.L.id), net=q.stack-q.inFor, bi=n.bi, played=n.gt-(q.satAt||0), stuck=net<-bi*.5, up=net>bi*.6;
+  let stay=stayFor(q); if(stuck&&T.wallet>=.6)stay+=2.5; if(up&&T.wallet>=.7)stay+=1.5; // the degen chases; the big winner who loves the game wants all of it
+  if(played>=stay)return stuck&&T.wallet>=.6?'chase-done':'tired';
+  const big=n.chairs.length>=6, shortN=big?3:2, stakesK=n.info.stakes==='friendly'?.3:1; // friends at a quarter game rarely book a win; a small table is never "short" at three
+  if(up&&N<=(big?4:3)&&played>=1.25&&Math.random()<(.05+(1-T.wallet)*.25)*(N<=shortN?1.6:1)*stakesK)return 'book';
+  if(N<=shortN&&N>2&&played>=1&&!stuck&&Math.random()<.1*(1-T.wallet))return 'short';
+  return null; }
+function flowLeave(n,q,why){ const net=Math.round(q.stack-q.inFor); q.go=null; q.list=false; q.leftWhy=why; guestLeaves(n,q,LEAVE_LINES[why]?pick(LEAVE_LINES[why]):null);
+  const h=histOf(q.L.id); if(why==='book')h.booked++; if(why==='bust')h.busted++; if(why==='chase-done')h.chased++;
+  const at=fmtTod(TOD_GAME+flowClock(n)*60), rest=n.guests.filter(o=>!o.out); n.lastLeft={name:q.L.name,why,t:n.gt};
+  if(why==='book'){ n.flow.push(`${q.L.name} booked a $${net} win at ${at}.`); const losers=rest.filter(o=>o.inFor&&o.stack<o.inFor);
+    losers.forEach(o=>{ const T=traitsOf(o.L.id); if(T.temper>=.5||T.wallet<.4){ o.tilt=(o.tilt||0)+10; if(!o.n_hr){o.n_hr=1;o.m=Math.max(0,o.m-2);o.notes.push({d:-2,text:`${q.L.name} hit and ran`});} } });
+    if(losers.length)setTimeout(()=>night===n&&say(pick(losers),pick(['hit and run!','booking a win, classic','scared money!']),1800),1000); }
+  else if(why==='bust')n.flow.push(`${q.L.name} went broke${q.buys>1?` after ${q.buys-1} rebuy${q.buys>2?'s':''}`:''} and went home.`);
+  else if(why==='chase-done')n.flow.push(`${q.L.name} chased it until ${at} and left down $${-net}.`);
+  else if(why==='short'||why==='hu')n.flow.push(`${q.L.name} did not want to play short and left at ${at}.`);
+  else if(why==='list')n.flow.push(`${q.L.name} gave up on the waitlist.`);
+  else if(why==='tired')(n.home=n.home||[]).push(`${q.L.name} (${at})`);
+  if(traitsOf(q.L.id).wallet>=.7&&why!=='list')rest.forEach(o=>{ if(o.n_act)return; o.n_act=1; o.m=Math.max(0,o.m-2); o.notes.push({d:-2,text:`the action left with ${q.L.name}`}); }); }
+function maybeText(n,clock){ if(clock<1||clock>5.5||n.lastCall!=null)return; const filled=n.guests.filter(q=>!q.out).length+n.due.filter(q=>!q.noshow).length, short=n.chairs.length-filled; if(short<1)return;
+  const tx=nightSeated(n).filter(q=>traitsOf(q.L.id).social>=.45); if(!tx.length)return; const t=pick(tx); if(Math.random()>FLOW.TEXT_P*(short>=2?1.4:1)*traitsOf(t.L.id).social)return;
+  const tonight=new Set(n.guests.concat(n.due).map(q=>q.L.id)), c=CAST.filter(x=>canCome(x)&&!tonight.has(x.id)&&state.known[x.id]&&brOf(x.id)>=n.bi); if(!c.length)return;
+  const pref=c.filter(x=>GUESTS[x.id].via===t.L.id), L=pick(pref.length?pref:c), q=mkNightGuest(n,L,n.chairs[0]);
+  Object.assign(q,{arr:clock+.35+Math.random()*.6,walkin:t.L.name,held:false}); n.due.push(q); n.due.sort((a,b)=>a.arr-b.arr);
+  say(t,pick(['my buddy is looking for a game, he is coming through',`${L.name} is down. getting in an Uber now`,'texting around, we need bodies']),2400); toast(`${t.L.name} texted ${L.name}. They're on the way.`,2600); }
+function flowPlay(n,ds,dh){ const clock=n.off+n.gt; flowArrive(n,clock);
+  const list=n.guests.filter(q=>q.list&&!q.out).sort((a,b)=>(b.held-a.held)||(a.listAt-b.listAt));
+  for(const q of list){ const free=freeChairs(n); if(!free.length)break; q.list=false; const w=clock-q.listAt; takeChair(n,q,free[0]); say(q,pick(['finally!','about time','my seat now']),1500); if(w>.2)q.notes.unshift({d:-2,text:`waited ${Math.round(w*60)} minutes on the list`}); }
+  for(const q of n.guests){ if(!q.list||q.out)continue; q.m=Math.max(0,q.m-(n.fun>0?2:6)*dh); if(clock-q.listAt>FLOW.LIST_GIVEUP){ q.notes.unshift({d:-6,text:'never got a seat'}); flowLeave(n,q,'list'); break; } }
+  if(clock>=n.textT){ n.textT=clock+.5+Math.random()*.6; maybeText(n,clock); }
+  const seated=nightSeated(n); n.peak=Math.max(n.peak,seated.length);
+  if(clock>=(n.leaveChk||0)){ n.leaveChk=clock+.2; for(const q of seated){ const why=leaveWhy(n,q,seated.length); if(why){ flowLeave(n,q,why); break; } } }
+  const alive=n.guests.filter(q=>!q.out&&!q.list), listed=n.guests.filter(q=>q.list&&!q.out), soon=n.due.filter(q=>!q.noshow&&q.arr<=clock+.6);
+  if(alive.length+listed.length<2&&!soon.length){ nightBreak(n,'short'); return true; }
+  if(alive.length===2&&n.peak>=3&&!listed.length&&!soon.length&&!n.huAsked&&alive.every(q=>q.sat&&!q.trip)&&n.lastCall==null){ n.huAsked=true; return headsUp(n,alive); }
+  return false; }
+// Down to two: both want to keep going (or not), and the host decides whether to let heads-up run.
+function headsUp(n,two){ const clock=n.off+n.gt, want=q=>{ const T=traitsOf(q.L.id), net=q.stack-q.inFor; return T.wallet*.6+(net<-n.bi*.3?.3:0)+(net>n.bi*.6&&T.wallet<.6?-.35:0)+Math.min(.2,(q.tilt||0)/300)+(clock>=6?-.25:0)+Math.random()*.25>.45; };
+  const [a,b]=two, wa=want(a), wb=want(b); if(!wa||!wb){ flowLeave(n,!wa?a:b,'hu'); return false; }
+  setSpeed(1,true); const early=clock<4.5;
+  offer({title:'HEADS-UP?',text:[`It's ${fmtTod(TOD_GAME+clock*60)} and the table is down to ${a.L.name} and ${b.L.name}. They both want to keep going, just the two of them.`,early?'It is still early. Two-handed pots are smaller, but the rake keeps coming as long as they play.':'It is getting late. You could let it run, or call it and get some sleep.'],
+    opts:[{label:'Let them play heads-up',sub:'Rake as usual. They play until one of them quits or goes broke.',fx:()=>{ n.hu=true; n.flow.push(`${a.L.name} and ${b.L.name} played it heads-up from ${fmtTod(TOD_GAME+clock*60)}.`); say(a,'just you and me',1600); }},
+      {label:'Call it. Good game.',sub:'The night ends here.',fx:()=>{ n.flow.push(`You called it two-handed at ${fmtTod(TOD_GAME+clock*60)}.`); nightBreak(n,'call'); }}]});
+  return true; }
+function flowTalk(n,others){ if(!others.length)return; const q=pick(others), N=nightSeated(n).length, net=q.stack-q.inFor, L=[];
+  if(N===2)L.push('just you and me now','heads-up, no mercy','your blind, champ'); else if(N===3)L.push('three-handed, everybody plays every hand','getting short in here','who else can we call?');
+  if(q.inFor&&net<-n.bi*.6)L.push('I just need one double up','I am stuck. I am not going anywhere','one more buy-in and I am done. probably.');
+  if(q.inFor&&net>n.bi)L.push('running like a god tonight','I am not leaving until I have all of it','who wants to play some pots?');
+  if(n.lastLeft&&n.gt-n.lastLeft.t<.6){ const w=n.lastLeft; if(w.why==='book')L.push(`${w.name} hit and ran. classic`,`${w.name} always does that`); if(w.why==='bust')L.push(`rip ${w.name}`,`${w.name} will be back next week`); }
+  if(n.lastIn&&n.gt-n.lastIn.t<.6)L.push(`${n.lastIn.name}, you are on the button`,'fresh money!','now it is a game');
+  say(q,L.length&&Math.random()<.6?pick(L):pick(nightLines(n.s)),2000); }
+function flowCount(n){ const s=nightSeated(n).length, l=n.guests.filter(q=>q.list&&!q.out).length; return `${s} playing`+(l?` · ${l} on the list`:''); }
+function flowInfo(n){ const here=n.guests.filter(q=>!q.out).length, due=n.due.filter(q=>!q.noshow); return `${n.clk<0?'doors open':'call time was 8'} · ${here} here`+(due.length?` · waiting on ${due.slice(0,2).map(q=>q.L.name).join(', ')}${due.length>2?' +'+(due.length-2):''}`:''); }
+function flowTag(q){ if(!q.inFor)return ''; const net=Math.round(q.stack-q.inFor); return ` <small style="opacity:.75">${net>=0?'+':'-'}$${Math.abs(net)}${q.leftWhy==='book'?', booked it':q.leftWhy==='bust'?', went broke':''}</small>`; }
+// After the night: bankrolls move with real results, history is remembered, paydays refill the broke ones.
+function flowEnd(n,brought){ state.seen=state.seen||{};
+  for(const q of n.guests){ const id=q.L.id, net=q.inFor?Math.round(q.stack-q.inFor):0; const br=brOf(id); state.br[id]=Math.max(0,br+net); histOf(id).n++; state.seen[id]=state.night; }
+  for(const c of CAST){ if(state.br&&state.br[c.id]!=null)state.br[c.id]=Math.min(6000,state.br[c.id]+Math.round(25+traitsOf(c.id).wallet*90)); }
+  const f=(n.flow||[]).slice(); if(n.startN==null)f.unshift('Not enough people showed up to deal a hand.'); if(n.home&&n.home.length)f.push(`Called it a night: ${n.home.join(', ')}.`); if(n.noShow&&n.noShow.length)f.push(`${n.noShow.join(' and ')} bailed by text the night of.`); if(n.listPeak)f.splice(1,0,`${n.listPeak} waited on the list for a seat.`); if(n.lateIn&&n.lateIn.length)f.splice(1,0,`Late: ${n.lateIn.join(', ')}.`); if(n.peak>(n.startN||0))f.splice(1,0,`It got up to ${n.peak}-handed.`);
+  if(n.rebuys)f.push(`${n.rebuys} rebuy${n.rebuys>1?'s':''} on the night.`); return f.slice(0,9).join(' '); }
+
+window.HG={unlocked,flowSettle,startGame,dealNow,puncOf,rhythmOf,brOf,histOf,attendBias,FLOW,hostAway,stayFor,setSpeed,setWatch,lastCall,CHORES,NIGHT,playHand,get player(){return player;},openCrew,landlordVisit,velvetOffer,velvetRake,velvetCaught,velvetOut,referralOffer,leakAfter,loyOf,loyal,traitsOf,GUESTS,deliver,openSheet,nameClub,openBackup,openRestore,endNight,nightBreak,guestLeaves,askCredit,openPlanner,payBills,rivalEvent,openDealer,dealerOffer,upgradePath,canSwap,openUpgrade,ruleFloor,get floor(){return night&&night.floor;},get prep(){return prep;},startNight,iso,playerPos(){return player.x.toFixed(1)+','+player.y.toFixed(1);},view,zoomStep,setRot,get rot(){return VR;},order(){return drawOrder.map(o=>o.it?(o.it.id||o.it.fix)+'['+[o.x0,o.y0,o.x1,o.y1]+']':'p').join(' ');},get state(){return state;},get night(){return night;},CATALOG,summary,refresh,start,hostNight,place(id,x,y,rot){hold={id,rot:rot||0,isNew:true};const p=iso(x+CATALOG[id].w/2,y+(CATALOG[id].d||1)/2,0);mouse.sx=p.x;mouse.sy=p.y;mouse.x=x+CATALOG[id].w/2;mouse.y=y+(CATALOG[id].d||1)/2;if(CATALOG[id].wall){mouse.sx=CAM.ox+(x+CATALOG[id].w/2)*16;}const ok=tryPlace();hold=null;return ok;},topper(){hold={id:'topper',rot:0,isNew:true};mouse.x=3;mouse.y=6;hover=null;const ok=tryPlace();hold=null;return ok;},buy,reset:newGame,newGameAsk};
 requestAnimationFrame(tick);
 
 // ===================== run log (2026-12-14, owner) =====================
