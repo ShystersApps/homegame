@@ -2116,6 +2116,7 @@ const LATE_WHY=['the train sat in a tunnel for twenty minutes','had to put the k
 function arrivalFor(id){ const p=puncOf(id), G=GUESTS[id], u=Math.random(); let t, why=null;
   if(p>=.72)t=-.5+Math.random()*.4; else if(p>=.4)t=-.2+Math.random()*.35; else if(p>=.22)t=.1+Math.random()*.45; else t=.35+Math.random()*.8;
   if(u<.1){ t=Math.max(t,0)+.4+Math.random()*.9; why=pick(LATE_WHY); } else if(p<.4&&u<.2){ t=-.1+Math.random()*.15; why='ontime'; } // sometimes things happen, both ways
+  if(!state.legacy&&state.hosted<3)return {t:Math.max(FLOW.DOORS+.03,Math.min(t,.3)), why:null, noshow:false}; // the first nights are friends who show up
   return {t:Math.max(FLOW.DOORS+.03,t), why, noshow:G.rel<.45&&Math.random()<.07}; }
 // Things to do while you wait on the late ones. Early birds who have something to do don't mind the wait as much.
 const WAIT_FUN={ dartboard:{v:1,name:'on the dartboard',lines:['180! ...okay, 18','who moved the line?','closest to the bull deals first']},
