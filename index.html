@@ -2455,7 +2455,7 @@ function openChipColors(){ $('menu').hidden=true; const pal=['#ffd166','#ff4f8b'
 // ---- 6. the family loan and the setbacks deck ----
 function loanBlock(){ const o=state.owed; if(!o||o.bal<=0)return ''; const pays=[100,500].filter(a=>a<o.bal);
   return `<div class="q" style="text-align:center">Family loan: you owe ${o.from} <b>${money$(o.bal)}</b> at ${Math.round(o.rate*100)}% a month${state.month<o.grace?' (no interest yet)':''}. Under ${money$(CREW.MOVE_GATE)}, a bigger room opens up (coming in a later build).<br><span class="opts" style="display:inline-flex;gap:6px;margin-top:6px">${pays.map(a=>`<button data-pay="${a}" ${state.money<a?'disabled':''}>Pay $${a}</button>`).join('')}<button data-pay="all" ${state.money<o.bal?'disabled':''}>Pay it all (${money$(o.bal)})</button></span></div>`; }
-function loanBind(again){ $('mbox').querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{ const o=state.owed, a=b.dataset.pay==='all'?o.bal:Math.min(+b.dataset.pay,o.bal); if(state.money<a){SFX.err();return;}
+function loanBind(again,root){ (root||$('mbox')).querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{ const o=state.owed, a=b.dataset.pay==='all'?o.bal:Math.min(+b.dataset.pay,o.bal); if(state.money<a){SFX.err();return;}
   addMoney(-a); o.bal-=a; o.paid+=a; o.lastPay=state.month; SFX.coin(); if(o.bal<=0){ o.bal=0; state.rep+=.25; toast(`Paid off. ${o.from} cried a little on the phone.`,3600); } else toast(`Sent ${o.from} $${a}. You owe ${money$(o.bal)}.`); save(); refresh(); again(); }); }
 function payCost(amt,text,lines){ if(state.money>=amt){ addMoney(-amt); lines.push(text); }
   else if(state.owed){ state.owed.bal+=amt; lines.push(text+` You were short, so ${state.owed.from} covered it. It is on the loan now.`); }
@@ -2551,6 +2551,95 @@ window.openCrew=(f=>function(){ const r=f.apply(this,arguments); try{ if($('moda
     if(head){ const d=document.createElement('div'); d.className='q'; d.style.textAlign='center'; d.innerHTML=`Legends in your crew: <b style="color:${TIERS.blue.col}">${cnt('blue')} blue</b> · <b style="color:${TIERS.yellow.col}">${cnt('yellow')} yellow</b> · <span style="color:${TIERS.orange.col}">orange legends only play in a bigger room</span>${state.staff?` · working your game: ${state.staff.name}`:''}`; head.after(d); } }catch(e){ console.error(e); } return r; })(openCrew);
 $('bCrew').onclick=window.openCrew;
 HG.crew={LEGENDS,LEG,PAIRS,STAFF,SETBACKS,SEASON,CREW,mentorPick,legendOffer,staffOffer,crewEndNight,counterfeit};
+// ===================== the phone (2026-12-20, owner: "build a sub menu that will act as the phone") =====================
+// One in-world phone instead of a row of buttons: Messages, Calendar, Crew, Bank, Orders, Listings, Dealer, Settings.
+// The clock, the Week/Crew/Dealer/Sheet buttons and the ☰ menu fold into it so the room gets the screen. Shop and Host stay in the room.
+// It is a first pass at the PC-first layered UI in the design notes; every app here can grow its own deeper screens later.
+const PHONE={open:false,app:null};
+{ const st=document.createElement('style'); st.textContent=`
+#stage.phoneui #clock,#stage.phoneui #bWeek,#stage.phoneui #bMenu,#stage.phoneui #side,#stage.phoneui #menu{display:none!important}
+#bPhone{position:relative;pointer-events:auto;display:flex;align-items:center;gap:6px}
+#bPhone .pt{font-size:12px;color:var(--cream)}#bPhone.late .pt{color:var(--gold)}
+#bPhone .bd,#phone .ic .bd{position:absolute;top:-6px;right:-6px;background:var(--pink);color:#fff;border-radius:9px;font-size:10px;min-width:17px;height:17px;line-height:17px;text-align:center;padding:0 4px;box-shadow:0 0 6px #ff4f8b}
+#bPhone.buzz{animation:buzz .5s ease-in-out 2}
+@keyframes buzz{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){#bPhone.buzz{animation:none}}
+#phone{position:absolute;right:16px;top:62px;width:300px;height:min(560px,calc(100% - 80px));z-index:7;background:#0d0914;border:3px solid #3a2c5e;border-radius:30px;box-shadow:0 10px 40px #000a,0 0 0 2px #140e1e inset;display:flex;flex-direction:column;overflow:hidden;transition:transform .22s ease,opacity .22s ease}
+#phone[hidden]{display:flex!important;transform:translateY(30px);opacity:0;pointer-events:none}
+#phone .sb{display:flex;justify-content:space-between;align-items:center;padding:9px 18px 4px;font-size:11px;color:var(--cream)}
+#phone .sb i{width:60px;height:14px;background:#000;border-radius:0 0 10px 10px;position:absolute;left:50%;top:0;transform:translateX(-50%)}
+#phone .scr{flex:1;overflow:auto;padding:6px 14px 10px;background:linear-gradient(#22183a,#120c20)}
+#phone .hb{height:30px;display:flex;align-items:center;justify-content:center;background:#0d0914}
+#phone .hb button{width:90px;height:7px;padding:0;border-radius:5px;background:#6a5a8e;border:0;box-shadow:none}
+#phone .lock{text-align:center;margin:10px 0 14px}#phone .lock b{display:block;font-size:34px;color:#fff;letter-spacing:1px}#phone .lock small{color:var(--dim);font-size:12px}
+#phone .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}
+#phone .ic{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;box-shadow:none;padding:2px;font-size:11px;color:var(--cream)}
+#phone .ic span{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 3px 0 #0006}
+#phone .ic.off{opacity:.4}
+#phone h3{margin:2px 0 8px;font-size:15px;color:var(--gold);display:flex;align-items:center;gap:8px}#phone h3 button{font-size:11px;padding:2px 8px;box-shadow:none}
+#phone .msg{background:#2a2042;border-radius:12px 12px 12px 3px;padding:6px 9px;margin:0 0 7px;font-size:12px;line-height:1.4}#phone .msg b{color:var(--cyan);font-size:11px}#phone .msg small{float:right;color:var(--dim);font-size:10px}#phone .msg.new{border-left:3px solid var(--pink)}
+#phone .row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed #ffffff18}#phone .row b{color:#fff}
+#phone p{font-size:12px;color:var(--dim);line-height:1.45;margin:6px 0}
+#phone .acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#phone .acts button{font-size:12px;padding:5px 9px;box-shadow:none}
+#phone .set button{display:block;width:100%;text-align:left;margin:0 0 6px;font-size:13px;box-shadow:none}
+#stage.cmp #phone{top:8px;height:calc(100% - 16px);right:auto;left:50%;transform:translateX(-50%)}
+#stage.cmp #phone[hidden]{transform:translate(-50%,30px)}
+`; document.head.appendChild(st); }
+{ const b=document.createElement('button'); b.id='bPhone'; b.title='Your phone: messages, calendar, crew, bank, orders, settings (C)'; b.innerHTML='📱 <span class="pt">Phone</span><span class="bd" hidden></span>'; $('top').insertBefore(b,$('bHost'));
+  const p=document.createElement('div'); p.id='phone'; p.hidden=true; p.innerHTML='<div class="sb"><b id="phT"></b><i></i><span id="phS"></span></div><div class="scr" id="phScr"></div><div class="hb"><button id="phHome" title="Home" aria-label="Home"></button></div>'; $('stage').appendChild(p);
+  $('stage').classList.add('phoneui'); b.onclick=()=>{ initAudio(); togglePhone(); }; $('phHome').onclick=()=>{ PHONE.open&&PHONE.app?phoneApp(null):togglePhone(false); }; }
+const MSG_MAX=80;
+function msgFrom(t){ if(/Aunt Ro|Family loan/.test(t))return 'Aunt Ro'; if(/First of the month|landlord|Rent /i.test(t))return 'Landlord';
+  if(/insurance|power company|exterminator|dentist|ticket|wedding|repair|fridge quit|TV died|chair leg|Roaches|Counting down the chips|deck|cards is finished/i.test(t))return 'Notes to self';
+  const c=CAST.filter(c=>t.startsWith(c.name+' ')||t.startsWith(c.name+',')||t.startsWith(c.name+"'")).sort((a,b)=>b.name.length-a.name.length)[0]; if(c)return c.name;
+  if(state.staff&&t.startsWith(state.staff.name))return state.staff.name; return 'Game group chat'; }
+function textMe(from,t){ const m=state.msgs=state.msgs||[]; m.unshift({f:from,t,d:state.day,r:0}); if(m.length>MSG_MAX)m.length=MSG_MAX; phoneBadge(true); }
+function unread(){ return (state.msgs||[]).filter(m=>!m.r).length; }
+function phoneBadge(buzz){ const n=unread(), bd=$('bPhone').querySelector('.bd'); bd.hidden=!n; bd.textContent=n>9?'9+':n; if(buzz&&n){ const b=$('bPhone'); b.classList.remove('buzz'); void b.offsetWidth; b.classList.add('buzz'); } }
+const dayTag=d=>`${DAYS[d%7]} · wk ${Math.floor(d/7)+1}`;
+function phoneTick(){ const t=$('clkT')?$('clkT').textContent:''; $('bPhone').querySelector('.pt').textContent=night?fmtTod(TOD_GAME+flowClock(night)*60):t||'Phone'; $('bPhone').classList.toggle('late',$('clock').classList.contains('late'));
+  if(PHONE.open){ $('phT').textContent=$('bPhone').querySelector('.pt').textContent; $('phS').textContent='$'+Math.round(state.money).toLocaleString('en-US'); } }
+setInterval(()=>{ try{ if(started)phoneTick(); }catch(e){} },500);
+function togglePhone(on){ on=on==null?!PHONE.open:on; if(on&&(hold||!$('modal').hidden))return; PHONE.open=on; $('phone').hidden=!on; if(on){ openShop(false); SFX.pick(); phoneApp(null); phoneTick(); } }
+const APPS=[
+  {k:'msg',name:'Messages',ic:'💬',col:'#2f9a6a'},
+  {k:'cal',name:'Calendar',ic:'📅',col:'#d23a44',go:()=>{ if(night||prep)return 'Not while a game is on.'; openPlanner(); }},
+  {k:'crew',name:'Crew',ic:'👥',col:'#3f7fd0',go:()=>{ if(night||prep)return 'Not while a game is on.'; openCrew(); }},
+  {k:'bank',name:'Bank',ic:'🏦',col:'#c99a2a'},
+  {k:'ord',name:'Orders',ic:'📦',col:'#8a5a3c'},
+  {k:'list',name:'Listings',ic:'🏠',col:'#6a3fb0'},
+  {k:'deal',name:'Dealer',ic:'🃏',col:'#22202a',on:()=>!!state.dealer,go:()=>{ if(night)return 'Your dealer is busy.'; openDealer(); }},
+  {k:'sheet',name:'The sheet',ic:'📒',col:'#7a1f33',on:()=>Object.keys(state.debt||{}).length>0,go:()=>{ if(night)return 'Settle up after the game.'; openSheet(); }},
+  {k:'set',name:'Settings',ic:'⚙️',col:'#5a5a64'},
+];
+function phoneApp(k){ PHONE.app=k; const s=$('phScr'), A=APPS.find(a=>a.k===k);
+  if(!k){ const owed=state.owed&&state.owed.bal>0;
+    s.innerHTML=`<div class="lock"><b>${$('bPhone').querySelector('.pt').textContent}</b><small>${dayTag(state.day)} · ${seasonName(Math.floor(state.day/7))}</small><br><small>${state.club||'Apt 3B'} · $${Math.round(state.money).toLocaleString('en-US')}${owed?' · owe '+money$(state.owed.bal):''}</small></div>
+      <div class="grid">${APPS.filter(a=>!a.on||a.on()).map(a=>`<button class="ic" data-app="${a.k}"><span style="background:${a.col}">${a.ic}</span>${a.name}${a.k==='msg'&&unread()?`<i class="bd">${unread()}</i>`:''}${a.k==='sheet'?`<i class="bd">${Object.keys(state.debt).length}</i>`:''}</button>`).join('')}</div>`;
+    s.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>{ const a=APPS.find(x=>x.k===b.dataset.app); SFX.pick(); if(a.go){ const why=a.go(); if(why){ toast(why); return; } togglePhone(false); return; } phoneApp(a.k); }); return; }
+  const back='<button id="phBack">‹ Back</button>';
+  if(k==='msg'){ const m=state.msgs||[]; s.innerHTML=`<h3>${back} Messages</h3>${m.length?m.map(x=>`<div class="msg${x.r?'':' new'}"><small>${dayTag(x.d)}</small><b>${esc(x.f)}</b><br>${esc(x.t)}</div>`).join(''):'<p>No messages yet. After a game night, people text.</p>'}`; m.forEach(x=>x.r=1); phoneBadge(); save(); }
+  else if(k==='bank'){ const o=state.owed, bills=monthlyBills({cable:state.gear.includes('cable_box')}), due=28-state.day%28, debts=Object.entries(state.debt||{});
+    s.innerHTML=`<h3>${back} Bank</h3><div class="row"><span>Checking</span><b>$${Math.round(state.money).toLocaleString('en-US')}</b></div><div class="row"><span>${bills.map(b=>b.name).join(' + ')} due in ${due}d</span><b>$${bills.reduce((a,b)=>a+b.amount,0)}</b></div>
+      ${o&&o.bal>0?`<div class="row"><span>Owed to ${o.from} (${Math.round(o.rate*100)}%/mo)</span><b style="color:#ffb0b0">${money$(o.bal)}</b></div><div class="acts">${[100,500].filter(a=>a<o.bal).map(a=>`<button data-pay="${a}" ${state.money<a?'disabled':''}>Pay $${a}</button>`).join('')}<button data-pay="all" ${state.money<o.bal?'disabled':''}>Pay it all</button></div><p>Under ${money$(CREW.MOVE_GATE)} owed, the Listings app starts showing real places.</p>`:o?'<div class="row"><span>Family loan</span><b style="color:#7dffb0">paid off</b></div>':''}
+      <div class="row"><span>Owed to you</span><b>${debts.length?'$'+debts.reduce((a,[,d])=>a+d.amt,0):'nobody'}</b></div>${debts.map(([id,d])=>`<div class="row"><span>${esc(nameOf(id))}${d.ghost?' (ghosting)':d.dodging?' (ducking you)':''}</span><span>$${d.amt}</span></div>`).join('')}`;
+    loanBind(()=>phoneApp('bank'),s); }
+  else if(k==='ord'){ const o=state.orders||[]; s.innerHTML=`<h3>${back} Orders</h3>${o.length?o.map(x=>`<div class="row"><span>${esc(CATALOG[x.id].name)}</span><b>${dueWord(x.due)}</b></div>`).join(''):'<p>Nothing on the way. Clay chips, real cards and custom gear are mail order: order ahead so it is here for game night.</p>'}<div class="acts"><button id="phShop" ${night?'disabled':''}>Open the Shop</button></div>`;
+    if($('phShop'))$('phShop').onclick=()=>{ togglePhone(false); openShop(true); }; }
+  else if(k==='list'){ const o=state.owed, gate=!o||o.bal<CREW.MOVE_GATE;
+    s.innerHTML=`<h3>${back} Listings</h3><p>${gate?'You could swing a bigger place now. Real listings, a second table and a bar arrive with The Move, the next big build.':`Every landlord wants to see your finances first. Get what you owe ${o.from} under ${money$(CREW.MOVE_GATE)} (now ${money$(o.bal)}) and the listings open up.`}</p>
+      ${['Basement studio, Bushwick · 2 tables · "no questions"','Old social club, Bensonhurst · bar in back','Loft over a laundromat · freight elevator'].map(x=>`<div class="row" style="opacity:.45"><span>🔒 ${x}</span></div>`).join('')}<p>Bigger rooms also look at your crew: how many blue and yellow legends play at your table.</p>`; }
+  else if(k==='set'){ const it=[['bMusic',null],['bName',null],['bBackup',null],['bRestore',null],['bStats',null],['bChipCol',null],['bFS','Full screen'],['bNew',null]].filter(([id])=>$(id)&&!$(id).hidden);
+    s.innerHTML=`<h3>${back} Settings</h3><div class="set">${it.map(([id,lab])=>`<button data-set="${id}">${lab||$(id).textContent}</button>`).join('')}</div><p>Keys: C phone · B shop · N host · Q rotate · M sound · F full screen</p>`;
+    s.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{ const id=b.dataset.set; if(id!=='bMusic'&&id!=='bStats')togglePhone(false); $(id).click(); if(PHONE.open)phoneApp('set'); }); }
+  if($('phBack'))$('phBack').onclick=()=>{ SFX.rot(); phoneApp(null); }; }
+const esc=window.esc||(s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]));
+addEventListener('keydown',e=>{ if(!started||/INPUT|TEXTAREA/.test(document.activeElement.tagName)||!$('modal').hidden)return; const k=e.key.toLowerCase(); if(k==='c'&&!e.ctrlKey&&!e.metaKey)togglePhone(); else if(k==='escape'&&PHONE.open)togglePhone(false); });
+addEventListener('pointerdown',e=>{ if(PHONE.open&&!e.target.closest('#phone')&&!e.target.closest('#bPhone')&&!e.target.closest('#modal'))togglePhone(false); });
+// every night texts you the news: the recap lines land in Messages, sorted by who they are about
+window.endNight=(f=>function(){ const n=night, r=f.apply(this,arguments); try{ if(n&&!night){ const lines=(n.brought||[]).concat(n.xl||[]); lines.forEach(t=>{ t=String(t).replace(/<[^>]*>/g,''); if(t)textMe(msgFrom(t),t); }); } }catch(e){ console.error(e); } return r; })(endNight);
+window.refresh=(f=>function(){ const r=f.apply(this,arguments); try{ phoneBadge(); if(PHONE.open&&!PHONE.app)phoneApp(null); }catch(e){} return r; })(refresh);
+HG.phone={togglePhone,phoneApp,textMe,msgFrom,APPS};
 const RUNLOG=(()=>{ const URL='https://five-spot.onrender.com/hit', BUILD='2026-12-15', q=[], t0=Date.now(); let errs=0;
   const off=()=>{ try{return localStorage.getItem('homegame.nostats')==='1';}catch(e){return false;} };
   const live=()=>/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname);
