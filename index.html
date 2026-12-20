@@ -359,6 +359,8 @@ const CATALOG = {
   jumbo_deck:{life:1,name:'Jumbo index deck',cat:'gear',price:5,gear:true,deck:true,mult:0.05,index:'jumbo',desc:'Numbers you can read from the hallway.'},
   bridge_deck:{life:1,name:'Bridge-size deck',cat:'gear',price:5,gear:true,deck:true,mult:0.05,size:'bridge',desc:'Narrower cards. Easier to hold, harder to explain.'},
   plastic_deck:{life:6,speed:1,order:2,name:'Plastic cards (2-pack)',cat:'gear',price:25,gear:true,deck:true,mult:0.15,desc:'100% plastic, poker size, two colors. Mail order only: two days to arrive, so order before you need them. Shuffle like butter and last about six nights, barring accidents.'},
+  dice_set:{name:'Dice chips',cat:'starter',price:0,gear:true,mult:0,desc:'The chips from a board game you never finished. Free, and anybody with a craft store could fake them.'},
+  vintage_chips:{cls:3,fun:1,order:5,name:'Vintage casino chips',cat:'gear',price:1200,gear:true,mult:0.3,vintage:true,desc:'A full rack from a card room that closed in the 80s. Inlays, edge spots, a weight you can feel. Collectors notice. Nobody fakes these.'},
   clay_chips:{cls:2,fun:1,order:3,name:'Clay chip set',cat:'gear',price:70,gear:true,mult:0.25,desc:'A real set out of a catalog, three days by mail. The clack is the whole point.'},
   custom_chips:{cls:4,fun:2,order:10,needsName:true,name:'Custom chips',cat:'gear',price:450,gear:true,mult:0.35,desc:'Your club name on every chip, made to order by a manufacturer. Ten days. People do not walk away from a game that has its own chips.'},
   shuffler:{speed:6,name:'Auto-shuffler',cat:'gear',price:120,gear:true,mult:0.15,desc:'Jams one time in ten. Still six more hands an hour than shuffling by hand.'},
@@ -776,7 +778,7 @@ function gearOnTable(c,it,z,cx,cy){
   const G=state.gear; if(!G.length)return;
   const card=(x,y,col)=>{const p=[iso(x,y,z+.6),iso(x+.2,y,z+.6),iso(x+.2,y+.3,z+.6),iso(x,y+.3,z+.6)];poly(c,p,col,'rgba(0,0,0,.5)');};
   if(G.includes('plastic_deck')){card(cx+.15,cy-.45,'#d23a44');card(cx+.42,cy-.42,'#3f7fd0');} else if(G.includes('bodega_deck'))card(cx+.2,cy-.45,'#c9c2b2');
-  if(G.includes('custom_chips'))for(let i=0;i<8;i++)disc(c,cx+.05,cy-.45,z+i*.9+.5,.07,i%2?'#ff4f8b':'#ffd166');
+  if(G.includes('custom_chips'))for(let i=0;i<8;i++)disc(c,cx+.05,cy-.45,z+i*.9+.5,.07,chipCol(i%3));
   if(G.includes('clay_chips')||G.includes('custom_chips')){[[-.55,-.1,'#d23a44',5],[-.42,.02,'#3f7fd0',7],[-.6,.1,'#1b1424',4],[.5,.35,'#f4ead8',6],[.35,.5,'#2f9a6a',3],[-.1,.55,'#d23a44',4]].forEach(([dx,dy,col,n])=>{for(let i=0;i<n;i++)disc(c,cx+dx,cy+dy,z+i*.9+.5,.065,i%2?shade(col,.8):col);});}
   if(G.includes('plastic_chips')&&!G.includes('clay_chips')&&!G.includes('custom_chips')){[[-.5,-.05,'#e04848',4],[-.38,.1,'#3f7fd0',5],[.45,.4,'#2f9a6a',3]].forEach(([dx,dy,col,n])=>{for(let i=0;i<n;i++)disc(c,cx+dx,cy+dy,z+i*.7+.5,.06,i%2?shade(col,.85):col);});}
   if(G.includes('shuffler')){box(c,cx-.75,cy-.6,z,.3,.24,5,'#3a3a44');}
@@ -845,7 +847,7 @@ const GATE={};
  [2,'foldup_poker diner lava_lamp mini_fridge rolling_cart cable_box ficus rug_nice rug_shag rug_felt rug_round rug_kilim bookshelf velvet_couch popcorn neon_spade bar_cart beer_mirror record_wall trophy_shelf'],
  [3,'poker_table shuffler flat_tv turntable neon_ace leather_couch aquarium gamer rug_big arcade'],
  [4,'chargers rail_neon custom_felt jukebox chesterfield custom_chips']].forEach(([n,ids])=>ids.split(' ').forEach(id=>GATE[id]=n));
-GATE.kitchen_table=99; GATE.hoop=0;
+GATE.kitchen_table=99; GATE.hoop=0; GATE.vintage_chips=3; GATE.dice_set=99;
 // Early-game cash bumps (owner, 2026-12-14): the start is tight on purpose, and a couple of small windfalls nudge you past the first walls.
 const WINDFALLS=[
   {id:'rebate',after:3,amt:110,text:'A rebate check you completely forgot about showed up in the mail.'},
@@ -1175,15 +1177,15 @@ function openPlanner(){ const week=Math.floor(state.day/7), today=state.day%7; i
   const pl=state.plan, pickd=new Set(pl.host||[]), locked=!!pl.host;
   const render=()=>{ const cnt=pickd.size+pl.done.filter(d=>!pickd.has(d)).length, bo=burnout(cnt);
     $('mbox').className='box wide';
-    $('mbox').innerHTML=`<h2 class="disp">WEEK ${week+1}</h2><div class="q" style="text-align:center">Pick the nights you run. Rent ($${RENT}${state.gear.includes('cable_box')?' plus $'+CABLE_BILL+' cable':''}) is due in ${28-state.day%28} days.</div>
+    $('mbox').innerHTML=`<h2 class="disp">WEEK ${week+1} · ${seasonName(week)}</h2><div class="q" style="text-align:center">Pick the nights you run. Rent ($${RENT}${state.gear.includes('cable_box')?' plus $'+CABLE_BILL+' cable':''}) is due in ${28-state.day%28} days.</div>
       <div class="opts" style="justify-content:center;margin:12px 0">${pl.days.map((d,i)=>{const past=i<today||pl.done.includes(i), on=pickd.has(i), tags=[]; if(d.tag)tags.push(d.tag); if(i===4||i===5)tags.push('weekend crowd'); if(i===0)tags.push('slow night'); if(d.game)tags.push('game on TV'); if(d.ppv)tags.push('fight night (pay-per-view)');
         return `<button class="opt${on?' on':''}" data-day="${i}" ${past?'disabled':''} style="width:108px;text-align:center;min-height:96px;${past?'opacity:.4':''}"><b>${on?'✓ ':''}${d.name}</b><small>${pl.done.includes(i)?'played':past?'gone':tags.join(', ')||'nothing special'}</small><small style="color:${d.turnout>0?'#7dffb0':d.turnout<0?'#ff7a7a':'var(--dim)'}">${d.turnout>0?'+'+d.turnout+' players':d.turnout<0?d.turnout+' players':''}</small></button>`;}).join('')}</div>
       <div class="q" style="text-align:center">${cnt} night${cnt===1?'':'s'} this week.${bo?` That is a lot: ${bo} fewer player${bo>1?'s':''} will make it each night.`:' Up to 3 a week and nobody burns out.'}</div>
-      <div style="text-align:center;margin-top:10px"><button class="big" id="bLock" data-enter>${pickd.size?'Lock it in':'Take the week off'}</button> <button id="bNope">${locked?'Never mind':'Back'}</button></div>`;
+      ${loanBlock()}<div style="text-align:center;margin-top:10px"><button class="big" id="bLock" data-enter>${pickd.size?'Lock it in':'Take the week off'}</button> <button id="bNope">${locked?'Never mind':'Back'}</button></div>`;
     $('mbox').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const i=+b.dataset.day;pickd.has(i)?pickd.delete(i):pickd.add(i);SFX.rot();render();});
     const close=()=>{$('modal').hidden=true;$('mbox').className='box';refresh();};
     $('bLock').onclick=()=>{ pl.host=[...pickd].sort(); SFX.pick(); close(); if(!pl.host.length){ state.day=(week+1)*7; state.plan=null; const b=payBills(); toast(b.length?b.join(' '):'A quiet week. On to the next one.',4200); refresh(); } else toast('Week set. Hit Host game night when you are ready.'); save(); };
-    if($('bNope'))$('bNope').onclick=close; };
+    if($('bNope'))$('bNope').onclick=close; loanBind(render); };
   render(); SFX.pick(); $('modal').hidden=false; }
 // Returns today's calendar entry if tonight is a game night, moving the clock forward to the next planned night. Opens the planner and returns null if there is nothing planned.
 function nextGameDay(){ const week=Math.floor(state.day/7); if(!state.plan||state.plan.week!==week||!state.plan.host){openPlanner();return null;}
@@ -1418,7 +1420,7 @@ function endNight(){ const n=night,r=n.res,s=n.s; night=null; bubbles.length=0; 
   $('mbox').innerHTML=`<h2 class="disp">${n.cal?n.cal.name.toUpperCase()+' NIGHT':'NIGHT '+(state.night-1)} RECAP</h2><div class="q" style="text-align:center">Vibe ${r.vibe}: “${VIBE_TIERS[vibeTier(r.vibe)][1]}”</div>
     <table><tr><td>${n.guests.length} players, ${STAKES[n.info.stakes].name}${n.info.bomb?' with bomb pots':''}, ${fmtTod(TOD_GAME+n.off*60)} to ${fmtTod(TOD_GAME+(n.off+n.gt)*60)}</td><td></td></tr><tr><td>${n.info.sim.hands} hands at ${n.info.hph} an hour${n.dealer?', dealt by '+n.dealer.name:''}</td><td></td></tr><tr><td>Average pot $${n.info.sim.avgPot} · ${n.info.sim.capped} pots hit the $${n.info.cap} cap</td><td></td></tr><tr><td>Rake (${Math.round(n.pct*1000)/10}% up to $${n.info.cap})</td><td>+$${r.rake}</td></tr><tr><td>Tips</td><td>+$${tips}</td></tr><tr><td>Food and drinks (paid up front)</td><td>-$${n.cost}</td></tr><tr class="tot"><td>Take-home</td><td>$${total-n.cost}</td></tr></table>
     <div class="q">${lenLine}</div>${n.flowLine?`<div class="q">How it went: ${n.flowLine}</div>`:''}${why.head}<h4>HOW THEY FELT</h4>${rows}${why.fix}
-    ${q.slice(0,4).map(x=>`<div class="q">${x}</div>`).join('')}<div style="text-align:center;margin-top:10px"><button class="big" id="bNext" data-enter>Sweet. Next night ▸</button></div>`;
+    ${q.slice(0,4).map(x=>`<div class="q">${x}</div>`).join('')}${n.xl&&n.xl.length?'<h4>AROUND THE TABLE</h4>'+n.xl.map(x=>`<div class="q">${x}</div>`).join(''):''}<div style="text-align:center;margin-top:10px"><button class="big" id="bNext" data-enter>Sweet. Next night ▸</button></div>`;
   $('modal').hidden=false; $('bNext').onclick=()=>{$('modal').hidden=true;$('mbox').className='box';refresh(); if(n.rival)rivalEvent(); else if(n.post)n.post(); else if(n.offer)dealerOffer(n.offer);}; refresh(); }
 
 // ===================== render =====================
@@ -1523,13 +1525,14 @@ function render(dt){ timeNow=performance.now(); const bg=bgs[VR]||(bgs[VR]=build
   const bp=iso(2.4,3.6,62);R(g,bp.x-.4,bp.y-34,.8,34,'#15101c');g.fillStyle='#fff3c4';g.beginPath();g.arc(bp.x,bp.y+2,2.2,0,7);g.fill();
   for(const it of state.items){ if(CATALOG[it.id].wall&&!(hold&&hold.item===it))wallItem(g,it); }
   for(const it of state.items){ if(CATALOG[it.id].rug&&!(hold&&hold.item===it))drawItem(g,it); }
+  crewFloor(g);
   // hover footprint
   const hl=sel||hover; if(hl&&!hold&&!(hl.id&&(CATALOG[hl.id].wall))){const dm=dims(hl);poly(g,[iso(hl.x,hl.y),iso(hl.x+dm.w,hl.y),iso(hl.x+dm.w,hl.y+dm.d),iso(hl.x,hl.y+dm.d)],'rgba(255,209,102,.28)','rgba(255,209,102,.9)');}
   // sortable things
   const list=[]; const sitters=new Map(); if(night)night.guests.forEach(q=>{if(q.sat)sitters.set(q.chair,q);});
   for(const it of solidItems()){ if(hold&&hold.item===it)continue; const dm=dims(it); list.push({x0:it.x,y0:it.y,x1:it.x+dm.w,y1:it.y+dm.d,z0:0,z1:60,it}); }
   const person=(L,o)=>list.push({x0:o.x-.22,y0:o.y-.22,x1:o.x+.22,y1:o.y+.22,z0:0,z1:30,L,o});
-  person(ME,player); if(night)night.guests.forEach(q=>{if(!q.sat&&q.alpha>0)person(q.L,q);}); if(night&&night.dealerAct&&night.phase!=='leave')person(night.dealerAct.L,night.dealerAct);
+  person(ME,player); if(night)night.guests.forEach(q=>{if(!q.sat&&q.alpha>0)person(q.L,q);}); if(night&&night.dealerAct&&night.phase!=='leave')person(night.dealerAct.L,night.dealerAct); if(night&&night.staffQ&&night.phase!=='leave')person(night.staffQ.L,night.staffQ);
   for(const r of roaches)list.push({x0:r.x-.1,y0:r.y-.1,x1:r.x+.1,y1:r.y+.1,z0:0,z1:2,roach:r});
   drawOrder=topo(list);
   for(const o of drawOrder){ if(o.it){ const it=o.it, s=sitters.get(it); if(s&&night&&night.phase==='leave')g.globalAlpha=1; drawItem(g,it,false,s&&(night.phase!=='leave'||s.alpha>.3)?s:null); const dm=dims(it); o.hit=hull(it.x,it.y,dm.w,dm.d,it.fix==='fridge'?58:it.fix?40:CATALOG[it.id].table?26:CATALOG[it.id].seat?28:30); }
@@ -1574,7 +1577,7 @@ function render(dt){ timeNow=performance.now(); const bg=bgs[VR]||(bgs[VR]=build
     ctx.fillStyle='#f4ead8';ctx.strokeStyle='#1b1424';ctx.lineWidth=.8;ctx.beginPath();ctx.roundRect(x-w/2,y-6,w,12,4);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(p.x-2,y+6);ctx.lineTo(p.x,y+9);ctx.lineTo(p.x+2,y+6);ctx.fill();ctx.fillStyle='#1b1424';ctx.fillText(b.text,x,y+.4,w-6);ctx.globalAlpha=1; }
   // board cards during hands
   if(night&&night.board&&night.boardT>0){ const dm=dims(night.s.table), p=iso(night.s.table.x+dm.w/2,night.s.table.y+dm.d/2,92); ctx.globalAlpha=Math.min(1,night.boardT*3); night.board.forEach((cd,i)=>{ const x=p.x-31+i*13, y=p.y-8-Math.max(0,(night.boardT-1.5)*30-i*2); ctx.fillStyle='#f4ead8';ctx.strokeStyle='#1b1424';ctx.lineWidth=.7;ctx.beginPath();ctx.roundRect(x,y,11,15,1.6);ctx.fill();ctx.stroke(); ctx.fillStyle=(cd.s===1||cd.s===2)?'#d23a44':'#1b1424'; ctx.font=font(6.5);ctx.fillText(RL(cd.r),x+5.5,y+5); ctx.font='6px serif';ctx.fillText(SUITS[cd.s],x+5.5,y+11); }); ctx.globalAlpha=1; }
-  leakDraw(ctx); choreMarks(ctx,font);
+  leakDraw(ctx); crewLabels(ctx,font); choreMarks(ctx,font);
   // floaters
   for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.t+=dt;if(f.t>1.5){floaters.splice(i,1);continue;} const k=f.t/1.5, sc=1+Math.max(0,.25-f.t)*2.4; ctx.globalAlpha=Math.min(1,(1-k)*2.2); ctx.font=`${9*sc/Math.sqrt(view.z)}px 'Bungee',Impact,sans-serif`; ctx.lineWidth=2;ctx.strokeStyle='#140e1e';ctx.strokeText(f.text,f.x,f.y-k*22);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y-k*22);ctx.globalAlpha=1;}
   // interaction prompt
@@ -1794,7 +1797,7 @@ function choreTick(n,dh){ const c=n.ch, act=nightIn(n).filter(q=>q.sat||q.trip),
     if(c.loud&&q.G.music!=='headphones'&&!(q.G.music&&q.G.music.love===n.music))hit(q,-4,'loud','the music got way too loud'); }
   if(c.loud){ c.loudT+=dh; if(c.loudT>1.1&&!c.banged){ c.banged=true; state.heat=(state.heat||0)+.5; SFX.err(); toast('The downstairs neighbor is banging on the ceiling. Turn the music down!',3600); n.quotes.push('The downstairs neighbor banged on the ceiling about the music. That is heat.'); } }
   // first time a chore turns bad: say so, and drop out of fast-forward
-  for(const key in CHORES){ const ch=CHORES[key]; if(key==='deal'||!ch.on(n))continue; const bad=ch.lvl(n)>=ch.bad; if(bad&&!c['a_'+key]){ c['a_'+key]=true; SFX.err(); toast({bath:'The bathroom is getting ugly.',empties:'Empties are piling up on the table.',snacks:'The food is gone.',drinks:'The drinks ran dry.',radio:'Somebody cranked the music way up.'}[key],2600); if(n.speed>2)setSpeed(1,true); } else if(!bad)c['a_'+key]=false; } }
+  for(const key in CHORES){ const ch=CHORES[key]; if(key==='deal'||!ch.on(n))continue; const bad=ch.lvl(n)>=ch.bad; if(bad&&!c['a_'+key]){ c['a_'+key]=true; SFX.err(); toast({bath:'The bathroom is getting ugly.',empties:'The mess is piling up. Cans, cups, all of it.',snacks:'The food is gone.',drinks:'The drinks ran dry.',radio:'Somebody cranked the music way up.'}[key],2600); if(n.speed>2)setSpeed(1,true); } else if(!bad)c['a_'+key]=false; } }
 function stayFor(q){ return Math.max(1,2.6+q.m/100*4.2+q.stam+(q.ext||0)); }
 function guestLeaves(n,q,line){ const sx=q.sat&&q.chair?q.chair.x+.5:q.x, sy=q.sat&&q.chair?q.chair.y+.5:q.y; q.out=true; q.gone=true; q.sat=false; q.trip=null; q.go=null; q.leftAt=n.gt; q.leaving=true; q.walk=0; q.path=bfs(sx,sy,11,0,true)||[[11.5,.5]]; q.path.shift();
   say(q,line||pick(n.gt>=5?["I have work in four hours","my wife is going to kill me","that's it, I'm cooked","great game. I can't feel my legs"]:["that's it for me","I'm out, good game","gotta run, deal me out","early day tomorrow"]),2200);
@@ -1821,7 +1824,7 @@ function dealVisible(n){ const act=nightSeated(n); if(act.length<2){n.handT=1;re
   const h=playHand(act,Math.random), dur=n.watch?NIGHT.WATCH_SEC:NIGHT.HAND_SEC; n.hand=h; n.handAct=act; n.handClock=0; n.handDur=dur; n.peekStage=-1;
   n.board=h.board.slice(0,Math.max(3,h.lastK)); n.boardT=n.watch?0:1.7; n.hands++; n.handT=dur; SFX.card(); setTimeout(()=>SFX.card(),90); setTimeout(()=>SFX.chips(),500);
   const per=n.info.hph*dur/NIGHT.SEC_PER_HOUR, hands=Math.max(1,Math.floor(per)+(Math.random()<per%1?1:0)), late=1+Math.min(.5,Math.max(0,n.gt-3)*.07);
-  const scale=STAKES[n.info.stakes].scale*NIGHT.POT*(.6+act.length*.08)*late*(n.info.deep?1.3:1), splash=act.reduce((a,q)=>a+q.G.splash,0)/act.length;
+  const scale=STAKES[n.info.stakes].scale*NIGHT.POT*(.6+act.length*.08)*late*(n.info.deep?1.3:1), splash=Math.min(1.4,act.reduce((a,q)=>a+q.G.splash+(q.loose||0),0)/act.length);
   const ex=simulateRake({hands,splash,pct:n.pct,cap:n.info.cap,scale,bomb:false},Math.random); let rake=ex.rake;
   n.bombC=(n.bombC||0)+hands; const bomb=n.info.bomb&&n.bombC>=10; if(bomb){ n.bombC-=10; const bp=ex.avgPot*3; rake+=Math.max(0,Math.round(Math.min(bp*n.pct,n.info.cap)-Math.min(ex.avgPot*n.pct,n.info.cap))); if(Math.min(bp*n.pct,n.info.cap)>=n.info.cap)ex.capped++; }
   const share=Math.round(rake*(state.rakeCut>0?.8:1)), sim=n.info.sim; n.res.rake+=share; sim.hands+=ex.hands; sim.capped+=ex.capped; sim.raked+=ex.raked; sim.pots+=ex.avgPot*ex.hands*(bomb?1.2:1); n.pot=Math.round(ex.avgPot*(bomb?3:1+Math.random()));
@@ -2277,6 +2280,277 @@ requestAnimationFrame(tick);
 // Anonymous play log so we can review real runs before each rebuild: what people bought, how nights went, what they chose, where they quit.
 // Same anonymous id as the visit beacon. Batched: one post after each night, every few minutes if anything is waiting, and on close.
 // Players can switch it off in the ☰ menu. Nothing is sent from a local file.
+// ===================== crew build (2026-12-20, owner picked "Full crew build") =====================
+// Legends with player cards and pairings, a mentor at the start, drinkers and the frat pack, the floor mess and a tips-only waitress,
+// a chip ladder with counterfeit nights, the family loan and a setbacks deck, and a calendar year with announced quit times.
+// Every number in CREW is Claude's placeholder until the owner gives real ones. Every legend name here is invented.
+const CREW={ LEG_FIRST:3, LEG_GAP:[3,5], YELLOW_REP:7, PAIR_DT:.25,
+  LOAN:6000, LOAN_RATE:.02, LOAN_GRACE:2, MOVE_GATE:1500, LOAN_FROM:'Aunt Ro',
+  STAFF_AFTER:7, STAFF_MIN:40, STAFF_K:{friendly:.4,low:1,mid:1.5},
+  FAKE_P:.06, FAKE_GAP:6, FAKE_RISK:{dice_set:.9,plastic_chips:.6,clay_chips:.25,vintage_chips:.05,custom_chips:0},
+  SET_AFTER:4, SET_P:.10, SET_GAP:3, ANN_P:.25 };
+const CB={end:null};
+function crewState(){ const c=state.cb=state.cb||{}; c.legSkip=c.legSkip||{}; c.sbUsed=c.sbUsed||[]; return c; }
+const money$=v=>'$'+Math.round(v).toLocaleString('en-US');
+// ---- 1. legends: fixed characters with a tier, quirks and a signature line ----
+const TIERS={white:{name:'Regular',col:'#f4ead8'},blue:{name:'Known face',col:'#5fa8ff'},yellow:{name:'Local legend',col:'#ffd166'},orange:{name:'Big-room legend',col:'#ff9a3c'}};
+const QUIRK={maniac:'Maniac',comedian:'Comedian',troll:'Troll',complainer:'Complainer',troublemaker:'Troublemaker',steady:'Old school'};
+// [id, name, 'legend', [wallet,rules,reliability,temper,social], wants, look, blurb, tip, {tier, q:quirks, line, frat, booze, mentor}]
+const LEGENDS=[
+  ['smokey','Smokey Jo','legend',[.9,.15,.3,.75,.85],{drink:'beer'},{skin:'#d09a70',hair:'#8e8a86',style:'slick',stache:true,shirt:'#7a2a2a',shirt2:'#5a1f1f',pants:'#22202a',shoe:'#2a1c14'},'taught you the game in the back of a laundromat, still owes half the block',null,{tier:'blue',q:['maniac'],booze:'drunk',line:'"Any two cards, kid. Any two."',mentor:'degen'}],
+  ['hal','Uncle Hal','legend',[.35,.9,.95,.15,.45],{drink:'soda',likes:{colors:2}},{skin:'#f0c8a8',hair:'#c9c9d2',style:'short',shirt:'#3a5a3a',shirt2:'#2a422a',pants:'#5a5040',shoe:'#2a1c14'},'ran a kitchen-table game for thirty years and never once shorted a pot',null,{tier:'blue',q:['steady'],line:'"Count it twice, deal it once."',mentor:'straight'}],
+  ['biglou','Big Lou','legend',[1,.3,.75,.4,.95],{drink:'any',fan:true},{skin:'#e0a880',hair:'#2a1a12',style:'bald',chain:true,shirt:'#f4ead8',shirt2:'#cfc6b6',pants:'#3a3a44',shoe:'#22202a'},'owns two car washes and a boat he never takes out',null,{tier:'blue',q:['comedian'],line:'"Who wants to flip for the check?"',mentor:'whale'}],
+  ['vic','Slick Vic','legend',[.6,.4,.4,.5,.7],{drink:'beer',music:{love:'oldies'}},{skin:'#c98d68',hair:'#1b1424',style:'slick',shades:true,shirt:'#22202a',shirt2:'#3a3a44',pants:'#22202a',shoe:'#8a5a3c'},'ran games in three boroughs and got out of all of them clean, mostly',null,{tier:'blue',q:['troublemaker'],line:'"The rake is more of a suggestion."',mentor:'hustle'}],
+  ['rooster','Rooster','legend',[.95,.15,.55,.7,.8],{drink:'beer',fan:true},{skin:'#f0c39a',hair:'#d23a44',style:'spiky',acc:'#d23a44',shirt:'#ffd166',shirt2:'#c99a2a',pants:'#3a4a7a',shoe:'#f4ead8'},'raises every pot like the chips are on fire',null,{tier:'blue',q:['maniac'],frat:true,line:'"I did not come here to fold."'}],
+  ['lulu','Lulu','legend',[.6,.3,.8,.2,.9],{drink:'any',music:{love:'hiphop'}},{skin:'#8a5a3c',hair:'#ff4f8b',style:'curly',shirt:'#5fe0ff',shirt2:'#3fb0c8',pants:'#22202a',shoe:'#ffd166'},'does five minutes on every bad beat, including yours',null,{tier:'blue',q:['comedian'],line:'"So a flush walks into a bar..."'}],
+  ['gripes','Gripes','legend',[.3,.8,.85,.5,.3],{drink:'soda'},{skin:'#e8b890',hair:'#5a4636',style:'short',stache:true,shirt:'#7c848e',shirt2:'#5c646e',pants:'#5a5040',shoe:'#2a1c14'},'has never once liked the music, the snacks or the chairs',null,{tier:'blue',q:['complainer'],line:'"Is it me or is this deck sticky?"'}],
+  ['tank','Tank','legend',[.7,.2,.6,.6,.7],{drink:'beer',fan:true},{skin:'#b97a50',hair:'#1b1424',style:'cap',hat:'#2f9a6a',shirt:'#2f9a6a',shirt2:'#237a52',pants:'#9aa2ac',shoe:'#f4ead8'},'played linebacker in college, now plays every hand',null,{tier:'blue',q:[],frat:true,booze:'drunk',line:'"Shots first. Then cards."'}],
+  ['pinky','Pinky','legend',[.5,.4,.5,.3,.6],{drink:'any'},{skin:'#f0c8a8',hair:'#f4a6b8',style:'bun',shirt:'#6a3fb0',shirt2:'#4f2e86',pants:'#22202a',shoe:'#f4a6b8'},'needles everybody until someone tilts, then orders a pizza',null,{tier:'blue',q:['troll'],line:'"Nice hand. For a tourist."'}],
+  ['mamba','Mamba','legend',[.75,.25,.35,.8,.6],{drink:'beer',music:{love:'punk'}},{skin:'#d09a70',hair:'#22202a',style:'long',shirt:'#1b1424',shirt2:'#2a2030',pants:'#5a1f1f',shoe:'#22202a'},'knows every rule, and which ones nobody enforces',null,{tier:'blue',q:['troublemaker'],line:'"Relax. It was a joke. Mostly."'}],
+  ['doc','Doc','legend',[.4,.85,.9,.4,.35],{drink:'soda',likes:{index:'jumbo'}},{skin:'#e0a880',hair:'#c9c9d2',style:'short',shades:true,shirt:'#f4ead8',shirt2:'#cfc6b6',pants:'#3a4a7a',shoe:'#2a1c14'},'calls the clock on everyone and calls every string bet',null,{tier:'blue',q:['complainer'],line:'"That was a string bet and you all know it."'}],
+  ['duchess','The Duchess','legend',[.95,.5,.9,.25,.85],{drink:'any',music:{love:'oldies'}},{skin:'#f0c39a',hair:'#f4ead8',style:'bun',chain:true,shirt:'#8a4a6a',shirt2:'#6f3a55',pants:'#22202a',shoe:'#ffd166'},'played the old uptown games back when they had velvet ropes',null,{tier:'yellow',q:['comedian'],line:'"Darling, I have folded better hands than that."'}],
+  ['ghost','Ghost','legend',[.85,.3,.5,.5,.4],{drink:'soda'},{skin:'#c9c2b2',hair:'#f4ead8',style:'beanie',hat:'#22202a',shirt:'#3a3a44',shirt2:'#2a2a30',pants:'#22202a',shoe:'#22202a'},'shows up unannounced, plays six hours, says four words',null,{tier:'yellow',q:['maniac'],line:'"Raise."'}],
+  ['sphinx','Sal the Sphinx','legend',[.55,.6,.8,.1,.5],{drink:'any',likes:{colors:4}},{skin:'#b97a50',hair:'#8e8a86',style:'bald',stache:true,shirt:'#4a78b8',shirt2:'#365a8c',pants:'#22202a',shoe:'#2a1c14'},'has not changed his expression since 1994',null,{tier:'yellow',q:['troll'],line:'"Hm."'}],
+];
+const LEG={};
+LEGENDS.forEach(([id,name,pool,t,wants,look,blurb,tip,meta])=>{ GUESTS[id]=mkGuest(t,wants,pool,tip); CAST.push(Object.assign({id,name},look)); BLURB[id]=blurb; LEG[id]=meta; if(meta.frat)GUESTS[id].frat=true; if(meta.booze)GUESTS[id].booze=meta.booze; });
+['brooks','trip','monty','cash','ozzie'].forEach(id=>{ if(GUESTS[id])GUESTS[id].frat=true; });
+const quirksOf=id=>(LEG[id]&&LEG[id].q)||[];
+const tierOf=id=>LEG[id]?LEG[id].tier:'white';
+function fillFaces(root){ root.querySelectorAll('[data-face]').forEach(e=>{ if(e.firstChild)return; const L=CAST.find(x=>x.id===e.dataset.face); if(!L)return; const c=mk(16,30), sp=personSprite(L,false,0,false); c.getContext('2d').drawImage(sp,0,0); c.style.cssText='width:32px;image-rendering:pixelated'; e.appendChild(c); }); }
+function boozeOf(id){ const G=GUESTS[id]; if(G.booze)return G.booze; if(G.drink==='soda')return 'dry'; return hash01(id+':bz')<.22?'drunk':'social'; }
+function legendCard(id){ const m=LEG[id], t=TIERS[m.tier], T=traitsOf(id), bz=boozeOf(id);
+  const chips=m.q.filter(k=>QUIRK[k]).map(k=>`<span class="chip">${QUIRK[k]}</span>`).concat(GUESTS[id].frat?['<span class="chip">Frat pack</span>']:[]).concat(bz==='drunk'?['<span class="chip">Heavy drinker</span>']:bz==='dry'?['<span class="chip dim">Does not drink</span>']:[]);
+  return `<div style="border:2px solid ${t.col};border-radius:8px;padding:8px 10px;margin:6px 0;background:rgba(0,0,0,.25);text-align:left"><div style="display:flex;gap:10px;align-items:center"><span data-face="${id}"></span><div><b style="font-size:16px">${nameOf(id)}</b> <span class="chip" style="background:${t.col};color:#140e1e">${t.name}</span><br><small style="color:var(--dim)">${BLURB[id]}</small></div></div>
+    <div style="margin-top:6px">${chips.join(' ')} ${['wallet','rules','temper'].map(k=>`<span class="chip dim">${traitWord(k,T[k])}</span>`).join(' ')}</div><div style="margin-top:6px;font-style:italic">${m.line}</div></div>`; }
+function nextLegend(){ const S=crewState(); const c=LEGENDS.filter(l=>!l[8].mentor&&!state.met[l[0]]&&(S.legSkip[l[0]]||0)<=state.night&&(l[8].tier==='blue'||(l[8].tier==='yellow'&&state.rep>=CREW.YELLOW_REP)));
+  if(!c.length)return null; const y=c.filter(l=>l[8].tier==='yellow'); return (y.length&&Math.random()<.5?pick(y):pick(c))[0]; }
+function legendOffer(by,id){ const m=LEG[id], nm=nameOf(id), y=m.tier==='yellow';
+  offer({title:y?'A LOCAL LEGEND':'SOMEBODY YOU SHOULD MEET',text:[`${by.L.name} catches you on the way out. "You should meet ${nm}. ${BLURB[id][0].toUpperCase()+BLURB[id].slice(1)}. ${y?'Everybody who has played anywhere around here knows that name.':'Trust me, the game gets more interesting.'}"`,legendCard(id)],
+    note:y?'Yellow-card players are local legends. Having one at your table gets around town, and the bigger rooms later on will ask who your crew is.':'Blue-card players are known faces. Their quirks change the table, for better and for worse, depending on who else is sitting there.',
+    opts:[{label:`"Bring ${nm} next game."`,sub:`${nm} joins your crew.`,fx:()=>{ addPlayer(id,by.L.id); loyal(by.L.id,3); if(y)state.rep+=.5; SFX.goal(); toast(`${nm} is coming to the next game.`,3200); }},
+      {label:'"Not this crowd. Maybe later."',sub:`${by.L.name} will bring it up again in a few weeks.`,fx:()=>{ crewState().legSkip[id]=state.night+8; }}]});
+  fillFaces($('mbox')); }
+// pairings: two quirks at one table change the night, once per pair per night
+const PAIRS=[
+  {k:'war',a:'maniac',b:'maniac',fx:(n,x,y)=>{ [x,y].forEach(q=>{ q.war=.3; q.tilt=Math.min(120,(q.tilt||0)+10); }); say(x,'RAISE. again.',1800); setTimeout(()=>night===n&&say(y,'oh we are doing this?',1800),700); return `${x.L.name} and ${y.L.name} started a raising war. The pots doubled and so did the yelling.`; }},
+  {k:'roast',a:'comedian',b:'comedian',fx:(n,x,y)=>{ tableM(n,5,null); say(x,'okay okay, ONE more about your shirt',2000); return `${x.L.name} and ${y.L.name} turned the night into a roast. Everybody at the table was crying laughing.`; }},
+  {k:'cheer',a:'comedian',b:'complainer',fx:(n,x,y)=>{ y.m=clamp(y.m+6,0,100); y.notes.push({d:6,text:`${x.L.name} got them laughing`}); say(y,'...okay that was funny',1800); return `${x.L.name} got ${y.L.name} laughing. Nobody had ever seen that before.`; }},
+  {k:'bait',a:'troll',b:'complainer',fx:(n,x,y)=>{ y.m=clamp(y.m-8,0,100); y.tilt=Math.min(120,(y.tilt||0)+20); y.notes.push({d:-8,text:`got needled by ${x.L.name} all night`}); say(x,'is the music bothering you? should I turn it UP?',2200); return `${x.L.name} found out ${y.L.name} complains about everything and would not let it go.`; }},
+  {k:'feud',a:'troublemaker',b:'troll',fx:(n,x,y)=>{ [x,y].forEach(q=>q.tilt=Math.min(120,(q.tilt||0)+25)); n.guests.forEach(o=>{ if(o!==x&&o!==y&&!o.out&&o.G.rules>=.5){ o.m=clamp(o.m-4,0,100); if(!o.n_feud){o.n_feud=1;o.notes.push({d:-4,text:`${x.L.name} and ${y.L.name} would not stop going at it`});} } }); state.heat=(state.heat||0)+.25; say(x,'say that again. go ahead.',2000); return `${x.L.name} and ${y.L.name} nearly took it outside. The careful players hated it, and the neighbors heard.`; }},
+  {k:'gripe',a:'complainer',b:'complainer',fx:(n,x,y)=>{ tableM(n,-3,null); say(x,'and ANOTHER thing about these chairs',2000); return `${x.L.name} and ${y.L.name} held a two-person gripe session. The whole table got grumpier.`; }},
+];
+function pairTick(n,seated){ const S=crewState(), done=n.pairs=n.pairs||[];
+  for(const p of PAIRS){ if(done.includes(p.k)||(p.k==='feud'&&S.feudApart))continue; const xs=seated.filter(q=>quirksOf(q.L.id).includes(p.a)); const ys=seated.filter(q=>quirksOf(q.L.id).includes(p.b));
+    const x=xs[0], y=ys.find(q=>q!==x); if(!x||!y||Math.random()>.35)continue; done.push(p.k); (n.xl=n.xl||[]).push(p.fx(n,x,y)); hudDirty=true; return; } }
+function quirkTick(n,seated){ for(const q of seated){ const Q=quirksOf(q.L.id); if(!Q.length)continue;
+  if(Q.includes('comedian')){ seated.forEach(o=>{ if(o!==q)o.m=Math.min(100,o.m+.6); }); if(Math.random()<.15)say(q,pick(['that river card owes me money','I have folded better hands in my sleep','is this a poker game or a support group?']),1900); }
+  if(Q.includes('troll')&&Math.random()<.25){ const t=seated.filter(o=>o!==q).sort((a,b)=>(traitsOf(b.L.id).temper+(quirksOf(b.L.id).includes('complainer')?.5:0))-(traitsOf(a.L.id).temper+(quirksOf(a.L.id).includes('complainer')?.5:0)))[0]; if(t){ t.tilt=Math.min(120,(t.tilt||0)+12); if(!t.n_troll){t.n_troll=1;t.m=clamp(t.m-2,0,100);t.notes.push({d:-2,text:`got needled by ${q.L.name}`});} say(q,pick(['nice call. bold.','you play like my nephew','do you need a minute?']),1800); } }
+  if(Q.includes('complainer')&&Math.random()<.2){ const bad=Object.keys(CHORES).some(k=>k!=='deal'&&CHORES[k].on(n)&&CHORES[k].lvl(n)>=CHORES[k].bad); say(q,bad?'is anybody going to deal with THAT?':pick(['these chairs, man','is it hot in here?','the music is a choice']),1900); if(bad)seated.forEach(o=>{ if(o!==q&&o.G.rules>=.5)o.m=Math.max(0,o.m-1); }); }
+  if(Q.includes('troublemaker')&&Math.random()<.1){ const t=seated.filter(o=>o!==q&&traitsOf(o.L.id).temper>=.5)[0]; if(t){ t.tilt=Math.min(120,(t.tilt||0)+15); state.heat=(state.heat||0)+.05; say(q,pick(['I am just saying, he had it','you gonna let him talk to you like that?','somebody check the count on that pot']),1900); } }
+  if(Q.includes('maniac')&&Math.random()<.15)say(q,pick(['RAISE','pot. pot. POT.','I put you on nothing']),1500); } }
+// crew combos: what a pairing turns into after the game
+function comboOffer(n){ const S=crewState(), d=n.pairs||[];
+  if(d.includes('roast')&&!S.roastDone){ S.roastDone=true; return ()=>offer({title:'ROAST NIGHT?',text:['Everybody is still laughing on the way down the stairs. Somebody says you should make it a thing: one night a month where nobody is safe.'],
+    opts:[{label:'"Roast Night it is."',sub:'Word gets around. Thin-skinned players may skip it.',fx:()=>{ state.rep+=.5; S.roast=true; CAST.forEach(c=>{ if(quirksOf(c.id).includes('comedian')&&state.met[c.id])loyal(c.id,8); }); toast('Roast Night is on the calendar. Bring thick skin.',3200); }},
+      {label:'"Keep it a card game."',sub:'The careful players appreciate it. The comedians are a little hurt.',fx:()=>{ CAST.forEach(c=>{ if(!state.met[c.id])return; if(GUESTS[c.id].rules>=.7)loyal(c.id,3); if(quirksOf(c.id).includes('comedian'))loyal(c.id,-4); }); }}]}); }
+  if(d.includes('feud')&&!S.feudDone){ S.feudDone=true; const who=n.guests.filter(q=>quirksOf(q.L.id).some(k=>k==='troll'||k==='troublemaker')).map(q=>q.L.name).slice(0,2);
+    return ()=>offer({title:'THE FEUD',bad:true,text:[`${listNames(who)} are still going at it on the sidewalk. This is going to keep happening.`],
+      opts:[{label:'Seat them at opposite ends from now on',sub:'They stop setting each other off.',fx:()=>{ S.feudApart=true; toast('Opposite ends of the table. Problem managed.'); }},
+        {label:'Let it ride',sub:'People will talk about your game. So will the neighbors.',fx:()=>{ state.rep+=.25; state.heat=(state.heat||0)+.5; toast('The feud is part of the show now.'); }}]}); }
+  return null; }
+// ---- 2. mentor pick and the family loan, at the start of a new game ----
+function setMentor(id){ state.mentor=id; state.met[id]=true; loyOf(id); state.loy[id]=60; }
+function mentorPick(){ offer({title:'WHO GOT YOU INTO POKER?',text:['Before the first deal, think back. Somebody sat you down at a table once and it changed everything.','Pick who it was. They shaped how you run your game, and they will drop by sometimes.'],
+  opts:[{label:'Smokey Jo, the degenerate',sub:'Taught you in a laundromat. People already know your name (+reputation). He still owes you $40.',fx:()=>{ setMentor('smokey'); state.rep+=.5; addDebt('smokey',40); return loanStory; }},
+    {label:'Uncle Hal, the straight shooter',sub:'Ran an honest game for thirty years. Your first friends start out more loyal.',fx:()=>{ setMentor('hal'); CAST.forEach(c=>{ const G=GUESTS[c.id]; if(!G.pool&&!G.via&&c.id!=='velvet')loyal(c.id,10); }); state.rep+=.25; return loanStory; }},
+    {label:'Big Lou, the connected whale',sub:'Owns two car washes. Slides you $60 to get started, and plays big when he comes.',fx:()=>{ setMentor('biglou'); addMoney(60); return loanStory; }},
+    {label:'Slick Vic, the hustler',sub:'Ran games in three boroughs. You can set your own rake from night one, and you start with a little heat.',fx:()=>{ setMentor('vic'); state.rakeTune=true; syncRake(); state.heat=(state.heat||0)+.5; return loanStory; }}]}); }
+function loanStory(){ if(state.owed)return; state.owed={bal:CREW.LOAN,rate:CREW.LOAN_RATE,from:CREW.LOAN_FROM,grace:state.month+CREW.LOAN_GRACE,paid:0,lastPay:state.month};
+  offer({title:'ABOUT THE APARTMENT',text:[`The deposit, the first month and the card table did not come out of nowhere. ${CREW.LOAN_FROM} covered you: ${money$(CREW.LOAN)}, "pay me back when the game pays."`,`She is family, so it is ${CREW.LOAN_RATE*100}% a month and nothing for the first two months. Nobody is breaking any legs. She will just bring it up at every holiday.`],
+    note:`What you owe sits next to your money at the top. Pay it down from the Week planner. Get it under ${money$(CREW.MOVE_GATE)} and a bigger room becomes possible (that part comes in a later build).`,opts:[{label:`"I will pay you back, ${CREW.LOAN_FROM}."`}]}); }
+// ---- 3 + 4 + 7. the live night: drinkers, the frat pack, the waitress, quit times ----
+function onSit(n,q){ const id=q.L.id, S=crewState(); q.bz=boozeOf(id); q.lit=0; q.war=0;
+  if(q.hardOut==null&&n.bi&&traitsOf(id).rel>=.6&&Math.random()<CREW.ANN_P){ const clock=n.off+n.gt, h=Math.min(6,Math.round((clock+2.5+Math.random()*1.5)*4)/4); if(h>clock+1.5){ q.hardOut=h; q.ann=1; say(q,`I'm out at ${fmtTod(TOD_GAME+h*60)}, just so everybody knows`,2400); } }
+  if(S.tvBad>0&&q.G.fan&&n.game){ q.m=clamp(q.m-4,0,100); q.notes.push({d:-4,text:'the TV kept cutting out'}); }
+  if(S.warm>0&&q.G.drink==='beer'&&n.drinks.includes('beer')){ q.m=clamp(q.m-3,0,100); q.notes.push({d:-3,text:'the beer was warm'}); }
+  if(n.cal&&(n.cal.payday||n.cal.refund)){ brOf(id); state.br[id]+=n.cal.refund?100:40; }
+  if(n.cal&&n.cal.costume){ q.m=clamp(q.m+3,0,100); q.notes.push({d:3,text:'came in costume'}); }
+  if(n.staffQ&&STAFF[state.staff.k].kind==='rub'&&hash01(id+':rub')<.45&&q.G.splash>=.45)q.rubAt=n.gt+.4+Math.random()*3; }
+function boozeTick(n,seated,dh){ const beer=n.drinks.includes('beer'), c=n.ch;
+  for(const q of seated){ if(q.bz==null)continue; if(q.bz!=='dry'){ const rate=q.bz==='drunk'?1:.4; if((beer&&c.drinks>0)||(!beer&&q.bz==='drunk'))q.lit+=rate*dh; if(q.bz==='drunk'&&c.drinks!=null)c.drinks=Math.max(0,c.drinks-6*dh); }
+    if(q.lit>2.5)q.tilt=Math.min(120,(q.tilt||0)+3*dh);
+    if(q.lit>3&&!q.sloppy){ q.sloppy=1; say(q,pick(['I love you guys. I mean it.','who wants to see a card trick','is it my blind? whose blind is it?']),2200); }
+    q.loose=quirksOf(q.L.id).includes('maniac')?.25:0; q.loose+=(q.war||0)+Math.min(.35,q.lit*.1); }
+  if(!n.shots&&beer&&n.gt>=1){ const fr=seated.filter(q=>GUESTS[q.L.id].frat); if(fr.length>=2){ n.shots=1; fr.forEach(q=>{ q.lit+=1; q.m=clamp(q.m+4,0,100); q.notes.push({d:4,text:'SHOTS'}); }); say(fr[0],'SHOTS! everybody, SHOTS!',2200); setTimeout(()=>night===n&&say(fr[1],'LET\'S GOOO',1600),600);
+    seated.forEach(q=>{ if(!GUESTS[q.L.id].frat&&q.G.rules>=.7){ q.m=clamp(q.m-3,0,100); q.notes.push({d:-3,text:'the frat pack started doing shots'}); } });
+    (n.xl=n.xl||[]).push(`${listNames(fr.map(q=>q.L.name))} started doing shots in hour ${Math.floor(n.gt)+1}. The pots got bigger and the careful players got quieter.`); } } }
+function annTick(n){ const clock=n.off+n.gt; for(const q of n.guests){ if(!q.ann||q.out||q.annExt||q.hardOut==null||!q.inFor)continue;
+  if(clock>=q.hardOut-.15&&q.stack-q.inFor>n.bi*.5){ q.annExt=1; q.hardOut+=.25; say(q,'one more orbit. I\'m not a dick.',2200); } } }
+// the waitress (tips only: the house takes nothing, per the owner)
+const STAFF={
+  roxy:{name:'Roxy',kind:'clean',hustle:1.3,charm:1,blurb:'fast, clears the table without being asked, takes no attitude',look:{skin:'#f0c39a',hair:'#d23a44',style:'bun',shirt:'#22202a',shirt2:'#3a3a44',pants:'#22202a',shoe:'#22202a'}},
+  marisol:{name:'Marisol',kind:'clean',hustle:1,charm:1.3,blurb:'remembers everybody\'s drink after one night',look:{skin:'#c98d68',hair:'#1b1424',style:'long',shirt:'#f4ead8',shirt2:'#cfc6b6',pants:'#22202a',shoe:'#d23a44'}},
+  dee:{name:'Dee',kind:'rub',hustle:.9,charm:1.2,blurb:'shoulder rubs, a dollar a minute plus tip, and she means business',look:{skin:'#8a5a3c',hair:'#ffd166',style:'curly',shirt:'#ff4f8b',shirt2:'#d23a6a',pants:'#22202a',shoe:'#f4ead8'}},
+  kat:{name:'Kat',kind:'rub',hustle:1.1,charm:1.1,blurb:'laughs at every bad beat story and does shoulder rubs on the side',look:{skin:'#e8b890',hair:'#6a3fb0',style:'slick',shirt:'#5fe0ff',shirt2:'#3fb0c8',pants:'#3a3a44',shoe:'#22202a'}},
+};
+const staffL=k=>Object.assign({id:'staff_'+k,name:STAFF[k].name},STAFF[k].look);
+function freeNear(it,avoid){ const dm=dims(it); let best=null,bd=1e9;
+  for(let r=1;r<=3&&!best;r++)for(let x=it.x-r;x<it.x+dm.w+r;x++)for(let y=it.y-r;y<it.y+dm.d+r;y++){ if(x<0||y<0||x>=GX||y>=GY||OCC.has(x+','+y))continue; if(x>=it.x&&x<it.x+dm.w&&y>=it.y&&y<it.y+dm.d)continue; if(avoid&&Math.floor(avoid.x)===x&&Math.floor(avoid.y)===y)continue;
+    const d=Math.hypot(x+.5-(it.x+dm.w/2),y+.5-(it.y+dm.d/2)); if(d<bd){bd=d;best=[x+.5,y+.5];} }
+  return best; }
+function staffInit(n){ n.staffDone=1; const S=state.staff; if(!S||!n.s.table||!STAFF[S.k])return; const home=freeNear(coldSpot()), work=freeNear(n.s.table,n.dealerAct); if(!home||!work)return;
+  if(!bfs(home[0],home[1],work[0],work[1],true))return; n.staffQ={L:staffL(S.k),G:{rules:.5},x:home[0],y:home[1],walk:0,alpha:1,sat:false,fv:[1,1],st:'home',t:0,home,work,isStaff:true}; n.stips=0; n.served={}; }
+function staffTip(n,q){ const A=STAFF[state.staff.k], net=q.inFor?q.stack-q.inFor:0, bi=n.bi||20; let t, grumble=false;
+  if(q.G.tip<.4||q.G.pinch>=.75){ t=1; grumble=true; } else if(net>bi*.5)t=10; else if(net<-bi*.3)t=2+(Math.random()<.5?1:0); else t=5*Math.min(1.4,q.G.tip);
+  t=Math.max(1,Math.round(t*(CREW.STAFF_K[n.info.stakes]||1)*A.charm)); n.stips+=t;
+  if(grumble&&!q.n_wt){ q.n_wt=1; q.m=clamp(q.m-2,0,100); q.notes.push({d:-2,text:'grumbled about tipping the waitress'}); }
+  else if(!grumble&&!n.served[q.L.id]){ n.served[q.L.id]=1; q.m=clamp(q.m+2,0,100); q.notes.push({d:2,text:'the waitress kept the drinks coming'}); } }
+function staffTick(n,ds,seated){ const W=n.staffQ; if(!W)return; const A=STAFF[state.staff.k], c=n.ch;
+  const rub=A.kind==='rub'&&seated.find(q=>q.rubAt!=null&&!q.rubbed&&n.gt>=q.rubAt);
+  if(W.st==='home'){ W.t+=ds; if(W.t>2.5&&((c.drinks!=null&&c.drinks<65)||(A.kind==='clean'&&c.empties>40)||rub)){ W.path=bfs(W.x,W.y,W.work[0],W.work[1],true)||[]; W.path.shift(); W.st='go'; } }
+  else if(W.st==='go'||W.st==='back'){ if(walkStep(W,ds*A.hustle)){ W.walk=0; if(W.st==='go'){ W.st='serve'; W.t=0; const dm=dims(n.s.table); facing(W,n.s.table.x+dm.w/2-W.x,n.s.table.y+dm.d/2-W.y); } else { W.st='home'; W.t=0; } } }
+  else if(W.st==='serve'){ W.t+=ds; if(W.t<1.6)return;
+    if(c.drinks!=null){ c.drinks=Math.min(100,c.drinks+45); seated.filter(q=>q.bz!=='dry'||q.G.drink!=='beer').sort(()=>Math.random()-.5).slice(0,3).forEach(q=>staffTip(n,q)); }
+    if(A.kind==='clean'&&c.empties>0){ c.empties=Math.max(0,c.empties-40); c.cleared=(c.cleared||0)+1; }
+    if(rub){ rub.rubbed=1; const mins=5+Math.round(Math.random()*10), amt=Math.round((mins+5)*(CREW.STAFF_K[n.info.stakes]||1)); n.stips+=amt; rub.m=clamp(rub.m+4,0,100); rub.notes.push({d:4,text:'got a shoulder rub'}); say(W,pick(['shoulders are TIGHT tonight, hon','breathe. you are fine. fold more.','that will be ten bucks and a smile']),2000);
+      if(!n.rubFrown){ const st=seated.find(o=>o!==rub&&o.G.rules>=.85); if(st){ n.rubFrown=1; st.m=clamp(st.m-1,0,100); st.notes.push({d:-1,text:'thinks the shoulder rubs are a bit much'}); } } }
+    else if(Math.random()<.4)say(W,pick(['who needs a refill?','fresh round, fellas','that is a lot of empties for one table']),1700);
+    W.path=bfs(W.x,W.y,W.home[0],W.home[1],true)||[]; W.path.shift(); W.st='back'; } }
+function staffOffer(by){ const ks=Object.keys(STAFF).sort(()=>Math.random()-.5).slice(0,2), S=crewState();
+  offer({title:'SOMEBODY WANTS TO WORK YOUR GAME',text:[`${by.L.name} hangs back. "Your drinks run dry every night and you spend half of it with a trash bag. I know two people who work games for tips."`,`Tips only: they keep what the players give them, and you pay nothing. A good one keeps the drinks coming and the table clean. Some players love it. The cheap ones hate being asked to tip.`],
+    note:'If the tips are thin two nights in a row, they quit. Low-stakes games tip better than quarter games.',
+    opts:ks.map(k=>({label:`Bring in ${STAFF[k].name}`,sub:`${STAFF[k].blurb[0].toUpperCase()+STAFF[k].blurb.slice(1)}.`,fx:()=>{ state.staff={k,name:STAFF[k].name,nights:0,tips:0,low:0}; SFX.goal(); toast(`${STAFF[k].name} starts next game night.`,3200); }}))
+      .concat([{label:'"Not yet. I can handle it."',sub:'They will ask again in a few weeks.',fx:()=>{ S.staffNo=state.night+5; }}])}); }
+// ---- 4. the floor mess: cans and cups pile up around the chairs ----
+function crewFloor(c){ const n=night; if(!n||!n.ch||!n.chairs||n.phase==='arrive')return; const k=Math.min(14,Math.floor(n.ch.empties/7)); if(!k)return; const t=n.s.table; if(!t)return; const dm=dims(t), cx=t.x+dm.w/2, cy=t.y+dm.d/2;
+  for(let i=0;i<k;i++){ const a=hash01(i+':mx'), b=hash01(i+':my'), ang=a*6.283, r=1+b*.7, p=iso(cx+Math.cos(ang)*(dm.w/2+r*.8),cy+Math.sin(ang)*(dm.d/2+r*.8),0); c.save(); c.translate(p.x,p.y); c.scale(1.6,1.6); c.translate(-p.x,-p.y);
+    if(i%3===0){ c.fillStyle='rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(p.x,p.y+.6,2.2,1,0,0,7); c.fill(); c.fillStyle='#d23a44'; c.fillRect(p.x-1.3,p.y-3,2.6,3.4); c.fillStyle='#f4ead8'; c.fillRect(p.x-1.3,p.y-3,2.6,.7); }
+    else if(i%3===1){ c.save(); c.translate(p.x,p.y); c.rotate(a*3); c.fillStyle='#9fc4d8'; c.fillRect(-2,-.8,4,1.6); c.fillStyle='#5a7a8a'; c.fillRect(1.6,-.8,.5,1.6); c.restore(); }
+    else { c.fillStyle='rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(p.x,p.y,1.8,1,a*2,0,7); c.fill(); c.fillStyle='#c99a2a'; c.fillRect(p.x-.6,p.y-.4,1.2,.8); } c.restore(); } }
+function crewLabels(ctx,font){ const n=night; if(!n)return;
+  if(n.staffQ&&n.phase!=='leave'){ const q=n.staffQ, p=iso(q.x,q.y,36), nm='Waitress: '+q.L.name; ctx.font=font(5.5); ctx.fillStyle='rgba(90,20,60,.8)'; const w=ctx.measureText(nm).width+4; ctx.fillRect(p.x-w/2,p.y-3.6,w,7); ctx.fillStyle='#ff9ac0'; ctx.textAlign='center'; ctx.fillText(nm,p.x,p.y+2); }
+  for(const q of n.guests){ if(q.alpha<=0||!LEG[q.L.id])continue; const p=iso(q.x,q.y,q.sat?40:36); ctx.font=font(5.5); const w=ctx.measureText(q.L.name).width+4; ctx.fillStyle=TIERS[LEG[q.L.id].tier].col; ctx.fillRect(p.x-w/2,p.y+3.4,w,1.2); } }
+// ---- 5. chips: free dice chips, the ladder up, counterfeit nights, custom colors ----
+function chipCol(i){ const c=state.chipCol||['#ffd166','#ff4f8b','#ffd166']; return c[i%c.length]; }
+const CHIP_LADDER=['dice_set','plastic_chips','clay_chips','vintage_chips','custom_chips'];
+function bestChips(){ let b=null; for(const id of CHIP_LADDER)if(state.gear.includes(id))b=id; return b; }
+function counterfeit(n){ const S=crewState(); if(!n.bi||state.hosted<5||(S.fakeNext||0)>state.night)return; const best=bestChips(); if(!best)return; const risk=CREW.FAKE_RISK[best]||0; if(!risk)return;
+  const shady=n.guests.filter(q=>q.G.rel<.4).length/Math.max(1,n.guests.length); if(Math.random()>CREW.FAKE_P*risk*(1+shady*.5)*2)return;
+  const loss=Math.max(5,Math.min(Math.round(n.bi*(.3+Math.random()*.7)),Math.round(Math.max(0,state.money)*.5))); S.fakeNext=state.night+CREW.FAKE_GAP; addMoney(-loss);
+  n.xl.push(`Counting down the chips, you find a stack that looks like your ${({dice_set:'dice chips',plastic_chips:'plastic chips',clay_chips:'clay chips',vintage_chips:'vintage chips'})[best]} and never came from your set. Somebody slipped fakes into the game, and you cashed them out: -$${loss}.`+(S.fakes?'':` ${best==='dice_set'?'Dice chips are the easiest set in the world to copy.':'Cheap sets are easy to copy.'} Every step up the chip ladder (plastic, clay, vintage, custom) is harder to fake, and custom chips with your name on them are close to impossible.`)); S.fakes=(S.fakes||0)+1; }
+function openChipColors(){ $('menu').hidden=true; const pal=['#ffd166','#ff4f8b','#5fe0ff','#7dffb0','#f4ead8','#d23a44','#3f7fd0','#6a3fb0','#22202a','#ff9a3c'], cur=(state.chipCol||['#ffd166','#ff4f8b','#ffd166']).slice(); let slot=0;
+  const draw=()=>{ $('mbox').className='box'; const felt=state.gear.includes('custom_felt');
+    $('mbox').innerHTML=`<h2 class="disp">CHIP COLORS</h2><div class="q" style="text-align:center">Your custom chips, your colors. Pick a slot, then a color.</div>
+      <div class="opts" style="justify-content:center;margin:8px 0">${cur.map((c,i)=>`<button class="opt${i===slot?' on':''}" data-slot="${i}" style="min-width:70px">${['Face','Stripe','Edge'][i]}<small><span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${c};border:2px solid #140e1e;vertical-align:middle"></span></small></button>`).join('')}</div>
+      <div class="opts" style="justify-content:center">${pal.map(c=>`<button data-col="${c}" title="${c}" style="width:28px;height:28px;border-radius:50%;background:${c};border:2px solid ${c===cur[slot]?'#fff':'#140e1e'};padding:0"></button>`).join('')}</div>
+      <div style="text-align:center;margin-top:10px">${felt?'<button id="bFelt">Match my felt</button> ':''}<button class="big" id="bNope" data-enter>Done</button></div>`;
+    $('mbox').querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{ slot=+b.dataset.slot; SFX.rot(); draw(); });
+    $('mbox').querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{ cur[slot]=b.dataset.col; state.chipCol=cur.slice(); SFX.pick(); save(); draw(); });
+    if($('bFelt'))$('bFelt').onclick=()=>{ cur[0]='#2a4fa0'; cur[2]='#f4ead8'; state.chipCol=cur.slice(); SFX.pick(); save(); draw(); };
+    $('bNope').onclick=()=>{ $('modal').hidden=true; }; };
+  draw(); SFX.pick(); $('modal').hidden=false; }
+{ const b=document.createElement('button'); b.id='bChipCol'; b.textContent='🎨 Chip colors'; b.title='Pick the colors on your custom chips'; b.hidden=true; b.onclick=openChipColors; $('menu').insertBefore(b,$('bNew')); }
+{ const o=document.createElement('div'); o.className='pill'; o.id='owed'; o.hidden=true; o.title='Family loan. Pay it down from the Week planner.'; o.style.cssText='font-size:11px;padding:4px 8px;color:#ffb0b0;cursor:pointer'; o.onclick=()=>{ if(!night&&!prep&&$('modal').hidden)openPlanner(); }; $('money').after(o); }
+// ---- 6. the family loan and the setbacks deck ----
+function loanBlock(){ const o=state.owed; if(!o||o.bal<=0)return ''; const pays=[100,500].filter(a=>a<o.bal);
+  return `<div class="q" style="text-align:center">Family loan: you owe ${o.from} <b>${money$(o.bal)}</b> at ${Math.round(o.rate*100)}% a month${state.month<o.grace?' (no interest yet)':''}. Under ${money$(CREW.MOVE_GATE)}, a bigger room opens up (coming in a later build).<br><span class="opts" style="display:inline-flex;gap:6px;margin-top:6px">${pays.map(a=>`<button data-pay="${a}" ${state.money<a?'disabled':''}>Pay $${a}</button>`).join('')}<button data-pay="all" ${state.money<o.bal?'disabled':''}>Pay it all (${money$(o.bal)})</button></span></div>`; }
+function loanBind(again){ $('mbox').querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{ const o=state.owed, a=b.dataset.pay==='all'?o.bal:Math.min(+b.dataset.pay,o.bal); if(state.money<a){SFX.err();return;}
+  addMoney(-a); o.bal-=a; o.paid+=a; o.lastPay=state.month; SFX.coin(); if(o.bal<=0){ o.bal=0; state.rep+=.25; toast(`Paid off. ${o.from} cried a little on the phone.`,3600); } else toast(`Sent ${o.from} $${a}. You owe ${money$(o.bal)}.`); save(); refresh(); again(); }); }
+function payCost(amt,text,lines){ if(state.money>=amt){ addMoney(-amt); lines.push(text); }
+  else if(state.owed){ state.owed.bal+=amt; lines.push(text+` You were short, so ${state.owed.from} covered it. It is on the loan now.`); }
+  else { addMoney(-amt); lines.push(text); } }
+function crewMonth(m,lines){ const o=state.owed;
+  if(o&&o.bal>0&&m>=o.grace){ const i=Math.round(o.bal*o.rate); o.bal+=i; lines.push(`Family loan: $${i} in interest this month. You owe ${o.from} ${money$(o.bal)}.`);
+    if(m-(o.lastPay||0)>=3&&m%3===0)lines.push(pick([`${o.from} texted: "Just checking in about the money, sweetie. No pressure."`,`${o.from} mentioned the loan at dinner. In front of everybody.`,`${o.from} sent a picture of her leaky roof. No caption.`])); }
+  if(state.legacy)return;
+  if(m%6===5)payCost(90,'Renter\'s insurance came due: $90.',lines);
+  if(m%4===2)payCost(70,'The power company caught up on its meter readings: $70.',lines); }
+const SETBACKS=[
+  {id:'chair',w:3,ok:()=>state.items.some(i=>CATALOG[i.id].seat),cost:15,text:'A chair leg finally gave out mid-hand. $15 for a replacement from the thrift store.'},
+  {id:'tv',w:2,ok:()=>state.items.some(i=>CATALOG[i.id].tv),choice:'tv'},
+  {id:'fridge',w:2,ok:()=>true,choice:'fridge'},
+  {id:'roach',w:2,ok:()=>true,cost:()=>state.items.some(i=>i.id==='roach_motel')?25:45,text:()=>`Roaches in the cabinets. The exterminator wants $${state.items.some(i=>i.id==='roach_motel')?25:45}${state.items.some(i=>i.id==='roach_motel')?' (the roach motel kept it small)':''}.`},
+  {id:'ticket',w:2,ok:()=>true,cost:65,text:'Parking ticket on the beer run. $65. The meter was broken, which the city does not care about.'},
+  {id:'wedding',w:1,ok:()=>true,cost:100,text:'Your cousin is getting married. The envelope has to have something in it: $100.'},
+  {id:'dentist',w:1,ok:()=>true,cost:150,text:'Cracked a molar on a stale pretzel. The dentist wants $150.'},
+  {id:'ceiling',w:2,ok:()=>!!state.leak,cost:80,text:'The downstairs neighbor found an old water stain on the ceiling and sent you a bill: $80.'},
+];
+function drawSetback(){ const S=crewState(); let deck=SETBACKS.filter(c=>c.ok()&&!S.sbUsed.includes(c.id)); if(!deck.length){ S.sbUsed=[]; deck=SETBACKS.filter(c=>c.ok()); } if(!deck.length)return null;
+  let r=Math.random()*deck.reduce((a,c)=>a+c.w,0); for(const c of deck){ if((r-=c.w)<=0){ S.sbUsed.push(c.id); return c; } } return deck[0]; }
+function setbackChoice(kind,auto){ const S=crewState();
+  if(kind==='tv'){ if(auto){ S.tvBad=3; return 'The TV died. You smacked it until it came back. It cuts out every few minutes now, and the sports fans will notice.'; }
+    return ()=>offer({title:'THE TV DIED',bad:true,text:['The picture went green, then black, then made a sound like bacon. The game is on this week.'],
+      opts:[{label:'Get it fixed ($90)',sub:'Back to normal by the next game.',fx:()=>{ const l=[]; payCost(90,'TV repair: $90.',l); toast(l[0],3200); }},
+        {label:'Smack it until it works',sub:'Free. It cuts out for the next three games, and the fans will notice.',fx:()=>{ S.tvBad=3; toast('It works. Mostly.'); }}]}); }
+  if(auto){ S.warm=2; return 'The fridge quit. You are running ice in the cooler for now, and the beer is never quite cold.'; }
+  return ()=>offer({title:'THE FRIDGE QUIT',bad:true,text:['It stopped humming sometime last night. Everything in it is room temperature, including tomorrow\'s beer.'],
+    opts:[{label:'Call the repair guy ($60)',sub:'Cold beer by the next game.',fx:()=>{ const l=[]; payCost(60,'Fridge repair: $60.',l); toast(l[0],3200); }},
+      {label:'Ice in the cooler for now',sub:'Free. Beer drinkers grumble for the next two games.',fx:()=>{ S.warm=2; toast('Ice it is.'); }}]}); }
+// ---- 7. a calendar year: holidays, paydays and big games ----
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function seasonName(week){ const y=Math.floor(week/52); return MONTHS[Math.min(11,Math.floor((week%52)/52*12))]+(y?' · Year '+(y+1):''); }
+// [week of the year, day (0 Mon .. 6 Sun, -1 every day), tag, turnout change, extra flags]
+const SEASON=[[4,6,'Big Game Sunday',2,{game:true}],[7,4,'Tax refund week',1,{refund:true}],[11,-1,'Spring break',-1,{}],[21,6,'Memorial Day weekend',1,{off:true}],[26,4,'Fourth of July',-2,{off:true}],
+  [35,6,'Labor Day weekend',1,{off:true}],[43,5,'Halloween',1,{costume:true}],[46,2,'Thanksgiving Eve',3,{off:true}],[51,-1,'Christmas week',-2,{}],[51,6,'New Year\'s Eve',4,{off:true}]];
+function crewWeek(days){ const week=Math.floor(state.day/7), wy=week%52;
+  for(const [w,d,tag,t,x] of SEASON){ if(w!==wy)continue; (d<0?days:[days[d]]).forEach(o=>{ o.tag=d<0&&o.tag?o.tag+', '+tag:tag; o.turnout+=t; Object.assign(o,x); }); }
+  if(week%2===0){ const f=days[4]; f.payday=true; f.tag=f.tag?f.tag+', Payday':'Payday'; f.turnout+=1; }
+  return days; }
+// ---- the end of every night ----
+function crewEndNight(n,post){ const S=crewState(), xl=n.xl=n.xl||[], free=()=>!post&&!n.rival&&!n.offer;
+  if(S.tvBad>0)S.tvBad--; if(S.warm>0)S.warm--;
+  // drinkers: the beer that went down tonight
+  if(n.drinks.includes('beer')){ const heavy=n.guests.filter(q=>q.bz==='drunk'); if(heavy.length){ const x=heavy.length*3; addMoney(-x); xl.push(`${listNames(heavy.map(q=>q.L.name))} drank the fridge dry. Extra beer: -$${x}.`); } }
+  else { const fl=n.guests.filter(q=>q.bz==='drunk'); if(fl.length)xl.push(`${listNames(fl.map(q=>q.L.name))} brought a flask, since you did not serve beer.`); }
+  // the waitress
+  if(n.staffQ&&state.staff){ const W=state.staff; W.nights++; W.tips+=n.stips; xl.push(`${W.name} made $${n.stips} in tips tonight. Her money, not yours.`);
+    if(n.stips<CREW.STAFF_MIN*(CREW.STAFF_K[n.info.stakes]||1)*.75||n.stips<CREW.STAFF_MIN*.5)W.low++; else W.low=0;
+    if(W.low>=2){ xl.push(`${W.name} quit. "Two nights of singles. I have rent too." Try again when the game tips better.`); state.staff=null; S.staffNo=state.night+6; }
+    else if(Math.random()<.12){ const h=n.guests.filter(q=>traitsOf(q.L.id).temper>=.6)[0]; if(h){ loyal(h.L.id,-3); xl.push(`${h.L.name} and ${W.name} got into it over a $1 tip. She won.`); } } }
+  else if(!state.staff&&free()&&state.hosted>=CREW.STAFF_AFTER&&n.s.cap>=6&&n.guests.length>=5&&n.info.stakes!=='friendly'&&(S.staffNo||0)<=state.night){ const by=n.guests.slice().sort((a,b)=>traitsOf(b.L.id).social-traitsOf(a.L.id).social)[0]; post=()=>staffOffer(by); }
+  // announced quit times
+  n.guests.filter(q=>q.ann&&q.leftWhy==='hardout'&&q.inFor&&q.stack>q.inFor).slice(0,2).forEach(q=>xl.push(`${q.L.name} called ${fmtTod(TOD_GAME+(q.hardOut-(q.annExt?.25:0))*60)} at the start and left on time${q.annExt?', after one more orbit':''}, up $${Math.round(q.stack-q.inFor)}. Nobody called it a hit and run.`));
+  // chips
+  counterfeit(n);
+  // setbacks
+  if(!state.legacy&&state.hosted>=CREW.SET_AFTER&&(S.sbNext||0)<=state.night&&Math.random()<CREW.SET_P){ const c=drawSetback(); if(c){ S.sbNext=state.night+CREW.SET_GAP;
+    if(c.choice){ if(free())post=setbackChoice(c.choice,false); else xl.push(setbackChoice(c.choice,true)); }
+    else payCost(typeof c.cost==='function'?c.cost():c.cost,typeof c.text==='function'?c.text():c.text,xl); } }
+  // legends and crew combos
+  const combo=free()?comboOffer(n):null; if(combo)post=combo;
+  if(free()&&state.hosted>=CREW.LEG_FIRST&&(S.legNext||0)<=state.night&&n.guests.length>=2&&!n.paperFailed){ const id=nextLegend(); if(id){ const by=n.guests.slice().sort((a,b)=>traitsOf(b.L.id).social-traitsOf(a.L.id).social+Math.random()*.3)[0]; S.legNext=state.night+CREW.LEG_GAP[0]+Math.floor(Math.random()*(CREW.LEG_GAP[1]-CREW.LEG_GAP[0]+1)); post=()=>legendOffer(by,id); } }
+  return post; }
+// ---- wiring: wrap the existing hooks ----
+{ const S=crewState(); if(!state.legacy&&!state.gear.some(x=>CHIP_LADDER.includes(x)))state.gear.push('dice_set'); }
+FIXES.push([/tipping the waitress/,'A tips-only waitress is not for every crowd. The cheap ones hate being asked.','Every time I turn around somebody wants a dollar.'],
+  [/needled by|would not stop going at it/,'Some legends do not mix. Watch who you seat together (the Crew page shows quirks).','I came to play cards, not to get heckled.'],
+  [/doing shots/,'The frat pack drinks. Sticklers hate it. Think about who you invite on the same night.','It turned into a frat party by ten.'],
+  [/beer was warm|TV kept cutting out/,'Fix it when the money is there. Setbacks cost more the longer they sit.','Warm beer and a broken TV. Classy.']);
+CHORES.empties.name='Mess'; CHORES.empties.tip='Pick up the cans and cups';
+window.peopleEndNight=(f=>function(n,b,d){ let post=f.apply(this,arguments); try{ post=crewEndNight(n,post); }catch(e){ console.error(e); } return post; })(peopleEndNight);
+window.endNight=(f=>function(){ const n=night; if(n){ n.xl=n.xl||[]; CB.end=n; } try{ return f.apply(this,arguments); } finally{ CB.end=null; } })(endNight);
+window.payBills=(f=>function(){ const m0=state.month, out=f.apply(this,arguments); try{ const lines=CB.end?CB.end.xl:out; for(let m=m0+1;m<=state.month;m++)crewMonth(m,lines); }catch(e){ console.error(e); } return out; })(payBills);
+window.weekPlan=(f=>function(rng){ return crewWeek(f.apply(this,arguments)); })(weekPlan);
+window.offTomorrow=(f=>function(cal){ return f.apply(this,arguments)||!!(cal&&cal.off); })(offTomorrow);
+window.leaveWhy=(f=>function(n,q){ const r=f.apply(this,arguments); return q.ann&&r==='book'?null:r; })(leaveWhy);
+window.nightStep=(f=>function(n,ds){ f.apply(this,arguments); if(night!==n||n.phase!=='play')return; try{ const seated=nightSeated(n);
+    if(!n.staffDone)staffInit(n); for(const q of seated)if(!q.cbSat){ q.cbSat=1; onSit(n,q); }
+    const dh=ds/NIGHT.SEC_PER_HOUR; boozeTick(n,seated,dh); staffTick(n,ds,seated); annTick(n);
+    n.cbT=(n.cbT||0)+dh; if(n.cbT>=CREW.PAIR_DT){ n.cbT=0; pairTick(n,seated); quirkTick(n,seated); } }catch(e){ console.error(e); } })(nightStep);
+window.start=(f=>function(){ const was=started, r=f.apply(this,arguments); if(!was&&started&&!state.legacy&&!state.mentor&&state.hosted===0&&!state.day)setTimeout(()=>{ if($('modal').hidden&&!state.mentor)mentorPick(); },700); return r; })(start);
+$('bStart').onclick=window.start;
+window.refresh=(f=>function(){ const r=f.apply(this,arguments); try{ const o=state.owed, el=$('owed'); el.hidden=!(o&&o.bal>0); if(o)el.textContent='Owed '+money$(o.bal); $('bChipCol').hidden=!state.gear.includes('custom_chips'); }catch(e){} return r; })(refresh);
+window.gearOnTable=(f=>function(c,it,z,cx,cy){ f.apply(this,arguments); const G=state.gear;
+  if(G.includes('vintage_chips')&&!G.includes('clay_chips')&&!G.includes('custom_chips'))[[-.55,-.1,'#7a1f2f',6],[-.42,.04,'#f4ead8',7],[-.62,.12,'#2f5fa0',5],[.5,.35,'#1b1424',4]].forEach(([dx,dy,col,k])=>{ for(let i=0;i<k;i++)disc(c,cx+dx,cy+dy,z+i*.9+.5,.065,i%2?'#e9d9b0':col); });
+  else if(G.includes('dice_set')&&!G.some(x=>/chips/.test(x)))[[-.5,-.05],[-.3,.12],[.42,.38]].forEach(([dx,dy],k)=>{ box(c,cx+dx,cy+dy,z+.2,.09,.09,2.2,k===1?'#d23a44':'#f4ead8'); }); })(gearOnTable);
+window.openCrew=(f=>function(){ const r=f.apply(this,arguments); try{ if($('modal').hidden)return r; const mb=$('mbox');
+    mb.querySelectorAll('[data-face]').forEach(e=>{ const id=e.dataset.face, tr=e.closest('tr'), b=tr&&tr.querySelector('b'); if(!b)return; const t=TIERS[tierOf(id)]; const s=document.createElement('span'); s.className='chip'; s.style.cssText=`background:${t.col};color:#140e1e;margin-left:6px`; s.textContent=t.name; b.after(s);
+      const Q=quirksOf(id).filter(k=>QUIRK[k]).map(k=>QUIRK[k]).concat(GUESTS[id].frat?['Frat pack']:[]).concat(state.mentor===id?['Your mentor']:[]); if(Q.length){ const z=document.createElement('small'); z.style.cssText='display:block;color:#ffd166'; z.textContent=Q.join(' · '); b.parentNode.insertBefore(z,b.nextSibling.nextSibling); } });
+    const ids=CAST.filter(c=>state.met[c.id]).map(c=>c.id), cnt=k=>ids.filter(id=>tierOf(id)===k).length, head=mb.querySelector('.q');
+    if(head){ const d=document.createElement('div'); d.className='q'; d.style.textAlign='center'; d.innerHTML=`Legends in your crew: <b style="color:${TIERS.blue.col}">${cnt('blue')} blue</b> · <b style="color:${TIERS.yellow.col}">${cnt('yellow')} yellow</b> · <span style="color:${TIERS.orange.col}">orange legends only play in a bigger room</span>${state.staff?` · working your game: ${state.staff.name}`:''}`; head.after(d); } }catch(e){ console.error(e); } return r; })(openCrew);
+$('bCrew').onclick=window.openCrew;
+HG.crew={LEGENDS,LEG,PAIRS,STAFF,SETBACKS,SEASON,CREW,mentorPick,legendOffer,staffOffer,crewEndNight,counterfeit};
 const RUNLOG=(()=>{ const URL='https://five-spot.onrender.com/hit', BUILD='2026-12-15', q=[], t0=Date.now(); let errs=0;
   const off=()=>{ try{return localStorage.getItem('homegame.nostats')==='1';}catch(e){return false;} };
   const live=()=>/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname);
