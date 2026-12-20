@@ -876,6 +876,10 @@ function fresh(){ return {v:2,stage:0,money:30,night:1,hosted:0,gear:[],goals:[]
 function load(){ try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.items){state=s;if(!s.v){s.legacy=true;s.v=2;}if(s.stage==null)s.stage=0;if(s.heat==null)s.heat=0;if(s.dealer&&s.dealer.id==='velvet')s.dealer.name='Lex';return;}}catch(e){} state=fresh(); }
 let wiping=false;
 function save(){ if(wiping)return; try{localStorage.setItem(SAVE,JSON.stringify(state));}catch(e){} }
+// Moving a save across addresses (2026-12-20): suitedace.com/homegame/ forwards here with the save in the link, because
+// browsers keep saves per address. It only fills an empty slot here, and it goes through the same cleaner as Load a backup.
+{ const m=/^#move=(.+)$/.exec(location.hash); if(m){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  try{ if(!localStorage.getItem(SAVE)){ const st=cleanSave(JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))))); if(st&&Array.isArray(st.items)&&typeof st.money==='number'){ localStorage.setItem(SAVE,JSON.stringify(st)); window._moved=1; } } else window._moved=2; }catch(e){} } }
 load();
 if(state.rep==null)state.rep=3+state.hosted; state.sulk=state.sulk||{}; state.warned=state.warned||{}; if(!state.met){state.met={};for(const k in state.known)state.met[k]=true;} state.bring=state.bring||[]; state.poached=state.poached||{}; if(state.day==null)state.day=0; state.deckLife=state.deckLife||{}; state.debt=state.debt||{}; if(state.month==null)state.month=Math.floor(state.day/28); if(state.plan===undefined)state.plan=null; state.rakeCut=state.rakeCut||0; if(state.dealer===undefined)state.dealer=null; state.known=state.known||{}; if(state.bath==null)state.bath=25; state.lastPrep=state.lastPrep||{foods:['chips'],drinks:[],music:'punk'};
 const player={x:6.5,y:6.5,back:false,flip:false,walk:0,path:null,then:null};
@@ -2640,6 +2644,17 @@ addEventListener('pointerdown',e=>{ if(PHONE.open&&!e.target.closest('#phone')&&
 window.endNight=(f=>function(){ const n=night, r=f.apply(this,arguments); try{ if(n&&!night){ const lines=(n.brought||[]).concat(n.xl||[]); lines.forEach(t=>{ t=String(t).replace(/<[^>]*>/g,''); if(t)textMe(msgFrom(t),t); }); } }catch(e){ console.error(e); } return r; })(endNight);
 window.refresh=(f=>function(){ const r=f.apply(this,arguments); try{ phoneBadge(); if(PHONE.open&&!PHONE.app)phoneApp(null); }catch(e){} return r; })(refresh);
 HG.phone={togglePhone,phoneApp,textMe,msgFrom,APPS};
+// ===================== always the latest build (2026-12-20, owner: stale versions kept loading) =====================
+// Every few minutes (and 20 seconds after opening) the page quietly re-downloads itself, skipping the browser cache. If the game code
+// changed since this tab loaded, a button offers the new build. The game is saved before reloading, and nothing interrupts a night.
+{ const mine=(document.scripts[0]||{}).textContent||''; let nag=null;
+  const check=async()=>{ if(nag||!/^https?:$/.test(location.protocol))return; try{ const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}); if(!r.ok)return; const t=await r.text(), o='<scr'+'ipt>', i=t.indexOf(o), j=t.indexOf('</scr'+'ipt>',i);
+      if(i<0||j<0)return; const theirs=t.slice(i+o.length,j); if(theirs.trim()&&theirs!==mine)show(); }catch(e){} };
+  const show=()=>{ nag=document.createElement('button'); nag.id='bUpdate'; nag.className='go'; nag.textContent='⟳ New version ready. Reload'; nag.title='A newer build of the game is out. Your game is saved first.';
+    nag.style.cssText='position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:8;pointer-events:auto'; nag.onclick=()=>{ if(night){ toast('Finish the night first. Reload after the recap.'); return; } save(); location.reload(); }; $('stage').appendChild(nag); };
+  setTimeout(check,20000); setInterval(check,5*60000); }
+window.start=(f=>function(){ const r=f.apply(this,arguments); if(window._moved===1)setTimeout(()=>toast('Your game moved here from suitedace.com/homegame. Same save, newest build.',4200),900); else if(window._moved===2)setTimeout(()=>toast('You already had a game going at this address, so this is the one that loaded. Your other save is still at suitedace.com.',5200),900); window._moved=0; return r; })(start);
+$('bStart').onclick=window.start;
 const RUNLOG=(()=>{ const URL='https://five-spot.onrender.com/hit', BUILD='2026-12-15', q=[], t0=Date.now(); let errs=0;
   const off=()=>{ try{return localStorage.getItem('homegame.nostats')==='1';}catch(e){return false;} };
   const live=()=>/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname);
