@@ -12,19 +12,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#140e1e;--panel:#1e1630;--panel2:#2a2042;--line:#4a3a6e;--pink:#ff4f8b;--gold:#ffd166;--cyan:#5fe0ff;--felt:#2f9a6a;--cream:#f4ead8;--dim:#a99fc0}
+/* Clear numbers (2026-12-23, owner): Pixelify Sans draws a 5 like an S or a 6, and a B like a 6 or an 8. Digits, B, brackets and money signs come from
+   Jersey 15 (Copyright 2023 The Soft Type Project Authors, SIL Open Font License 1.1, https://github.com/scfried/soft-type-jersey), subset and embedded. */
+@font-face{font-family:'HG Clear';src:url(data:font/woff2;base64,d09GMgABAAAAAAR8AA0AAAAADEQAAAQsAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcKgZgAHARCAqNbItkATYCJANUCywABCAFhDwHIBsvChHVm71JvkiwbTWsP8FMCK0lDDIgtlfmKPPk83D5dt/NQURrZfXAQ8/cE3BAEaFCGZuosAIW7mUINJAkjbz2//utiZhFovlgqZrd1oGVaWlN3umU/NMqGgD9D4AufWGbl1QWcUl37ZgO/L9aU3sbIJUCOkDlAJ3MP+9cf64AfFPLKoDq64iEaoSNLZFi2QqLOkZ1UbfKFGYWSuqZnhw374oASgVVyKQpsxaRgQNIAIAAShMtGExyWbvW791DCRI43Zk2OerB7rFtwOZ5MvKSMoOuuiD+z/G53CLDBFf2fwdclXTgCkyTec9rMNCC5QVYRGY4VmFO9VQLNNJKB92MYSwTEtBAC+100QN+ieQBknnqppAD5JAHAEAeBeSTIpKNIIlsAAoBaAPqwZzDPAIADgCwGARBMFLhmgrsY3xGRk5BKK2rx5dXkwnlxVgRG5w6V1KQykcHYsFAmTJuDaKihGVBVmMbA9oXRZ8iFOjaIECGU0D6lgZb9aFGgWtz9GCc9EQBiSuuNDEeiEuFgg3NRKEiqo2txvEbAhHn74zbFBGIGbK4UmogRLP6Sg7NlpMYJKx0Pxgl5WYE3ajeSFiBdi/TUEjHrqzYIpJySGqNtCu1xX50PidBvHTpck0apN8Vzuhi9bDhjjK2WIKf+t9W58pAwtj8yCRS7W3BhgRThBVAxmYRVsqCrTRn4OkiKGhfL5RtdMMI6He5bPNqjrD6CzuiwtuyWEXlJvcs2Hgb8j17D7/ECcvJ8f8Vp5mU/Qm97/be6b7Re4odtbyDss8q5rJYutdX7y9965EFNkK3yfZAC6I+TFPZ34I8qWLTymT2mxdVzAX34uHtAdFgZcJyK0MRtTXXQs3m8bCd1k9U9DJdFTlh9UNVjKzaLfp53q65xwU/wjr8ct79+XkCodJag95TkpAbIzjfJizFyoio1cosrTk29vJuV0C1OgYbN/Z94nh420S+rVzmyI2Bigll21MzoWz9lXlmmxah97ZzGvpx+1wlYL2j5j+7eonbTP5pr9n/mnHPG58NAAQQJsyZXpyeRcd/80X9FIBX09N7AG+v9nsX4//OT3FlQBoGAIGfVqs/iPDlLj8lAR0vNMvoK0mTS9b4QSLX1rZlJn5zt3y1rXGba+SIyy5IDwIUshcPgNCdlcEWLOIygVEgyoQ8RssMWTwoswzxtMxRJ1rmWSQdZWnUyKGPyGJILkwksPo3SRR3IAmSDO84gBeGHTjwr/K+e5PzNPCUKxd9F2PGWyAcYmeQqrV4PkpQN+ldzsOCb72QwkDgQ3K4HLajbCDRMQbgRvII/F8Q1WcQ9bnTiJwgiPb1dt3YhmKWgOXBHCeC3PiiTk6whFAUjjsQOheBmJckZUcHNBojKFV1VvV35ZLEAl8jxUvhZYgheJ54oEiecg+QpmgOkJxhBwA=) format('woff2');font-weight:400 700;size-adjust:122%;unicode-range:U+24-25,U+28-29,U+2B-2C,U+2E-3A,U+42}
+:root{--fu:0px;--ink:#140e1e;--panel:#1e1630;--panel2:#2a2042;--line:#4a3a6e;--pink:#ff4f8b;--gold:#ffd166;--cyan:#5fe0ff;--felt:#2f9a6a;--cream:#f4ead8;--dim:#a99fc0}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#0b0712;color:var(--cream);font-family:'Pixelify Sans',ui-monospace,Consolas,monospace;overflow:hidden;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#0b0712;color:var(--cream);font-family:'HG Clear','Pixelify Sans',ui-monospace,Consolas,monospace;font-variant-ligatures:none;overflow:hidden;user-select:none;-webkit-user-select:none}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#231638 0%,#0b0712 70%)}
 #stage{position:relative;overflow:hidden}
 #stage.sm #top{gap:6px;padding:6px}
 #stage.sm .pill{padding:4px 8px}
-#stage.sm button{font-size:12px;padding:5px 8px}
-#stage.sm #brand b{font-size:14px}
+#stage.sm button{font-size:calc(12px + var(--fu));padding:5px 8px}
+#stage.sm #brand b{font-size:calc(14px + var(--fu))}
 #stage.sm #money{font-size:17px;min-width:70px}
 #stage.sm #vibe{min-width:180px}
-#stage.sm #vibe .row{font-size:11px}
-#stage.sm #goals{width:210px;font-size:11px}
+#stage.sm #vibe .row{font-size:calc(11px + var(--fu))}
+#stage.sm #goals{width:210px;font-size:calc(11px + var(--fu))}
 #stage.sm #shop{width:300px;top:56px}
 #stage.sm kbd{display:none}
 canvas#c{display:block;image-rendering:pixelated;touch-action:none;cursor:default}
@@ -33,67 +36,67 @@ canvas#c{display:block;image-rendering:pixelated;touch-action:none;cursor:defaul
 .pill{pointer-events:auto;background:linear-gradient(#2a2042ee,#1e1630ee);border:2px solid var(--line);border-radius:10px;padding:6px 12px;box-shadow:0 3px 0 #0008}
 #brand{display:flex;align-items:center;gap:8px}
 #brand b{font-size:17px;color:var(--pink);text-shadow:0 0 8px #ff4f8b88}
-#brand small{display:block;color:var(--dim);font-size:12px}
+#brand small{display:block;color:var(--dim);font-size:calc(12px + var(--fu))}
 #clock{display:flex;align-items:center;gap:6px;padding-left:7px;padding-right:9px}
-#clkT{font-size:15px;white-space:nowrap}
+#clkT{font-size:calc(15px + var(--fu));white-space:nowrap}
 #clkFace{position:relative;width:22px;height:22px;border-radius:50%;background:var(--cream);box-shadow:inset 0 0 0 2px #c9d1da;flex:none}
 #clkFace b{position:absolute;left:10px;bottom:11px;width:2px;background:var(--ink);transform-origin:50% 100%;border-radius:1px}
 #clkH{height:6px}#clkM{height:9px;opacity:.8}
 #clock.late #clkT{color:var(--gold)}#clock.late{animation:clkPulse 1.6s ease-in-out infinite}
 @keyframes clkPulse{50%{box-shadow:0 0 0 2px #ffd16655}}
 @media (prefers-reduced-motion:reduce){#clock.late{animation:none}}
-#stage.sm #clkT{font-size:12px}
+#stage.sm #clkT{font-size:calc(12px + var(--fu))}
 #money{font-size:22px;color:var(--gold);min-width:92px;text-align:center}
 #money.flash{animation:pop .35s}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
 #vibe{min-width:230px}
-#vibe .row{display:flex;justify-content:space-between;font-size:13px;gap:10px}
+#vibe .row{display:flex;justify-content:space-between;font-size:calc(13px + var(--fu));gap:10px}
 #vbar{height:10px;background:#0b0712;border-radius:6px;margin-top:4px;overflow:hidden;border:1px solid #000}
 #vfill{height:100%;width:0;background:linear-gradient(90deg,#7a5cff,#ff4f8b,#ffd166);transition:width .6s cubic-bezier(.2,1.4,.4,1)}
 #vdesc{color:var(--gold)}
 .sp{flex:1}
-button{font-family:inherit;font-size:14px;color:var(--cream);background:#3a2c5e;border:2px solid #6a55a8;border-radius:9px;padding:7px 12px;cursor:pointer;box-shadow:0 3px 0 #0009;pointer-events:auto}
+button{font-family:inherit;font-size:calc(14px + var(--fu));color:var(--cream);background:#3a2c5e;border:2px solid #6a55a8;border-radius:9px;padding:7px 12px;cursor:pointer;box-shadow:0 3px 0 #0009;pointer-events:auto}
 button:hover{filter:brightness(1.2)}button:active{transform:translateY(2px);box-shadow:0 1px 0 #0009}
-button.big{background:linear-gradient(#ff6a9c,#e03874);border-color:#ffb1cb;color:#fff;font-size:15px}
+button.big{background:linear-gradient(#ff6a9c,#e03874);border-color:#ffb1cb;color:#fff;font-size:calc(15px + var(--fu))}
 button.go{background:linear-gradient(#3fbf86,#23855a);border-color:#9be8c4;color:#fff}
 button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
-kbd{font-family:inherit;font-size:11px;background:#0006;border:1px solid #fff3;border-radius:4px;padding:0 4px;margin-left:4px}
-#goals{position:absolute;left:10px;bottom:34px;width:260px;font-size:13px;pointer-events:auto}
+kbd{font-family:inherit;font-size:calc(11px + var(--fu));background:#0006;border:1px solid #fff3;border-radius:4px;padding:0 4px;margin-left:4px}
+#goals{position:absolute;left:10px;bottom:34px;width:260px;font-size:calc(13px + var(--fu));pointer-events:auto}
 #goals h4{cursor:pointer;display:flex;justify-content:space-between;gap:8px}
-#goals .stg{font-size:11px;color:var(--dim);margin:0 0 5px;border-bottom:1px dashed #ffffff22;padding-bottom:4px}
+#goals .stg{font-size:calc(11px + var(--fu));color:var(--dim);margin:0 0 5px;border-bottom:1px dashed #ffffff22;padding-bottom:4px}
 #goals .stg b{color:var(--gold);font-weight:400}
 #goals.min .stg{display:none}
-#bPause{padding:1px 6px;font-size:12px;box-shadow:none;margin-left:2px}
+#bPause{padding:1px 6px;font-size:calc(12px + var(--fu));box-shadow:none;margin-left:2px}
 #bPause.on{background:var(--gold);color:#1b1424;border-color:var(--gold)}
 #menu{position:absolute;right:10px;top:62px;display:flex;flex-direction:column;gap:6px;z-index:6}
 #menu button{text-align:left}
 #mapctl{position:absolute;right:10px;bottom:34px;display:flex;gap:5px;pointer-events:auto}
-#mapctl button{padding:4px 9px;font-size:13px;opacity:.85}
-#paused{position:absolute;left:50%;top:76px;transform:translateX(-50%);background:#140e1ee6;border:2px solid var(--gold);border-radius:10px;padding:4px 14px;display:flex;gap:10px;align-items:center;pointer-events:none;font-size:12px;color:var(--dim)}
-#paused b{color:var(--gold);font-size:15px;font-weight:400}
+#mapctl button{padding:4px 9px;font-size:calc(13px + var(--fu));opacity:.85}
+#paused{position:absolute;left:50%;top:76px;transform:translateX(-50%);background:#140e1ee6;border:2px solid var(--gold);border-radius:10px;padding:4px 14px;display:flex;gap:10px;align-items:center;pointer-events:none;font-size:calc(12px + var(--fu));color:var(--dim)}
+#paused b{color:var(--gold);font-size:calc(15px + var(--fu));font-weight:400}
 #paused[hidden],#menu[hidden]{display:none}
 #bSheet b{color:var(--gold);font-weight:400}
-.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl td{padding:5px 4px;border-bottom:1px solid #ffffff14;vertical-align:top}
-.tbl .acts{display:flex;flex-wrap:wrap;gap:4px}.tbl .acts button{font-size:11px;padding:3px 7px;box-shadow:none}
-.rel{font-size:11px;padding:1px 6px;border-radius:6px;background:#0005}.rel.good{color:#7dffb0}.rel.slow{color:#ffd166}.rel.shady{color:#ff7a7a}
-textarea.code{width:100%;height:90px;font-family:monospace;font-size:11px;background:#0008;color:var(--cream);border:1px solid var(--line);border-radius:8px;padding:6px;box-sizing:border-box}
+.tbl{width:100%;border-collapse:collapse;font-size:calc(13px + var(--fu))}.tbl td{padding:5px 4px;border-bottom:1px solid #ffffff14;vertical-align:top}
+.tbl .acts{display:flex;flex-wrap:wrap;gap:4px}.tbl .acts button{font-size:calc(11px + var(--fu));padding:3px 7px;box-shadow:none}
+.rel{font-size:calc(11px + var(--fu));padding:1px 6px;border-radius:6px;background:#0005}.rel.good{color:#7dffb0}.rel.slow{color:#ffd166}.rel.shady{color:#ff7a7a}
+textarea.code{width:100%;height:90px;font-family:monospace;font-size:calc(11px + var(--fu));background:#0008;color:var(--cream);border:1px solid var(--line);border-radius:8px;padding:6px;box-sizing:border-box}
 input.name{font-family:inherit;font-size:18px;padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:#0008;color:var(--cream);width:90%;text-align:center}
 #goals.min .g{display:none}
 #goals.min{width:auto}
-#goals h4{margin:0 0 4px;font-size:12px;color:var(--cyan);font-weight:400}
+#goals h4{margin:0 0 4px;font-size:calc(12px + var(--fu));color:var(--cyan);font-weight:400}
 #goals .g{display:flex;gap:6px;margin:3px 0;align-items:flex-start}
 #goals .g i{font-style:normal;color:var(--gold);white-space:nowrap}
 #goals .g.done{color:#7dffb0;animation:pop .5s}
-#hint{position:absolute;left:280px;right:200px;bottom:8px;text-align:center;font-size:12px;color:var(--dim);pointer-events:none;text-shadow:0 1px 0 #000}
+#hint{position:absolute;left:280px;right:200px;bottom:8px;text-align:center;font-size:calc(12px + var(--fu));color:var(--dim);pointer-events:none;text-shadow:0 1px 0 #000}
 #shop{position:absolute;right:8px;top:70px;bottom:34px;width:372px;background:linear-gradient(#241a3cf5,#17102af5);border:2px solid var(--line);border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 30px #000a;transform:translateX(110%);transition:transform .25s cubic-bezier(.2,1.2,.4,1)}
 #shop.open{transform:none}
 /* A closed shop is hidden outright, not just slid off. On iPhones the notch inset pushed the slid-off panel partly back on screen. */
 #shop:not(.open){visibility:hidden;pointer-events:none;transition:transform .25s cubic-bezier(.2,1.2,.4,1),visibility 0s .25s}
 #stage.cmp #shop:not(.open){transform:translateX(calc(110% + 80px))}
 #shop header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:2px solid var(--line)}
-#shop header b{color:var(--gold);font-size:16px}
+#shop header b{color:var(--gold);font-size:calc(16px + var(--fu))}
 #tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px}
-#tabs button{padding:4px 8px;font-size:12px;box-shadow:none}
+#tabs button{padding:4px 8px;font-size:calc(12px + var(--fu));box-shadow:none}
 #tabs button.on{background:var(--pink);border-color:#ffb1cb}
 #list{overflow:auto;padding:0 8px 8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
 .card{background:#2a2042;border:2px solid #45366c;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;transition:transform .1s}
@@ -102,13 +105,13 @@ input.name{font-family:inherit;font-size:18px;padding:6px 10px;border-radius:8px
 .card.lock{filter:grayscale(.85);border-style:dashed}
 .card.lock .d{color:#ffd166}
 .card canvas{width:100%;image-rendering:pixelated;background:radial-gradient(#3a2d5a,#221838);border-radius:6px}
-.card .n{font-size:13px;color:#fff}.card .d{font-size:11px;color:var(--dim);min-height:38px}
-.card .s{font-size:11px;color:var(--cyan)}
-.card .p{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-size:14px}
+.card .n{font-size:calc(13px + var(--fu));color:#fff}.card .d{font-size:calc(11px + var(--fu));color:var(--dim);min-height:38px}
+.card .s{font-size:calc(11px + var(--fu));color:var(--cyan)}
+.card .p{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-size:calc(14px + var(--fu))}
 .card .p span.own{color:#7dffb0}
 #act{position:absolute;display:none;gap:5px;transform:translate(-50%,-100%);z-index:5}
-#act button{padding:5px 9px;font-size:12px}
-#toast{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);background:#140e1eee;border:2px solid var(--pink);border-radius:10px;padding:8px 16px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:70%;text-align:center}
+#act button{padding:5px 9px;font-size:calc(12px + var(--fu))}
+#toast{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);background:#140e1eee;border:2px solid var(--pink);border-radius:10px;padding:8px 16px;font-size:calc(15px + var(--fu));opacity:0;transition:opacity .25s;pointer-events:none;max-width:70%;text-align:center}
 #toast.on{opacity:1}
 #banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) scale(.2);opacity:0;text-align:center;pointer-events:none;white-space:nowrap}
 #banner.on{animation:ban 2.6s forwards}
@@ -118,31 +121,31 @@ input.name{font-family:inherit;font-size:18px;padding:6px 10px;border-radius:8px
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0712cc;z-index:10}
 .overlay[hidden]{display:none}
 .box.wide{max-width:880px;width:92%;text-align:left;max-height:94%;overflow:auto;padding:16px 22px}
-.box.wide h2{text-align:center}.box.wide h4{margin:10px 0 4px;color:var(--cyan);font-weight:400;font-size:13px}
-.prow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:3px 0;font-size:13px}.prow b{min-width:118px;font-weight:600}
-.chip{background:#3a2c5e;border-radius:6px;padding:1px 6px;font-size:11px;color:var(--cream)}.chip.q{color:var(--dim)}.chip.bad{background:#7a1f33;color:#ffd0d8}.chip.good{background:#1f6a48;color:#d6ffe8}
-.opts{display:flex;flex-wrap:wrap;gap:6px}.opt{font-size:12px;padding:5px 9px;box-shadow:none;text-align:left;max-width:216px}.opt small{display:block;color:var(--dim);font-size:10px}.opt.on{background:#23855a;border-color:#9be8c4}.opt.on small{color:#d6ffe8}
+.box.wide h2{text-align:center}.box.wide h4{margin:10px 0 4px;color:var(--cyan);font-weight:400;font-size:calc(13px + var(--fu))}
+.prow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:3px 0;font-size:calc(13px + var(--fu))}.prow b{min-width:118px;font-weight:600}
+.chip{background:#3a2c5e;border-radius:6px;padding:1px 6px;font-size:calc(11px + var(--fu));color:var(--cream)}.chip.q{color:var(--dim)}.chip.bad{background:#7a1f33;color:#ffd0d8}.chip.good{background:#1f6a48;color:#d6ffe8}
+.opts{display:flex;flex-wrap:wrap;gap:6px}.opt{font-size:calc(12px + var(--fu));padding:5px 9px;box-shadow:none;text-align:left;max-width:216px}.opt small{display:block;color:var(--dim);font-size:calc(10px + var(--fu))}.opt.on{background:#23855a;border-color:#9be8c4}.opt.on small{color:#d6ffe8}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
-.grow{display:flex;gap:6px;align-items:baseline;font-size:13px;margin:2px 0}.grow i{font-style:normal;color:var(--dim);font-size:12px}
+.grow{display:flex;gap:6px;align-items:baseline;font-size:calc(13px + var(--fu));margin:2px 0}.grow i{font-style:normal;color:var(--dim);font-size:calc(12px + var(--fu))}
 .box{background:linear-gradient(#2a2042,#17102a);border:3px solid var(--pink);border-radius:16px;padding:22px 28px;max-width:520px;box-shadow:0 0 40px #ff4f8b55;text-align:center}
 .box h2{margin:0 0 8px;font-size:26px;color:var(--gold)}
-.box table{margin:8px auto;font-size:16px;border-collapse:collapse}.box td{padding:2px 12px;text-align:left}.box td:last-child{text-align:right;color:var(--gold)}
-.box .q{color:var(--dim);font-size:14px;margin:4px 0;font-style:italic}
+.box table{margin:8px auto;font-size:calc(16px + var(--fu));border-collapse:collapse}.box td{padding:2px 12px;text-align:left}.box td:last-child{text-align:right;color:var(--gold)}
+.box .q{color:var(--dim);font-size:calc(14px + var(--fu));margin:4px 0;font-style:italic}
 .box{max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .box .acts{position:sticky;bottom:-22px;margin:10px -8px -10px;padding:10px 0 12px;background:linear-gradient(#17102a00,#17102a 35%);text-align:center}
 #stage.cmp .box .acts{bottom:-12px}
-.box .bx{position:sticky;top:-10px;float:right;margin:-12px -18px 0 0;width:34px;height:34px;padding:0;border-radius:50%;font-size:16px;line-height:1;z-index:2}
+.box .bx{position:sticky;top:-10px;float:right;margin:-12px -18px 0 0;width:34px;height:34px;padding:0;border-radius:50%;font-size:calc(16px + var(--fu));line-height:1;z-index:2}
 .box .tot td{border-top:2px solid var(--line);font-size:20px;color:#7dffb0!important}
 #title .logo{font-size:64px;line-height:.95;color:var(--pink);text-shadow:0 0 12px #ff4f8b,0 0 40px #ff4f8b99,0 5px 0 #7a1f47;animation:flick 4s infinite}
 #title .logo em{font-style:normal;color:var(--gold);text-shadow:0 0 12px #ffd166,0 0 40px #ffd16699,0 5px 0 #8a5a12}
 @keyframes flick{0%,100%{opacity:1}42%{opacity:1}43%{opacity:.6}44%{opacity:1}47%{opacity:.75}48%{opacity:1}}
 #title p{font-size:17px;color:var(--cream);max-width:440px;margin:14px auto}
-#title .sub{color:var(--dim);font-size:13px}
+#title .sub{color:var(--dim);font-size:calc(13px + var(--fu))}
 #title{background:#0b0712b8;flex-direction:column}
-#title .toy{display:inline-block;margin:0 0 14px;padding:4px 12px;border:2px dashed var(--gold);border-radius:999px;color:var(--gold);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
-#title .links{font-size:13px;color:var(--dim);margin:10px auto 0;max-width:440px;line-height:1.6}
+#title .toy{display:inline-block;margin:0 0 14px;padding:4px 12px;border:2px dashed var(--gold);border-radius:999px;color:var(--gold);font-size:calc(13px + var(--fu));letter-spacing:.08em;text-transform:uppercase}
+#title .links{font-size:calc(13px + var(--fu));color:var(--dim);margin:10px auto 0;max-width:440px;line-height:1.6}
 #title .links a,#toyTag a{color:var(--cyan)}
-#toyTag{position:absolute;right:8px;bottom:6px;z-index:5;font-size:11px;color:var(--dim);background:#140e1ecc;border:1px solid var(--line);border-radius:8px;padding:3px 8px;pointer-events:auto}
+#toyTag{position:absolute;right:8px;bottom:6px;z-index:5;font-size:calc(11px + var(--fu));color:var(--dim);background:#140e1ecc;border:1px solid var(--line);border-radius:8px;padding:3px 8px;pointer-events:auto}
 #toyTag b{color:var(--gold)}
 #title .links .copy{opacity:.7;font-size:.9em}
 #hint{padding:0}
@@ -151,9 +154,9 @@ input.name{font-family:inherit;font-size:18px;padding:6px 10px;border-radius:8px
 #nhud[hidden],#peek[hidden]{display:none}
 #nhud .nrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
 #nhClock{font-size:17px;color:var(--gold);font-weight:400;min-width:84px}
-#nhInfo{font-size:12px;color:var(--dim)}
+#nhInfo{font-size:calc(12px + var(--fu));color:var(--dim)}
 #nhSp{display:flex;gap:3px}
-#nhud button{padding:4px 9px;font-size:13px}
+#nhud button{padding:4px 9px;font-size:calc(13px + var(--fu))}
 #nhSp button.on,#nhWatch.on{background:var(--gold);color:#1b1424;border-color:var(--gold)}
 .ch{display:flex;flex-direction:column;gap:2px;align-items:stretch;min-width:74px}
 .ch i{display:block;height:5px;background:#0b0712;border-radius:3px;overflow:hidden}.ch i b{display:block;height:100%;background:#7dffb0;width:0}
@@ -162,29 +165,29 @@ input.name{font-family:inherit;font-size:18px;padding:6px 10px;border-radius:8px
 @media (prefers-reduced-motion:reduce){.ch.bad{animation:none}}
 #stage.night #goals,#stage.night #hint{display:none}
 #stage.night #toast{bottom:112px}
-#peek{position:absolute;left:10px;top:112px;width:296px;z-index:6;font-size:12px;max-height:62%;overflow:auto}
-#peek h4{margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;color:var(--cyan);font-weight:400;font-size:12px}
+#peek{position:absolute;left:10px;top:112px;width:296px;z-index:6;font-size:calc(12px + var(--fu));max-height:62%;overflow:auto}
+#peek h4{margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;color:var(--cyan);font-weight:400;font-size:calc(12px + var(--fu))}
 #peek .bd{min-height:34px;margin:2px 0 6px;text-align:center}
 #peek .q{color:var(--dim);font-style:italic}
-.cd{display:inline-block;width:20px;padding:2px 0;margin:0 1px;border-radius:3px;background:var(--cream);color:#1b1424;text-align:center;font-size:12px;line-height:1.05;font-weight:600}.cd i{display:block;font-style:normal;font-size:11px}.cd.r{color:#d23a44}.cd.dim{opacity:.35}
-.pk{display:flex;align-items:center;gap:3px;margin:2px 0}.pk b{flex:0 0 96px;font-weight:400;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pk small{color:var(--dim);font-size:10px;margin-left:4px}.pk.out b{opacity:.5}.pk.win b,.pk.win small{color:var(--gold)}
-#peek .ln{margin-top:6px;color:var(--cream);line-height:1.4;font-size:11px;border-top:1px dashed #ffffff22;padding-top:4px}
+.cd{display:inline-block;width:20px;padding:2px 0;margin:0 1px;border-radius:3px;background:var(--cream);color:#1b1424;text-align:center;font-size:calc(12px + var(--fu));line-height:1.05;font-weight:600}.cd i{display:block;font-style:normal;font-size:calc(11px + var(--fu))}.cd.r{color:#d23a44}.cd.dim{opacity:.35}
+.pk{display:flex;align-items:center;gap:3px;margin:2px 0}.pk b{flex:0 0 96px;font-weight:400;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pk small{color:var(--dim);font-size:calc(10px + var(--fu));margin-left:4px}.pk.out b{opacity:.5}.pk.win b,.pk.win small{color:var(--gold)}
+#peek .ln{margin-top:6px;color:var(--cream);line-height:1.4;font-size:calc(11px + var(--fu));border-top:1px dashed #ffffff22;padding-top:4px}
 .lbar{height:8px;background:#0b0712;border-radius:4px;overflow:hidden}.lbar i{display:block;height:100%}
 .opt.st.on{border-color:#9be8c4}
 .tbl small{color:var(--dim)}
 .chip.dim{color:var(--dim)}
 #side{position:absolute;left:10px;top:64px;display:flex;flex-direction:column;gap:6px;z-index:4;align-items:flex-start;pointer-events:none}
-#side button{padding:5px 10px;font-size:13px}
+#side button{padding:5px 10px;font-size:calc(13px + var(--fu))}
 #side button[hidden]{display:none}
 #stage.night #side,#stage.night #bWeek,#stage.night #bHost,#stage.night #bShop{display:none}
 #stage.sm #side{top:auto;bottom:66px;left:auto;right:10px;flex-direction:row;z-index:1}
 #stage.sm.night #vibe{display:none}
 #stage.sm #nhud{right:8px;bottom:26px;gap:3px}
-#stage.sm #nhud button{font-size:11px;padding:3px 6px}
+#stage.sm #nhud button{font-size:calc(11px + var(--fu));padding:3px 6px}
 #stage.sm #nhud .pill{padding:3px 6px}
 #stage.sm .ch{min-width:54px}
-#stage.sm #nhClock{font-size:13px;min-width:60px}#stage.sm #nhInfo{font-size:10px}
-#stage.sm #peek{left:auto;right:6px;top:46px;width:236px;max-height:50%;font-size:11px;padding:4px 8px}
+#stage.sm #nhClock{font-size:calc(13px + var(--fu));min-width:60px}#stage.sm #nhInfo{font-size:calc(10px + var(--fu))}
+#stage.sm #peek{left:auto;right:6px;top:46px;width:236px;max-height:50%;font-size:calc(11px + var(--fu));padding:4px 8px}
 #stage.sm.night #mapctl{display:none}
 #stage:has(#shop.open) #side{display:none}
 
@@ -202,37 +205,121 @@ button[hidden]{display:none!important}
 #stage.cmp #top{left:calc(4px + var(--sl));top:calc(4px + var(--st));right:auto;width:auto;max-width:calc(50vw - 40px);flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;padding:0;z-index:4}
 #stage.cmp #top .sp{display:none}
 #stage.cmp #brand canvas,#stage.cmp #brand b{display:none}
-#stage.cmp #brand small{font-size:10px;max-width:118px;line-height:1.2}
+#stage.cmp #brand small{font-size:calc(10px + var(--fu));max-width:118px;line-height:1.2}
 #stage.cmp #top .pill{padding:3px 7px}
-#stage.cmp #money{font-size:16px;min-width:0;text-align:center}
-#stage.cmp #clkT{font-size:12px}#stage.cmp #clkFace{width:16px;height:16px}#stage.cmp #clkFace b{left:7px;bottom:8px}#stage.cmp #clkH{height:4px}#stage.cmp #clkM{height:6px}
+#stage.cmp #money{font-size:calc(16px + var(--fu));min-width:0;text-align:center}
+#stage.cmp #clkT{font-size:calc(12px + var(--fu))}#stage.cmp #clkFace{width:16px;height:16px}#stage.cmp #clkFace b{left:7px;bottom:8px}#stage.cmp #clkH{height:4px}#stage.cmp #clkM{height:6px}
 #stage.cmp #vibe{min-width:0;width:118px}
-#stage.cmp #vibe .row{font-size:10px}
+#stage.cmp #vibe .row{font-size:calc(10px + var(--fu))}
 #stage.cmp #vibe #vdesc,#stage.cmp #vibe .row+#vbar+.row{display:none}
 #stage.cmp #rdock{display:flex;flex-direction:column;gap:5px;right:calc(4px + var(--sr));top:calc(4px + var(--st));z-index:5;align-items:stretch}
-#stage.cmp #rdock button{font-size:12px;padding:5px 9px}
+#stage.cmp #rdock button{font-size:calc(12px + var(--fu));padding:5px 9px}
 #stage.cmp #rdock kbd{display:none}
 #stage.cmp #rdock .rrow{display:flex;gap:5px}#stage.cmp #rdock .rrow button{flex:1}
 #stage.cmp #menu{right:calc(4px + var(--sr));top:calc(4px + var(--st));z-index:9;max-height:calc(var(--vh) - 8px);overflow:auto;padding:6px}
-#stage.cmp #menu button{font-size:12px;padding:5px 9px}
+#stage.cmp #menu button{font-size:calc(12px + var(--fu));padding:5px 9px}
 #stage.cmp #side{display:none}
-#stage.cmp #goals{left:calc(4px + var(--sl));bottom:calc(4px + var(--sb));width:200px;font-size:10px;max-height:46vh;overflow:auto;padding:4px 8px;z-index:4}
+#stage.cmp #goals{left:calc(4px + var(--sl));bottom:calc(4px + var(--sb));width:200px;font-size:calc(10px + var(--fu));max-height:46vh;overflow:auto;padding:4px 8px;z-index:4}
 #stage.cmp #goals.min{width:auto}
-#stage.cmp #goals h4{font-size:10px;margin:0}
+#stage.cmp #goals h4{font-size:calc(10px + var(--fu));margin:0}
 #stage.cmp #mapctl{right:calc(4px + var(--sr));bottom:calc(26px + var(--sb));z-index:4}
-#stage.cmp #mapctl button{font-size:11px;padding:3px 7px}
-#stage.cmp #toyTag{right:calc(4px + var(--sr));bottom:calc(3px + var(--sb));font-size:9px;padding:2px 6px}
+#stage.cmp #mapctl button{font-size:calc(11px + var(--fu));padding:3px 7px}
+#stage.cmp #toyTag{right:calc(4px + var(--sr));bottom:calc(3px + var(--sb));font-size:calc(9px + var(--fu));padding:2px 6px}
 #stage.cmp #shop{top:calc(4px + var(--st));bottom:calc(4px + var(--sb));right:calc(4px + var(--sr));width:min(360px,62vw);z-index:8}
 #stage.cmp .overlay{z-index:20}
 #stage.cmp .box{max-height:calc(var(--vh) - 16px);overflow:auto;padding:12px 16px;max-width:min(560px,94vw)}
 #stage.cmp #nhud{left:calc(130px + var(--sl));right:calc(96px + var(--sr));bottom:calc(4px + var(--sb));z-index:6}
 #stage.cmp #peek{right:calc(4px + var(--sr));left:auto;top:calc(4px + var(--st));width:230px;max-height:calc(var(--vh) - 60px);z-index:7}
-#stage.cmp #toast{bottom:calc(44px + var(--sb));font-size:12px;padding:5px 10px}
+#stage.cmp #toast{bottom:calc(44px + var(--sb));font-size:calc(12px + var(--fu));padding:5px 10px}
 #stage.cmp.night #vibe{display:none}
 #stage.cmp.night #goals{display:none}
 .grow .up{color:#7dffb0}.grow .dn{color:#ff8fa8}
-.fx{display:flex;flex-direction:column;gap:1px;margin:3px 0 5px;font-size:13px;padding-left:8px;border-left:3px solid var(--gold)}.fx i{font-style:normal;color:var(--gold);font-size:12px}
+.fx{display:flex;flex-direction:column;gap:1px;margin:3px 0 5px;font-size:calc(13px + var(--fu));padding-left:8px;border-left:3px solid var(--gold)}.fx i{font-style:normal;color:var(--gold);font-size:calc(12px + var(--fu))}
 .q.cause b{color:var(--cream);font-weight:400}
+/* ===== Readable on phones (2026-12-23, owner) =====
+   .ph = any phone-size screen, .por = held upright, .tch = tablet. --fu is added to every small text size, so 10px becomes 14px on a phone. */
+#stage.ph{--fu:4px}
+#stage.tch{--fu:2px}
+#stage.ph .box h2{font-size:24px}
+#stage.ph .box p,#stage.ph .opt small{line-height:1.45}
+#stage.ph .opt{max-width:none}
+/* the mentor cards */
+.mentor .mface{flex:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(#4a3a6e,#221838);border-radius:12px;padding:8px 14px}
+.mentor .mface canvas{width:64px!important;display:block}
+.mentor i{font-style:normal;color:var(--cyan)}
+.box.mentor{max-width:900px;width:92%}
+.mentor .mlead{font-size:16px;line-height:1.45;margin:0 auto 12px;max-width:620px}
+.mrow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mcard{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:none!important;padding:14px 12px;text-align:center;border-radius:14px}
+.mcard:focus-visible{outline:3px solid var(--gold);outline-offset:-1px}
+.mtx{display:flex;flex-direction:column;gap:5px;flex:1}
+.mtx b{font-size:20px;color:var(--gold);font-weight:600}.mtx i{font-size:16px}
+.mtx .mhook{font-size:16px;line-height:1.35}.mtx em{font-style:normal;font-size:14px;color:#ff9ac0;margin-top:auto}
+.mnav{display:none}
+.box.mentor.open{max-width:560px;text-align:left}
+.mhead{display:flex;gap:16px;align-items:center}.mhead h2{margin:0 0 4px}.mhead i{font-size:18px}
+.mentor.open p,.mentor.open li{font-size:18px;line-height:1.45;margin:10px 0}
+.mentor.open .mline{color:var(--gold)}
+.mentor.open h4{margin:14px 0 0;font-size:16px;font-weight:400;color:var(--cyan)}
+.mentor.open ul{margin:0;padding-left:22px}.mentor.open li{margin:4px 0}
+.mentor.open .acts{display:flex;gap:10px}.mentor.open .acts button{font-size:17px;padding:11px 14px;margin:0;max-width:none}.mentor.open .acts .go{flex:1;text-align:center}
+#stage.ph .mrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 9%}
+#stage.ph .mrow::-webkit-scrollbar{display:none}
+#stage.ph .mcard{flex:0 0 100%;scroll-snap-align:center;touch-action:pan-x pan-y}
+#stage.ph .mtx b{font-size:26px}#stage.ph .mtx i{font-size:19px}#stage.ph .mtx .mhook{font-size:19px}#stage.ph .mtx em{font-size:16px}
+#stage.ph .mnav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px}
+#stage.ph .mnav button{font-size:18px;min-width:52px;min-height:44px}
+.mdots{display:flex;gap:9px}.mdots i{width:11px;height:11px;border-radius:50%;background:#4a3a6e}.mdots i.on{background:var(--gold)}
+#stage.cmp .box.mentor{width:min(620px,90vw);max-width:none}
+#stage.cmp .mentor .mlead{display:none}
+#stage.cmp .mcard{flex-direction:row;text-align:left;gap:18px;padding:14px 18px}
+#stage.cmp .mcard .mface canvas{width:76px!important}
+/* held upright: the room sits in the middle, the numbers go above it, the to-do and controls below, and every window uses the whole screen */
+#stage.por #top,#stage.por #goals,#stage.por #mapctl,#stage.por #toyTag,#stage.por #shop,#stage.por #nhud,#stage.por #toast,#stage.por #peek,#stage.por #phone,#stage.por #paused,#stage.por .overlay{position:fixed}
+#stage.por .overlay{z-index:20}
+#stage.por #hint{display:none}
+#stage.por .box,#stage.por .box.wide{width:calc(100vw - 16px);max-width:none;max-height:calc(var(--vh) - 16px - var(--st) - var(--sb));padding:18px 16px}
+#stage.por .box .acts{bottom:-18px}
+#stage.por #top{padding:calc(8px + var(--st)) 8px 8px;gap:7px}
+#stage.por #top .sp,#stage.por #brand canvas{display:none}
+#stage.por #vibe{flex:1 1 100%}
+#stage.por #bHost,#stage.por #bShop{flex:1}
+#stage.por #goals{left:8px;right:8px;bottom:calc(84px + var(--sb));width:auto;max-height:calc(50vh - 250px);overflow:auto}
+#stage.por #goals.min{right:auto}
+#stage.por #mapctl{right:8px;bottom:calc(38px + var(--sb))}
+#stage.por #toyTag{right:8px;bottom:calc(6px + var(--sb))}
+#stage.por #shop{left:8px;right:8px;width:auto;top:calc(8px + var(--st));bottom:calc(8px + var(--sb));z-index:8}
+#stage.por #shop:not(.open){transform:translateX(110%)}
+#stage.por #phone{left:8px;right:8px;width:auto;top:calc(8px + var(--st));height:calc(var(--vh) - 16px - var(--st) - var(--sb))}
+#stage.por #nhud{left:8px;right:8px;bottom:calc(38px + var(--sb))}
+#stage.por #peek{left:8px;right:8px;width:auto;top:auto;bottom:calc(200px + var(--sb));max-height:50vh}
+#stage.por #toast{bottom:calc(120px + var(--sb));max-width:92%;width:max-content}
+#stage.por #title{overflow:auto;justify-content:flex-start;padding:calc(20px + var(--st)) 16px 20px;text-align:center}
+#stage.por #title>:first-child{margin-top:auto}#stage.por #title>:last-child{margin-bottom:auto}
+#stage.por #brand,#stage.por #money,#stage.por #owed,#stage.por #bFS{order:-1}
+#stage.por #bHost,#stage.por #bShop{white-space:nowrap}
+#stage.ph .box p{margin:9px 0}
+#stage.cmp .mhead .mface{padding:4px 10px}#stage.cmp .mhead .mface canvas{width:36px!important}
+#stage.cmp .mentor.open p{margin:7px 0}#stage.cmp .mentor.open h4{margin:8px 0 0}
+/* title screen, phone held sideways: smaller logo on one line, and it scrolls instead of running off both ends */
+#stage.cmp #title{overflow:auto;justify-content:flex-start;padding:10px 16px;text-align:center}
+#stage.cmp #title .logo{font-size:40px}#stage.cmp #title .logo br{display:none}#stage.cmp #title .toy{margin-bottom:8px}
+#stage.cmp #title p{margin:10px auto;max-width:600px}
+/* crew list and money sheet: on a phone each person is a block, not a squeezed table row */
+#stage.ph .tbl,#stage.ph .tbl tbody{display:block;margin:8px 0}
+#stage.ph .tbl tr{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid #ffffff22}
+#stage.ph .tbl td{display:block;border:0;padding:0;min-width:0;text-align:left;width:auto!important}
+#stage.ph .tbl td:not(:first-child){grid-column:2}
+#stage.ph .tbl .chip{display:inline-block;margin-top:3px}
+#stage.ph .chip{white-space:nowrap;display:inline-block;margin-bottom:3px}
+#stage.cmp .box.wide{max-width:min(720px,94vw)}
+/* night controls */
+#stage.cmp #nhud{--fu:2px;right:calc(8px + var(--sr))}
+#stage.cmp.night #toyTag{display:none}
+#stage.cmp.night #toast{bottom:calc(100px + var(--sb))}
+#stage.por.night #toast{bottom:calc(172px + var(--sb))}
+#stage.ph .prow b{min-width:96px}
+#stage.ph .opts{min-width:0}#stage.ph .chip.q{white-space:normal}#stage.ph .opt{white-space:normal}
 </style>
 </head>
 <body>
@@ -258,7 +345,7 @@ button[hidden]{display:none!important}
 <div id="mapctl"><button id="bRot" title="Rotate the room (Q, Shift+Q back)">⟳ N</button><button id="bZout" title="Zoom out (-)">−</button><button id="bZin" title="Zoom in (+)">+</button></div>
 <div id="paused" hidden><b class="disp">PAUSED</b><span>The night is on hold. Press P or a speed button to go on.</span></div>
 <div id="nhud" hidden><div class="pill nrow"><b id="nhClock">8:00 PM</b><span id="nhInfo"></span><span id="nhSp"><button data-sp="0" title="Pause (P)">II</button><button data-sp="1" title="Normal speed (1)">▶</button><button data-sp="2" title="Double speed (2)">▶▶</button><button data-sp="6" title="Fast-forward (3)">▶▶▶</button></span><button id="nhWatch" title="Look in on a hand (V)">Watch a hand</button><button id="nhLast" title="Two more hands, then close up (L)">Last call</button></div><div class="nrow" id="nhCh"></div></div>
-<div class="pill" id="peek" hidden><h4><span>LOOKING IN ON A HAND</span><button id="peekX" style="padding:0 6px;font-size:11px;box-shadow:none">✕</button></h4><div id="peekBody"></div></div>
+<div class="pill" id="peek" hidden><h4><span>LOOKING IN ON A HAND</span><button id="peekX" style="padding:0 6px;font-size:calc(11px + var(--fu));box-shadow:none">✕</button></h4><div id="peekBody"></div></div>
 <div id="shop"><header><b class="disp">STOOP SALE</b><button id="bClose">✕</button></header><div id="tabs"></div><div id="list"></div></div>
 <div id="act"></div>
 <div id="toast"></div>
@@ -609,10 +696,13 @@ const ZMAX=4;
 function clampView(){ view.z=clamp(view.z,1,ZMAX); view.x=clamp(view.x,0,LW-LW/view.z); view.y=clamp(view.y,0,LH-LH/view.z); }
 function zoomAt(f,bx,by){ const z0=view.z, wx=view.x+bx/z0, wy=view.y+by/z0; view.z=clamp(z0*f,1,ZMAX); if(Math.abs(view.z-1)<.04)view.z=1; view.x=wx-bx/view.z; view.y=wy-by/view.z; view.free=view.z>1; clampView(); }
 const applyView=(c,dx=0,dy=0)=>c.setTransform(view.z,0,0,view.z,-view.x*view.z+dx,-view.y*view.z+dy);
+// Canvas labels: on a phone the room is drawn small, so names and bubbles scale back up to about 10 real pixels.
+function tagK(){ return $('stage').classList.contains('ph')?clamp(10/(5.5*S*view.z),1,2):1; }
 function resize(){
   const m=Math.min(innerWidth/LW, innerHeight/LH), cmp=innerHeight<=540&&innerWidth>innerHeight*1.2;
-  S = cmp ? Math.max(.6, Math.floor(m*20)/20) : m>=2 ? Math.floor(m) : Math.max(1, Math.floor(m*4)/4);
-  cv.width=Math.round(LW*S); cv.height=Math.round(LH*S); $('stage').classList.toggle('sm',S<3); $('stage').classList.toggle('xs',S<1.5); if(typeof setCompact==='function')setCompact(cmp); $('stage').style.width=cv.width+'px'; $('stage').style.height=cv.height+'px';
+  const por=innerWidth<=540&&!cmp;
+  S = cmp||por ? Math.max(.6, Math.floor(m*20)/20) : m>=2 ? Math.floor(m) : Math.max(1, Math.floor(m*4)/4);
+  cv.width=Math.round(LW*S); cv.height=Math.round(LH*S); $('stage').classList.toggle('sm',S<3); $('stage').classList.toggle('xs',S<1.5); $('stage').classList.toggle('por',por); $('stage').classList.toggle('ph',cmp||por); $('stage').classList.toggle('tch',!cmp&&!por&&S<3&&matchMedia('(pointer:coarse)').matches); if(typeof setCompact==='function')setCompact(cmp); $('stage').style.width=cv.width+'px'; $('stage').style.height=cv.height+'px';
 }
 addEventListener('resize',resize); resize();
 // View rotation: VR = 0..3 quarter turns. World coords stay fixed; only the projection turns.
@@ -1218,7 +1308,7 @@ function traitChips(q){ const G=q.G; if(!state.known[q.L.id])return '<span class
 function renderPrep(){ const p=prep, cost=prepCost(), opt=(on,label,sub,attr)=>`<button class="opt${on?' on':''}" ${attr}>${on?'✓ ':''}${label}<small>${sub}</small></button>`;
   $('mbox').className='box wide';
   $('mbox').innerHTML=`<h2 class="disp">TONIGHT'S LIST</h2><div class="q" style="text-align:center">${p.cal.name}, week ${Math.floor(state.day/7)+1}${p.cal.tag?' ('+p.cal.tag+')':''} · ${p.game?'On TV tonight: '+p.game+'.':'Nothing on TV tonight.'}${p.game&&!p.s.tv?' You have no TV.':p.game&&!p.s.cable?' Antenna only, so the picture is fuzzy.':''}${state.rakeCut>0?' · Rake cut ('+state.rakeCut+' more night'+(state.rakeCut>1?'s':'')+').':''}${state.dealer?' · Dealing tonight: '+state.dealer.name+'.':' · You are dealing.'}</div>${p.ppv?`<h4>PAY-PER-VIEW TONIGHT</h4><div class="opts">${opt(p.ppv.buy,p.ppv.name+' · $'+p.ppv.cost,'The fans will love it. Skip it and they will sulk a little.','data-ppv="1"')}</div>`:''}
-    <h4>WHO'S COMING (${p.guests.length}${p.guests.length>p.chairs.length?' for '+p.chairs.length+' seats':''})</h4>${p.texted>p.guests.length||p.skip.length?`<div class="q">You put the word out to ${Math.max(p.texted,p.guests.length)}.${p.skip.length?' Not tonight: '+p.skip.map(x=>x[0].name+' ('+x[1]+')').join(' · ')+'.':''} Doors at 7:30, cards at 8.${offTomorrow(p.cal)?' No work tomorrow for most of them, so it could run late.':''}</div>`:''}${p.guests.map((q,i)=>`<div class="prow"><b>${q.L.name}</b>${i>=p.chairs.length?`<span class="chip bad">waitlist</span><button class="opt" style="padding:2px 8px;font-size:11px" data-seat="${i}">Hold them a seat</button>`:p.guests.length>p.chairs.length?'<span class="chip good">seat held</span>':''}${traitChips(q)}${flowChips(q.L.id)}${outChip(q.L.id,p.cal)}</div>`).join('')}
+    <h4>WHO'S COMING (${p.guests.length}${p.guests.length>p.chairs.length?' for '+p.chairs.length+' seats':''})</h4>${p.texted>p.guests.length||p.skip.length?`<div class="q">You put the word out to ${Math.max(p.texted,p.guests.length)}.${p.skip.length?' Not tonight: '+p.skip.map(x=>x[0].name+' ('+x[1]+')').join(' · ')+'.':''} Doors at 7:30, cards at 8.${offTomorrow(p.cal)?' No work tomorrow for most of them, so it could run late.':''}</div>`:''}${p.guests.map((q,i)=>`<div class="prow"><b>${q.L.name}</b>${i>=p.chairs.length?`<span class="chip bad">waitlist</span><button class="opt" style="padding:2px 8px;font-size:calc(11px + var(--fu))" data-seat="${i}">Hold them a seat</button>`:p.guests.length>p.chairs.length?'<span class="chip good">seat held</span>':''}${traitChips(q)}${flowChips(q.L.id)}${outChip(q.L.id,p.cal)}</div>`).join('')}
     <h4>THE GAME</h4><div class="opts">${Object.keys(STAKES).map(k=>{const st=STAKES[k],ok=st.rep<=state.rep;return `<button class="opt${p.stakes===k?' on':''}" ${ok?'':'disabled style="opacity:.5"'} data-st="${k}">${p.stakes===k?'✓ ':''}${st.name}<small>${ok?st.blinds:'needs a bigger name around town'}</small></button>`;}).join('')}${opt(p.bomb,'Bomb pots','Everyone antes, no folding before the flop. Big pots, slower game.','data-bomb="1"')}${p.stakes!=='friendly'?opt(p.deep,'Uncapped buy-in','Deep stacks. Bigger pots, more of them hit the cap, and more people go broke.','data-deep="1"'):''}</div>
     <h4>RAKE (a percent of the pot, up to a cap)</h4><div class="opts">${Object.keys(RAKES).map(k=>{const r=RAKES[k];return `<button class="opt${p.rake===k?' on':''}" ${r.locked?'disabled style="opacity:.5"':''} data-rk="${k}">${p.rake===k?'✓ ':''}${r.name} · up to $${rakeCap(k,p.stakes)}<small>${r.note}</small></button>`;}).join('')}</div>${p.rake==='custom'&&state.rakeTune?rakeSteps():''}
     <h4>FOOD (price per head)</h4><div class="opts">${Object.keys(FOODS).map(f=>opt(p.foods.has(f),`${FOODS[f].name} · $${FOODS[f].cost}`,FOODS[f].desc,`data-f="${f}"`)).join('')}</div>
@@ -1280,8 +1370,8 @@ function dealerSpot(table,dl){ if(!table)return null; const dm=dims(table), L=CA
   if(!cand.length||!L)return null; const [x,y]=cand[0], cx=table.x+dm.w/2, cy=table.y+dm.d/2; const a={L,G:GUESTS[dl.id],x:x+.5,y:y+.5,walk:0,alpha:1,sat:false,isDealer:true}; facing(a,cx-a.x,cy-a.y); return a; }
 function dealerOffer(q){ const nm=q.L.name;
   $('mbox').className='box';
-  $('mbox').innerHTML=`<h2 class="disp">A WORD AFTER THE GAME</h2><p style="font-size:14px;line-height:1.5">${nm} hangs back while everybody else heads out. Did not win a hand all night and is in the hole to half the table.</p>
-    <p style="font-size:14px;line-height:1.5">"Listen. Let me deal for you. I'll learn. I work for tips, you play host, and I stop losing my rent."</p>
+  $('mbox').innerHTML=`<h2 class="disp">A WORD AFTER THE GAME</h2><p style="font-size:calc(14px + var(--fu));line-height:1.5">${nm} hangs back while everybody else heads out. Did not win a hand all night and is in the hole to half the table.</p>
+    <p style="font-size:calc(14px + var(--fu));line-height:1.5">"Listen. Let me deal for you. I'll learn. I work for tips, you play host, and I stop losing my rent."</p>
     <div class="q">A dealer frees you up. A green one is slower than you, a good one gets up to 40 hands an hour in. A new one makes mistakes, and mistakes mean floor calls.</div>
     <div style="text-align:center;margin-top:10px"><button class="big" id="bHire" data-enter>Teach ${nm} to deal</button> <button id="bNope">Not yet</button></div>`;
   const close=()=>{$('modal').hidden=true;$('mbox').className='box';refresh();};
@@ -1300,11 +1390,11 @@ function openDealer(){ const d=state.dealer; if(!d||night)return; const st=deale
 function rivalEvent(){ const d=state.dealer; if(!d)return; state.rivalDone=true;
   const takes=CAST.filter(c=>state.met[c.id]&&c.id!==d.id&&(!GUESTS[c.id].via||true)).sort((a,b)=>GUESTS[a.id].tip-GUESTS[b.id].tip+(Math.random()-.5)*.4).slice(0,2), names=takes.map(c=>c.name).join(' and ');
   $('mbox').className='box';
-  $('mbox').innerHTML=`<h2 class="disp">THE RIVAL GAME</h2><p style="font-size:14px;line-height:1.5">You hear it from the bodega guy, of all people. ${d.name} has been running a game on your off nights. Same players. Your players.</p>
-    <p style="font-size:14px;line-height:1.5">${d.name} learned to deal at your table, and now ${names} ${takes.length>1?'have':'has'} been told the other game has a lower rake and better snacks.</p>
+  $('mbox').innerHTML=`<h2 class="disp">THE RIVAL GAME</h2><p style="font-size:calc(14px + var(--fu));line-height:1.5">You hear it from the bodega guy, of all people. ${d.name} has been running a game on your off nights. Same players. Your players.</p>
+    <p style="font-size:calc(14px + var(--fu));line-height:1.5">${d.name} learned to deal at your table, and now ${names} ${takes.length>1?'have':'has'} been told the other game has a lower rake and better snacks.</p>
     <div class="q">${d.name} is gone either way. What do you do about the players?</div>
-    <div class="opts" style="flex-direction:column;margin-top:8px"><button class="opt" style="max-width:none;font-size:13px;padding:8px 11px" id="bLet">Let them go. Run a better room and they will be back.<small>${names} sit out your next 3 nights. Reputation takes a hit.</small></button>
-    <button class="opt" style="max-width:none;font-size:13px;padding:8px 11px" id="bMatch">Match it. Cut the rake until this blows over.<small>Everyone stays. You take 20% less rake for 3 nights.</small></button></div>`;
+    <div class="opts" style="flex-direction:column;margin-top:8px"><button class="opt" style="max-width:none;font-size:calc(13px + var(--fu));padding:8px 11px" id="bLet">Let them go. Run a better room and they will be back.<small>${names} sit out your next 3 nights. Reputation takes a hit.</small></button>
+    <button class="opt" style="max-width:none;font-size:calc(13px + var(--fu));padding:8px 11px" id="bMatch">Match it. Cut the rake until this blows over.<small>Everyone stays. You take 20% less rake for 3 nights.</small></button></div>`;
   const done=msg=>{ state.dealer=null; state.dealerPass=state.night+2; $('modal').hidden=true; $('mbox').className='box'; refresh(); save(); toast(msg,4200); };
   $('bLet').onclick=()=>{ takes.forEach(c=>state.poached[c.id]=3); state.rep=Math.max(2,state.rep-1.5); SFX.err(); done(d.name+' is out. You are dealing again.'); };
   $('bMatch').onclick=()=>{ state.rakeCut=3; SFX.pick(); done(d.name+' is out. Rake is cut for 3 nights and you are dealing again.'); };
@@ -1315,10 +1405,10 @@ function askCredit(){ const n=night, tq=n.creditQ; n.creditQ=null; if(!tq&&n.bi)
   setTimeout(()=>{ if(!night||night!==n)return;
     $('mbox').className='box';
     const asks=Math.random()<.55||q.G.rel<.5;
-    $('mbox').innerHTML=`<h2 class="disp">${asks?'OUT OF CASH':'BUSTED'}</h2><p style="font-size:14px;line-height:1.5">${asks?`${q.L.name} just lost the last of it and waves you over. "Spot me $${amt}? I'm good for it. You know I'm good for it."`:`${q.L.name} just lost the last of it, says nothing, and starts putting on a jacket. You could offer to put them on the sheet for $${amt}.`}</p><div class="q">${q.L.name} is <b>${relOf(q.L.id)[1].toLowerCase()}</b>${state.debt[q.L.id]?` and already owes you $${state.debt[q.L.id].amt}`:''}.</div>
+    $('mbox').innerHTML=`<h2 class="disp">${asks?'OUT OF CASH':'BUSTED'}</h2><p style="font-size:calc(14px + var(--fu));line-height:1.5">${asks?`${q.L.name} just lost the last of it and waves you over. "Spot me $${amt}? I'm good for it. You know I'm good for it."`:`${q.L.name} just lost the last of it, says nothing, and starts putting on a jacket. You could offer to put them on the sheet for $${amt}.`}</p><div class="q">${q.L.name} is <b>${relOf(q.L.id)[1].toLowerCase()}</b>${state.debt[q.L.id]?` and already owes you $${state.debt[q.L.id].amt}`:''}.</div>
       <div class="q">If ${q.L.name} leaves, the table gets shorter and the game breaks sooner. Credit keeps them in their seat for another hour or so, and every hour gets raked.</div>
-      <div class="opts" style="flex-direction:column;margin-top:8px"><button class="opt" style="max-width:none;font-size:13px;padding:8px 11px" id="bLend">Put ${q.L.name} on the books for $${amt}<small>The game runs longer. They may pay you back next time, or dodge you until they can.</small></button>
-      <button class="opt" style="max-width:none;font-size:13px;padding:8px 11px" id="bNoLend">Cash only. Sorry.<small>${q.L.name} goes home sore and the table is one player short.</small></button></div>`;
+      <div class="opts" style="flex-direction:column;margin-top:8px"><button class="opt" style="max-width:none;font-size:calc(13px + var(--fu));padding:8px 11px" id="bLend">Put ${q.L.name} on the books for $${amt}<small>The game runs longer. They may pay you back next time, or dodge you until they can.</small></button>
+      <button class="opt" style="max-width:none;font-size:calc(13px + var(--fu));padding:8px 11px" id="bNoLend">Cash only. Sorry.<small>${q.L.name} goes home sore and the table is one player short.</small></button></div>`;
     const go=()=>{$('modal').hidden=true;$('mbox').className='box';n.phase='play';n.handT=1.4;};
     $('bLend').onclick=()=>{ addMoney(-amt,q.x,q.y,50); addDebt(q.L.id,amt); q.ext=(q.ext||0)+1.5; if(q.inFor){q.inFor+=amt;q.stack+=amt;q.buys++;} n.info.credit={name:q.L.name,amt}; q.m=Math.min(100,q.m+8); q.notes.unshift({d:8,text:'you put them on the books'}); say(q,'you are a prince',2200); SFX.coin(); loyal(q.L.id,4); go(); };
     $('bNoLend').onclick=()=>{ q.m=Math.max(0,q.m-10); q.notes.unshift({d:-10,text:'went broke and you would not spot them'}); loyal(q.L.id,-3); SFX.pick(); go(); if(q.inFor)flowLeave(n,q,'bust'); else guestLeaves(n,q,'cold. real cold.'); };
@@ -1334,10 +1424,10 @@ function showFloor(call,actor,opp){ const n=night;
   setTimeout(()=>{ if(!night||night.floor!==n.floor)return; const w=!call.dealer&&state.warned[actor.L.id];
     $('mbox').className='box wide';
     $('mbox').innerHTML=`<h2 class="disp">FLOOR!</h2><div class="q" style="text-align:center">${call.title}${call.dealer?' · dealer mistake':''} · hour ${Math.floor(n.gt)+1}</div>
-      <p style="font-size:14px;line-height:1.5;margin:10px 0">${call.text(actor.L.name,opp.L.name)}</p>
+      <p style="font-size:calc(14px + var(--fu));line-height:1.5;margin:10px 0">${call.text(actor.L.name,opp.L.name)}</p>
       ${w?`<div class="q">You already gave ${actor.L.name} a warning on an earlier night. The table remembers.</div>`:''}
       <div class="q" style="margin:6px 0">Your ruling. Somebody is not going to love it.</div>
-      <div class="opts" style="flex-direction:column">${call.opts.map((o,i)=>`<button class="opt" style="max-width:none;font-size:13px;padding:8px 11px" data-r="${i}">${o.label}</button>`).join('')}</div>`;
+      <div class="opts" style="flex-direction:column">${call.opts.map((o,i)=>`<button class="opt" style="max-width:none;font-size:calc(13px + var(--fu));padding:8px 11px" data-r="${i}">${o.label}</button>`).join('')}</div>`;
     $('mbox').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>ruleFloor(+b.dataset.r)); $('modal').hidden=false; },1100);
   n.handT=1.2; n.phase='floor'; return true; }
 function ruleFloor(i){ const n=night; if(!n||!n.floor)return; const {call,actor,opp}=n.floor, opt=call.opts[i], warned=!!state.warned[actor.L.id]; n.floor=null;
@@ -1573,19 +1663,19 @@ function render(dt){ timeNow=performance.now(); const bg=bgs[VR]||(bgs[VR]=build
   const vg=g.createRadialGradient(LW/2,LH/2+10,120,LW/2,LH/2+10,330);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(6,2,14,.75)');g.fillStyle=vg;g.fillRect(0,0,LW,LH);
   // blit + crisp text layer
   ctx.setTransform(1,0,0,1,0,0); ctx.imageSmoothingEnabled=false; ctx.clearRect(0,0,cv.width,cv.height); ctx.drawImage(buf,0,0,cv.width,cv.height); ctx.setTransform(S*view.z,0,0,S*view.z,-view.x*S*view.z,-view.y*S*view.z);
-  const font=px=>`600 ${px}px 'Pixelify Sans',ui-monospace,monospace`; ctx.textAlign='center'; ctx.textBaseline='middle';
+  const font=px=>`600 ${px}px 'HG Clear','Pixelify Sans',ui-monospace,monospace`; ctx.textAlign='center'; ctx.textBaseline='middle';
   // names + bubbles
-  if(night&&night.dealerAct&&night.phase!=='leave'){ const q=night.dealerAct, p=iso(q.x,q.y,36), nm='Dealer: '+q.L.name; ctx.font=font(5.5); ctx.fillStyle='rgba(60,20,50,.8)'; const w=ctx.measureText(nm).width+4; ctx.fillRect(p.x-w/2,p.y-3.6,w,7); ctx.fillStyle='#ffd166'; ctx.textAlign='center'; ctx.fillText(nm,p.x,p.y+2); }
-  if(night)for(const q of night.guests){ if(q.alpha<=0)continue; const p=iso(q.x,q.y,q.sat?40:36); ctx.font=font(5.5); ctx.fillStyle='rgba(0,0,0,.6)'; const w=ctx.measureText(q.L.name).width+4; ctx.fillRect(p.x-w/2,p.y-3.6,w,7); ctx.fillStyle='#f4ead8'; ctx.fillText(q.L.name,p.x,p.y+.2); ctx.fillStyle=q.m>=70?'#7dffb0':q.m>=40?'#ffd166':'#ff7a7a'; ctx.strokeStyle='#140e1e'; ctx.lineWidth=.6; ctx.beginPath(); ctx.arc(p.x-w/2-3.4,p.y,2.4,0,7); ctx.fill(); ctx.stroke(); }
-  for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.t+=dt*(night?Math.max(1,Math.min(3,night.speed)):1);if(b.t>b.life||!night){bubbles.splice(i,1);continue;} const p=iso(b.g.x,b.g.y,b.g.sat?52:48); ctx.font=font(6.5); const w=Math.min(150,ctx.measureText(b.text).width+8), k=Math.min(1,b.t*8); ctx.globalAlpha=Math.min(1,(b.life-b.t)*4); const x=clamp(p.x,w/2+4,LW-w/2-4), y=p.y-6*k;
-    ctx.fillStyle='#f4ead8';ctx.strokeStyle='#1b1424';ctx.lineWidth=.8;ctx.beginPath();ctx.roundRect(x-w/2,y-6,w,12,4);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(p.x-2,y+6);ctx.lineTo(p.x,y+9);ctx.lineTo(p.x+2,y+6);ctx.fill();ctx.fillStyle='#1b1424';ctx.fillText(b.text,x,y+.4,w-6);ctx.globalAlpha=1; }
+  if(night&&night.dealerAct&&night.phase!=='leave'){ const q=night.dealerAct, p=iso(q.x,q.y,36), nm='Dealer: '+q.L.name; const tk=tagK(); ctx.font=font(5.5*tk); ctx.fillStyle='rgba(60,20,50,.8)'; const w=ctx.measureText(nm).width+4; ctx.fillRect(p.x-w/2,p.y-3.6*tk,w,7*tk); ctx.fillStyle='#ffd166'; ctx.textAlign='center'; ctx.fillText(nm,p.x,p.y+2); }
+  if(night)for(const q of night.guests){ if(q.alpha<=0)continue; const p=iso(q.x,q.y,q.sat?40:36); const tk=tagK(); ctx.font=font(5.5*tk); ctx.fillStyle='rgba(0,0,0,.6)'; const w=ctx.measureText(q.L.name).width+4; ctx.fillRect(p.x-w/2,p.y-3.6*tk,w,7*tk); ctx.fillStyle='#f4ead8'; ctx.fillText(q.L.name,p.x,p.y+.2); ctx.fillStyle=q.m>=70?'#7dffb0':q.m>=40?'#ffd166':'#ff7a7a'; ctx.strokeStyle='#140e1e'; ctx.lineWidth=.6; ctx.beginPath(); ctx.arc(p.x-w/2-3.4*tk,p.y,2.4*tk,0,7); ctx.fill(); ctx.stroke(); }
+  for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.t+=dt*(night?Math.max(1,Math.min(3,night.speed)):1);if(b.t>b.life||!night){bubbles.splice(i,1);continue;} const p=iso(b.g.x,b.g.y,b.g.sat?52:48); const tk=tagK(); ctx.font=font(6.5*tk); const w=Math.min(LW-12,ctx.measureText(b.text).width+8*tk), k=Math.min(1,b.t*8); ctx.globalAlpha=Math.min(1,(b.life-b.t)*4); const x=clamp(p.x,w/2+4,LW-w/2-4), y=p.y-6*k*tk;
+    ctx.fillStyle='#f4ead8';ctx.strokeStyle='#1b1424';ctx.lineWidth=.8;ctx.beginPath();ctx.roundRect(x-w/2,y-6*tk,w,12*tk,4*tk);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(p.x-2,y+6*tk);ctx.lineTo(p.x,y+9*tk);ctx.lineTo(p.x+2,y+6*tk);ctx.fill();ctx.fillStyle='#1b1424';ctx.fillText(b.text,x,y+.4,w-6);ctx.globalAlpha=1; }
   // board cards during hands
   if(night&&night.board&&night.boardT>0){ const dm=dims(night.s.table), p=iso(night.s.table.x+dm.w/2,night.s.table.y+dm.d/2,92); ctx.globalAlpha=Math.min(1,night.boardT*3); night.board.forEach((cd,i)=>{ const x=p.x-31+i*13, y=p.y-8-Math.max(0,(night.boardT-1.5)*30-i*2); ctx.fillStyle='#f4ead8';ctx.strokeStyle='#1b1424';ctx.lineWidth=.7;ctx.beginPath();ctx.roundRect(x,y,11,15,1.6);ctx.fill();ctx.stroke(); ctx.fillStyle=(cd.s===1||cd.s===2)?'#d23a44':'#1b1424'; ctx.font=font(6.5);ctx.fillText(RL(cd.r),x+5.5,y+5); ctx.font='6px serif';ctx.fillText(SUITS[cd.s],x+5.5,y+11); }); ctx.globalAlpha=1; }
   leakDraw(ctx); crewLabels(ctx,font); choreMarks(ctx,font);
   // floaters
   for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.t+=dt;if(f.t>1.5){floaters.splice(i,1);continue;} const k=f.t/1.5, sc=1+Math.max(0,.25-f.t)*2.4; ctx.globalAlpha=Math.min(1,(1-k)*2.2); ctx.font=`${9*sc/Math.sqrt(view.z)}px 'Bungee',Impact,sans-serif`; ctx.lineWidth=2;ctx.strokeStyle='#140e1e';ctx.strokeText(f.text,f.x,f.y-k*22);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y-k*22);ctx.globalAlpha=1;}
   // interaction prompt
-  if(started&&!night&&!hold&&!sel){ const it=nearItem(); if(it){const a=actionsFor(it)[0]; if(a&&!/^Move|^Sell/.test(a[0])){const p=iso(player.x,player.y,40);ctx.font=font(6);const tx='[E] '+a[0],w=ctx.measureText(tx).width+8;ctx.fillStyle='rgba(20,14,30,.85)';ctx.beginPath();ctx.roundRect(p.x-w/2,p.y-6,w,11,3);ctx.fill();ctx.fillStyle='#ffd166';ctx.fillText(tx,p.x,p.y);}} }
+  if(started&&!night&&!hold&&!sel){ const it=nearItem(); if(it){const a=actionsFor(it)[0]; if(a&&!/^Move|^Sell/.test(a[0])){const p=iso(player.x,player.y,40),tk=tagK();ctx.font=font(6*tk);const tx='[E] '+a[0],w=ctx.measureText(tx).width+8*tk;ctx.fillStyle='rgba(20,14,30,.85)';ctx.beginPath();ctx.roundRect(p.x-w/2,p.y-6*tk,w,11*tk,3*tk);ctx.fill();ctx.fillStyle='#ffd166';ctx.fillText(tx,p.x,p.y);}} }
   positionSel(); }
 
 function updateView(dt){ if(view.z<=1){view.x=view.y=0;view.free=false;return;}
@@ -1653,7 +1743,7 @@ function clubName(){ return state.club||'The Home Game'; }
 const CLUB_IDEAS=['The Back Room','The Quarter Pot','3B After Dark','The Felt Shack','Late Bus Poker','The Tuesday Club','Card Table Society','The Radiator Room','Chips & Crates','The Night Shift'];
 function nameClub(first){ cancelHold(); clearSel(); openShop(false); $('menu').hidden=true; const ideas=CLUB_IDEAS.slice().sort(()=>Math.random()-.5).slice(0,4);
   $('mbox').className='box';
-  $('mbox').innerHTML=`<h2 class="disp">${first?'YOUR GAME HAS A REPUTATION':'NAME YOUR CLUB'}</h2>${first?'<p style="font-size:14px;line-height:1.5">Six-handed, regulars, people asking when the next one is. A game like this needs a name.</p>':''}
+  $('mbox').innerHTML=`<h2 class="disp">${first?'YOUR GAME HAS A REPUTATION':'NAME YOUR CLUB'}</h2>${first?'<p style="font-size:calc(14px + var(--fu));line-height:1.5">Six-handed, regulars, people asking when the next one is. A game like this needs a name.</p>':''}
     <input class="name" id="clubIn" maxlength="28" value="${state.club?state.club.replace(/"/g,'&quot;'):''}" placeholder="${ideas[0]}">
     <div class="opts" style="justify-content:center;margin:8px 0">${ideas.map(i=>`<button class="opt" data-n="${i}">${i}</button>`).join('')}</div>
     <div style="text-align:center"><button class="big" id="bClubOk" data-enter>That's the name</button> <button id="bNope">${first?'Later':'Cancel'}</button></div>`;
@@ -1664,7 +1754,7 @@ function nameClub(first){ cancelHold(); clearSel(); openShop(false); $('menu').h
 function saveCode(){ return 'HG1.'+btoa(unescape(encodeURIComponent(JSON.stringify(state)))); }
 function openBackup(){ $('menu').hidden=true; cancelHold(); clearSel(); openShop(false); const code=saveCode();
   $('mbox').className='box wide';
-  $('mbox').innerHTML=`<h2 class="disp">BACK UP YOUR SAVE</h2><p style="font-size:13px;line-height:1.5">Your game lives in this browser only. Copy this code (or download it) and keep it somewhere safe. Paste it into <b>Load a backup</b> on any device to pick up right where you are: $${Math.round(state.money).toLocaleString()} and everything you own.</p>
+  $('mbox').innerHTML=`<h2 class="disp">BACK UP YOUR SAVE</h2><p style="font-size:calc(13px + var(--fu));line-height:1.5">Your game lives in this browser only. Copy this code (or download it) and keep it somewhere safe. Paste it into <b>Load a backup</b> on any device to pick up right where you are: $${Math.round(state.money).toLocaleString()} and everything you own.</p>
     <textarea class="code" id="codeOut" readonly>${code}</textarea>
     <div style="text-align:center;margin-top:8px"><button class="big" id="bCopy" data-enter>Copy code</button> <button id="bDl">Download file</button> <button id="bNope">Done</button></div>`;
   $('modal').hidden=false;
@@ -1673,8 +1763,8 @@ function openBackup(){ $('menu').hidden=true; cancelHold(); clearSel(); openShop
   $('bNope').onclick=()=>{$('modal').hidden=true;$('mbox').className='box';}; }
 function openRestore(){ $('menu').hidden=true; cancelHold(); clearSel(); openShop(false);
   $('mbox').className='box wide';
-  $('mbox').innerHTML=`<h2 class="disp">LOAD A BACKUP</h2><p style="font-size:13px;line-height:1.5">Paste a save code (it starts with HG1.). This replaces the game in this browser, so back this one up first if you want to keep it.</p>
-    <textarea class="code" id="codeIn" placeholder="HG1...."></textarea><div id="codeErr" style="color:#ff7a7a;font-size:12px;min-height:16px"></div>
+  $('mbox').innerHTML=`<h2 class="disp">LOAD A BACKUP</h2><p style="font-size:calc(13px + var(--fu));line-height:1.5">Paste a save code (it starts with HG1.). This replaces the game in this browser, so back this one up first if you want to keep it.</p>
+    <textarea class="code" id="codeIn" placeholder="HG1...."></textarea><div id="codeErr" style="color:#ff7a7a;font-size:calc(12px + var(--fu));min-height:16px"></div>
     <div style="text-align:center;margin-top:4px"><button class="big" id="bLoad" data-enter>Load it</button> <button id="bNope">Cancel</button></div>`;
   $('modal').hidden=false;
   $('bLoad').onclick=()=>{ const raw=$('codeIn').value.trim().replace(/\s+/g,''); try{ if(!raw.startsWith('HG1.'))throw 0; const st=cleanSave(JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))))); if(!st||!Array.isArray(st.items)||typeof st.money!=='number')throw 0; wiping=true; localStorage.setItem(SAVE,JSON.stringify(st)); location.reload(); }catch(e){ SFX.err(); $('codeErr').textContent="That code didn't work. Copy the whole thing, starting with HG1."; } };
@@ -1701,7 +1791,7 @@ function openSheet(){ cancelHold(); clearSel(); openShop(false); const ids=Objec
   $('mbox').className='box wide';
   $('mbox').innerHTML=`<h2 class="disp">THE SHEET</h2><div class="q" style="text-align:center">On the books: $${sheetTotal()} · Heat ${heatWord()}</div>
     ${ids.length?`<table class="tbl">${ids.map(row).join('')}</table>`:'<p style="text-align:center;color:var(--dim)">Nobody owes you a dime. Enjoy it while it lasts.</p>'}
-    <p style="font-size:12px;color:var(--dim);line-height:1.5">Reliable players pay on time or tell you when. Others stall, send part of it with an apology, or ghost. Working it off means they deal a down or run snacks on game nights and their tips go to the sheet. Muscle gets money back fast, but people talk, and heat scares off the careful players.</p>
+    <p style="font-size:calc(12px + var(--fu));color:var(--dim);line-height:1.5">Reliable players pay on time or tell you when. Others stall, send part of it with an apology, or ghost. Working it off means they deal a down or run snacks on game nights and their tips go to the sheet. Muscle gets money back fast, but people talk, and heat scares off the careful players.</p>
     <div style="text-align:center"><button class="big" id="bNope" data-enter>Close</button></div>`;
   $('modal').hidden=false; $('bNope').onclick=()=>{$('modal').hidden=true;$('mbox').className='box';refresh();};
   $('mbox').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>sheetAct(b.dataset.a,b.dataset.id)); }
@@ -1751,8 +1841,8 @@ function tiltBlow(n,q){ const G=GUESTS[q.L.id]; let kinds=Object.keys(TILT_FIT);
   const amt=Math.max(5,Math.round((CREDIT[n.info.stakes]||20)*.4)), dl=n.dealer?n.dealer.name:'you';
   n.phase='floor'; n.speed=1; hudDirty=true; say(q,ev.say,2600); SFX.err(); shakeT=.35;
   setTimeout(()=>{ if(!night||night!==n)return; $('mbox').className='box';
-    $('mbox').innerHTML=`<h2 class="disp">TILT!</h2><div class="q" style="text-align:center">${ev.title} · ${q.L.name} · hour ${Math.floor(n.gt)+1}</div><p style="font-size:14px;line-height:1.5">${ev.text(q.L.name,amt,dl)}</p><div class="q">Morale was ${Math.round(q.m)}${q.neg?` and ${q.neg} thing${q.neg>1?'s':''} about tonight bugged them before the cards did`:''}.</div>
-      <div class="opts" style="flex-direction:column;margin-top:8px">${ev.opts.map((o,i)=>`<button class="opt" style="max-width:none;font-size:13px;padding:8px 11px" data-t="${i}">${o.label}<small>${o.sub}</small></button>`).join('')}</div>`;
+    $('mbox').innerHTML=`<h2 class="disp">TILT!</h2><div class="q" style="text-align:center">${ev.title} · ${q.L.name} · hour ${Math.floor(n.gt)+1}</div><p style="font-size:calc(14px + var(--fu));line-height:1.5">${ev.text(q.L.name,amt,dl)}</p><div class="q">Morale was ${Math.round(q.m)}${q.neg?` and ${q.neg} thing${q.neg>1?'s':''} about tonight bugged them before the cards did`:''}.</div>
+      <div class="opts" style="flex-direction:column;margin-top:8px">${ev.opts.map((o,i)=>`<button class="opt" style="max-width:none;font-size:calc(13px + var(--fu));padding:8px 11px" data-t="${i}">${o.label}<small>${o.sub}</small></button>`).join('')}</div>`;
     $('mbox').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ const o=ev.opts[+b.dataset.t]; o.fx(n,q,amt); q.m=Math.max(0,Math.min(100,q.m)); q.notes.unshift({d:-6,text:'went on tilt ('+ev.title.toLowerCase()+')'}); n.quotes.unshift(`${q.L.name} went on tilt: ${ev.title.toLowerCase()}. You chose: ${o.label.toLowerCase()}.`); $('modal').hidden=true; n.phase='play'; n.handT=1.4; save(); });
     $('modal').hidden=false; },900);
   return true; }
@@ -1891,8 +1981,8 @@ function hudTick(n){ $('nhClock').textContent=fmtTod(TOD_GAME+flowClock(n)*60);
   if(hudDirty){ hudDirty=false; document.querySelectorAll('#nhSp [data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===n.speed)); $('nhWatch').classList.toggle('on',!!n.watch); $('nhWatch').textContent=n.watch?'Stop watching':'Watch a hand'; $('nhLast').disabled=n.phase==='arrive'?n.guests.filter(q=>!q.out&&q.chair).length<2:(n.lastCall!=null||n.phase!=='play'); $('nhLast').textContent=n.phase==='arrive'?'Deal now':'Last call'; $('paused').hidden=n.speed!==0; }
   peekTick(n); }
 function closeHud(){ $('stage').classList.remove('night'); $('nhud').hidden=true; $('peek').hidden=true; $('paused').hidden=true; }
-function choreMarks(c,font){ const n=night; if(!n||n.phase!=='play')return; for(const key in CHORES){ const ch=CHORES[key]; if(key==='deal'||!ch.on(n)||ch.lvl(n)<ch.bad)continue; const s=ch.spot(n); if(!s)continue; const p=iso(s[0],s[1],60+Math.sin(timeNow/160)*2); c.font=font(5.5); const tx=ch.name+'!', w=c.measureText(tx).width+6;
-    c.fillStyle='#ff4f8b'; c.strokeStyle='#140e1e'; c.lineWidth=.8; c.beginPath(); c.roundRect(p.x-w/2,p.y-5,w,10,3); c.fill(); c.stroke(); c.fillStyle='#fff'; c.fillText(tx,p.x,p.y+.3); } }
+function choreMarks(c,font){ const n=night; if(!n||n.phase!=='play')return; for(const key in CHORES){ const ch=CHORES[key]; if(key==='deal'||!ch.on(n)||ch.lvl(n)<ch.bad)continue; const s=ch.spot(n); if(!s)continue; const p=iso(s[0],s[1],60+Math.sin(timeNow/160)*2); const tk=tagK(); c.font=font(5.5*tk); const tx=ch.name+'!', w=c.measureText(tx).width+6*tk;
+    c.fillStyle='#ff4f8b'; c.strokeStyle='#140e1e'; c.lineWidth=.8; c.beginPath(); c.roundRect(p.x-w/2,p.y-5*tk,w,10*tk,3*tk); c.fill(); c.stroke(); c.fillStyle='#fff'; c.fillText(tx,p.x,p.y+.3); } }
 document.querySelectorAll('#nhSp [data-sp]').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.sp));
 $('nhWatch').onclick=()=>{ if(night&&night.phase!=='leave')setWatch(!night.watch); }; $('nhLast').onclick=lastCall; $('peekX').onclick=()=>setWatch(false);
 
@@ -1937,8 +2027,8 @@ function tiedTo(d){ return Object.keys(state.tie||{}).filter(id=>state.tie[id]==
 function fondKey(id){ return state.dealer?state.dealer.id+':'+id:null; }
 // ---- offers: every new thing arrives as a person at your table offering it. One modal builder for all of them.
 function offer(o){ cancelHold(); clearSel(); openShop(false); $('mbox').className='box';
-  $('mbox').innerHTML=`<h2 class="disp">${o.title}</h2>${o.text.map(t=>`<p style="font-size:14px;line-height:1.5;text-align:left">${t}</p>`).join('')}${o.note?`<div class="q">${o.note}</div>`:''}
-    <div class="opts" style="flex-direction:column;margin-top:8px">${o.opts.map((x,i)=>`<button class="opt" style="max-width:none;font-size:13px;padding:8px 11px" data-o="${i}" ${x.off?'disabled':''}${i===0?' data-enter':''}>${x.label}${x.sub?`<small>${x.sub}</small>`:''}</button>`).join('')}</div>`;
+  $('mbox').innerHTML=`<h2 class="disp">${o.title}</h2>${o.text.map(t=>`<p style="font-size:calc(14px + var(--fu));line-height:1.5;text-align:left">${t}</p>`).join('')}${o.note?`<div class="q">${o.note}</div>`:''}
+    <div class="opts" style="flex-direction:column;margin-top:8px">${o.opts.map((x,i)=>`<button class="opt" style="max-width:none;font-size:calc(13px + var(--fu));padding:8px 11px" data-o="${i}" ${x.off?'disabled':''}${i===0?' data-enter':''}>${x.label}${x.sub?`<small>${x.sub}</small>`:''}</button>`).join('')}</div>`;
   $('mbox').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ const x=o.opts[+b.dataset.o]; $('modal').hidden=true; $('mbox').className='box'; const next=x.fx&&x.fx(); save(); refresh(); if(typeof next==='function')next(); });
   (o.bad?SFX.err:SFX.pick)(); $('modal').hidden=false; }
 // ---- the dealer who brings a crowd (owner's first story event) ----
@@ -2019,7 +2109,7 @@ function openCrew(){ if(night||prep)return; cancelHold(); clearSel(); openShop(f
   $('mbox').className='box wide';
   $('mbox').innerHTML=`<h2 class="disp">THE CREW</h2><div class="q" style="text-align:center">${ids.length} regular${ids.length===1?'':'s'} · word around town: ${state.rep>=10?'the game to be in':state.rep>=6?'a real game':state.rep>=4?'a friendly game':'a few friends and a card table'} · heat: ${heatWord()}</div>
     ${ids.length?`<table class="tbl">${ids.map(row).join('')}</table>`:'<p style="text-align:center;color:var(--dim)">Nobody yet. Host a night and see who shows up.</p>'}
-    <p style="font-size:12px;color:var(--dim);line-height:1.5">Loyalty grows when people go home happy, when your rulings are fair to them, and when you treat them right with money. It is what brings them back after a bad night, and what keeps them in your game when somebody offers them another one. A player who came in with a dealer follows that dealer out the door unless their loyalty to you is ${KEEP} or better.</p>
+    <p style="font-size:calc(12px + var(--fu));color:var(--dim);line-height:1.5">Loyalty grows when people go home happy, when your rulings are fair to them, and when you treat them right with money. It is what brings them back after a bad night, and what keeps them in your game when somebody offers them another one. A player who came in with a dealer follows that dealer out the door unless their loyalty to you is ${KEEP} or better.</p>
     <div style="text-align:center"><button class="big" id="bNope" data-enter>Close</button></div>`;
   $('mbox').querySelectorAll('[data-face]').forEach(e=>{ const c=mk(16,30), sp=personSprite(CAST.find(x=>x.id===e.dataset.face),false,0,false); c.getContext('2d').drawImage(sp,0,0); c.style.cssText='width:32px;image-rendering:pixelated'; e.appendChild(c); });
   $('bNope').onclick=()=>{$('modal').hidden=true;$('mbox').className='box';}; SFX.pick(); $('modal').hidden=false; }
@@ -2074,18 +2164,18 @@ function stashList(){ const L=[], has=id=>state.items.some(i=>i.id===id), g=id=>
   return L; }
 function landlordVisit(){ const list=stashList(), T=Math.max(7,Math.min(13,list.reduce((a,x)=>a+x.secs,0)*.72)); cancelHold(); clearSel(); openShop(false);
   $('mbox').className='box wide';
-  $('mbox').innerHTML=`<h2 class="disp">THE LANDLORD IS ON THE STAIRS</h2><p style="font-size:14px;line-height:1.5">He is coming to look at the water damage, and the lease says nothing about a card room. You have about ${Math.round(T)} seconds to make apartment 3B look like a place where one person watches TV alone. You will not get to everything.</p>
+  $('mbox').innerHTML=`<h2 class="disp">THE LANDLORD IS ON THE STAIRS</h2><p style="font-size:calc(14px + var(--fu));line-height:1.5">He is coming to look at the water damage, and the lease says nothing about a card room. You have about ${Math.round(T)} seconds to make apartment 3B look like a place where one person watches TV alone. You will not get to everything.</p>
     <div style="text-align:center"><button class="big" id="bStash" data-enter>Start stashing</button></div>`;
   $('modal').hidden=false; SFX.door(); setTimeout(()=>SFX.door(),300);
   $('bStash').onclick=()=>{ let left=T, cur=null, done=0; const hid=new Set();
-    $('mbox').innerHTML=`<h2 class="disp">STASH IT!</h2><div class="lbar" style="height:12px"><i id="stBar" style="width:100%;background:#ff4f8b"></i></div><div class="q" style="text-align:center" id="stMsg">Click something to hide it. One thing at a time.</div><div class="opts" style="flex-direction:column;margin-top:8px">${list.map((x,i)=>`<button class="opt st" style="max-width:none;font-size:13px;padding:8px 11px" data-s="${i}">${x.name}<small>${x.secs<1.6?'quick':x.secs<2.7?'takes a moment':'takes a while'}</small></button>`).join('')}</div>`;
+    $('mbox').innerHTML=`<h2 class="disp">STASH IT!</h2><div class="lbar" style="height:12px"><i id="stBar" style="width:100%;background:#ff4f8b"></i></div><div class="q" style="text-align:center" id="stMsg">Click something to hide it. One thing at a time.</div><div class="opts" style="flex-direction:column;margin-top:8px">${list.map((x,i)=>`<button class="opt st" style="max-width:none;font-size:calc(13px + var(--fu));padding:8px 11px" data-s="${i}">${x.name}<small>${x.secs<1.6?'quick':x.secs<2.7?'takes a moment':'takes a while'}</small></button>`).join('')}</div>`;
     const btn=i=>$('mbox').querySelector(`[data-s="${i}"]`);
     $('mbox').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.s; if(cur!=null||hid.has(i))return; cur=i; done=0; b.classList.add('on'); SFX.pick(); });
     const iv=setInterval(()=>{ left-=.1; if(cur!=null){ done+=.1; const b=btn(cur); b.style.background=`linear-gradient(90deg,#23855a ${Math.min(100,done/list[cur].secs*100)}%,#3a2c5e 0)`; if(done>=list[cur].secs){ hid.add(cur); b.disabled=true; b.innerHTML='✓ '+list[cur].name; cur=null; SFX.buy(); } }
       $('stBar').style.width=Math.max(0,left/T*100)+'%'; if(left<=3)$('stMsg').textContent='Keys in the door...';
       if(left<=0||hid.size===list.length){ clearInterval(iv); const miss=list.filter((x,i)=>!hid.has(i)), heat=Math.min(2.5,miss.length*.5), fine=miss.length>=4?100:0; state.heat=(state.heat||0)+heat; state.visit=null; if(fine)addMoney(-fine); SFX.door();
-        $('mbox').innerHTML=`<h2 class="disp">THE WALKTHROUGH</h2><p style="font-size:14px;line-height:1.5">${miss.length?'He takes his time.':'He looks at the ceiling. He looks at the valve. He looks at your completely normal apartment.'}</p>${miss.map(x=>`<div class="q" style="text-align:left">${x.line}</div>`).join('')}
-          <p style="font-size:14px;line-height:1.5">${!miss.length?'"Quiet tenant. I like that." He leaves. You can breathe again. Nothing gained but the relief.':miss.length<3?'"I am going to be keeping an eye on 3B." He leaves, mostly satisfied.':`"I know what this is. I was young once." ${fine?'He wants $'+fine+' "for the ceiling", in cash.':''} You have not heard the last of it.`}</p>
+        $('mbox').innerHTML=`<h2 class="disp">THE WALKTHROUGH</h2><p style="font-size:calc(14px + var(--fu));line-height:1.5">${miss.length?'He takes his time.':'He looks at the ceiling. He looks at the valve. He looks at your completely normal apartment.'}</p>${miss.map(x=>`<div class="q" style="text-align:left">${x.line}</div>`).join('')}
+          <p style="font-size:calc(14px + var(--fu));line-height:1.5">${!miss.length?'"Quiet tenant. I like that." He leaves. You can breathe again. Nothing gained but the relief.':miss.length<3?'"I am going to be keeping an eye on 3B." He leaves, mostly satisfied.':`"I know what this is. I was young once." ${fine?'He wants $'+fine+' "for the ceiling", in cash.':''} You have not heard the last of it.`}</p>
           <div class="q">${miss.length?`${miss.length} thing${miss.length>1?'s':''} he noticed. Heat is now ${heatWord()}. Bigger, fancier setups are harder to hide.`:'A perfect cover-up.'}</div><div style="text-align:center;margin-top:8px"><button class="big" id="bNope" data-enter>Put everything back</button></div>`;
         if(!miss.length)confetti(); $('bNope').onclick=()=>{ $('modal').hidden=true; $('mbox').className='box'; save(); refresh(); }; } },100); }; }
 
@@ -2325,7 +2415,7 @@ function fillFaces(root){ root.querySelectorAll('[data-face]').forEach(e=>{ if(e
 function boozeOf(id){ const G=GUESTS[id]; if(G.booze)return G.booze; if(G.drink==='soda')return 'dry'; return hash01(id+':bz')<.22?'drunk':'social'; }
 function legendCard(id){ const m=LEG[id], t=TIERS[m.tier], T=traitsOf(id), bz=boozeOf(id);
   const chips=m.q.filter(k=>QUIRK[k]).map(k=>`<span class="chip">${QUIRK[k]}</span>`).concat(GUESTS[id].frat?['<span class="chip">Frat pack</span>']:[]).concat(bz==='drunk'?['<span class="chip">Heavy drinker</span>']:bz==='dry'?['<span class="chip dim">Does not drink</span>']:[]);
-  return `<div style="border:2px solid ${t.col};border-radius:8px;padding:8px 10px;margin:6px 0;background:rgba(0,0,0,.25);text-align:left"><div style="display:flex;gap:10px;align-items:center"><span data-face="${id}"></span><div><b style="font-size:16px">${nameOf(id)}</b> <span class="chip" style="background:${t.col};color:#140e1e">${t.name}</span><br><small style="color:var(--dim)">${BLURB[id]}</small></div></div>
+  return `<div style="border:2px solid ${t.col};border-radius:8px;padding:8px 10px;margin:6px 0;background:rgba(0,0,0,.25);text-align:left"><div style="display:flex;gap:10px;align-items:center"><span data-face="${id}"></span><div><b style="font-size:calc(16px + var(--fu))">${nameOf(id)}</b> <span class="chip" style="background:${t.col};color:#140e1e">${t.name}</span><br><small style="color:var(--dim)">${BLURB[id]}</small></div></div>
     <div style="margin-top:6px">${chips.join(' ')} ${['wallet','rules','temper'].map(k=>`<span class="chip dim">${traitWord(k,T[k])}</span>`).join(' ')}</div><div style="margin-top:6px;font-style:italic">${m.line}</div></div>`; }
 function nextLegend(){ const S=crewState(); const c=LEGENDS.filter(l=>!l[8].mentor&&!state.met[l[0]]&&(S.legSkip[l[0]]||0)<=state.night&&(l[8].tier==='blue'||(l[8].tier==='yellow'&&state.rep>=CREW.YELLOW_REP)));
   if(!c.length)return null; const y=c.filter(l=>l[8].tier==='yellow'); return (y.length&&Math.random()<.5?pick(y):pick(c))[0]; }
@@ -2365,11 +2455,37 @@ function comboOffer(n){ const S=crewState(), d=n.pairs||[];
   return null; }
 // ---- 2. mentor pick and the family loan, at the start of a new game ----
 function setMentor(id){ state.mentor=id; state.met[id]=true; loyOf(id); state.loy[id]=60; }
-function mentorPick(){ offer({title:'WHO GOT YOU INTO POKER?',text:['Before the first deal, think back. Somebody sat you down at a table once and it changed everything.','Pick who it was. They shaped how you run your game, and they will drop by sometimes.'],
-  opts:[{label:'Smokey Jo, the degenerate',sub:'Taught you in a laundromat. People already know your name (+reputation). He still owes you $40.',fx:()=>{ setMentor('smokey'); state.rep+=.5; addDebt('smokey',40); return loanStory; }},
-    {label:'Uncle Hal, the straight shooter',sub:'Ran an honest game for thirty years. Your first friends start out more loyal.',fx:()=>{ setMentor('hal'); CAST.forEach(c=>{ const G=GUESTS[c.id]; if(!G.pool&&!G.via&&c.id!=='velvet')loyal(c.id,10); }); state.rep+=.25; return loanStory; }},
-    {label:'Big Lou, the connected whale',sub:'Owns two car washes. Slides you $60 to get started, and plays big when he comes.',fx:()=>{ setMentor('biglou'); addMoney(60); return loanStory; }},
-    {label:'Slick Vic, the hustler',sub:'Ran games in three boroughs. You can set your own rake from night one, and you start with a little heat.',fx:()=>{ setMentor('vic'); state.rakeTune=true; syncRake(); state.heat=(state.heat||0)+.5; return loanStory; }}]}); }
+// Four big cards to swipe through; tapping one opens it full size, and the choice is only made from the open card (2026-12-23, owner: unreadable on a phone).
+const MENTORS=[
+  {id:'smokey',who:'the degenerate',hook:'Taught you in the back of a laundromat.',story:'He taught you the game in the back of a laundromat, between spin cycles. He still owes half the block.',
+    get:['People already know your name (+reputation).','He still owes you $40.'],fx(){ state.rep+=.5; addDebt('smokey',40); }},
+  {id:'hal',who:'the straight shooter',hook:'Ran an honest game for thirty years.',story:'He ran a kitchen-table game for thirty years and never once shorted a pot.',
+    get:['Your first friends start out more loyal.','A little reputation for running a clean game.'],fx(){ CAST.forEach(c=>{ const G=GUESTS[c.id]; if(!G.pool&&!G.via&&c.id!=='velvet')loyal(c.id,10); }); state.rep+=.25; }},
+  {id:'biglou',who:'the connected whale',hook:'Owns two car washes and plays big.',story:'He owns two car washes and a boat he never takes out. He likes action, and he likes you.',
+    get:['Slides you $60 to get started.','Plays big when he comes by.'],fx(){ addMoney(60); }},
+  {id:'vic',who:'the hustler',hook:'Ran games in three boroughs.',story:'He ran games in three boroughs and got out of all of them clean, mostly.',
+    get:['You can set your own rake from night one.','You start with a little heat.'],fx(){ state.rakeTune=true; syncRake(); state.heat=(state.heat||0)+.5; }}];
+const MENTOR_ASK='WHO GOT YOU INTO POKER?';
+function mentorPick(at=0){ cancelHold(); clearSel(); openShop(false); const mb=$('mbox'); mb.className='box mentor'; mb.scrollTop=0;
+  mb.innerHTML=`<h2 class="disp">${MENTOR_ASK}</h2><p class="mlead">Somebody sat you down at a table once and it changed everything. They shaped how you run your game, and they will drop by sometimes.</p>
+    <div class="mrow">${MENTORS.map((m,i)=>`<button class="opt mcard" data-nav data-m="${i}"><span class="mface" data-face="${m.id}"></span><span class="mtx"><b>${nameOf(m.id)}</b><i>${m.who}</i><span class="mhook">${m.hook}</span><em>Tap to meet him</em></span></button>`).join('')}</div>
+    <div class="mnav"><button data-nav data-go="-1" aria-label="Previous">◀</button><span class="mdots">${MENTORS.map(()=>'<i></i>').join('')}</span><button data-nav data-go="1" aria-label="Next">▶</button></div>`;
+  fillFaces(mb); $('modal').hidden=false; SFX.pick();
+  const row=mb.querySelector('.mrow'), cards=[...row.children], dots=[...mb.querySelectorAll('.mdots i')], go=[...mb.querySelectorAll('[data-go]')]; let cur=at;
+  const left=i=>cards[i].offsetLeft-(row.clientWidth-cards[i].offsetWidth)/2;
+  const mark=()=>{ dots.forEach((d,i)=>d.classList.toggle('on',i===cur)); go[0].disabled=cur===0; go[1].disabled=cur===cards.length-1; };
+  const show=(i,smooth)=>{ cur=clamp(i,0,cards.length-1); row.scrollTo({left:left(cur),behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'}); mark(); };
+  row.onscroll=()=>{ if(row.scrollWidth<=row.clientWidth+2)return; const x=row.scrollLeft; cur=cards.reduce((b,c,i)=>Math.abs(left(i)-x)<Math.abs(left(b)-x)?i:b,0); mark(); };
+  go.forEach(b=>b.onclick=()=>show(cur+(+b.dataset.go),true));
+  cards.forEach((c,i)=>c.onclick=()=>mentorCard(i));
+  mb.onkeydown=e=>{ const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(!d||!mb.querySelector('.mrow'))return; const i=clamp(cards.indexOf(document.activeElement)+d,0,cards.length-1); cards[i].focus({preventScroll:true}); show(i,true); };
+  show(at,false); cards[at].focus({preventScroll:true}); }
+function mentorCard(i){ const m=MENTORS[i], mb=$('mbox'), nm=nameOf(m.id); mb.className='box mentor open';
+  mb.innerHTML=`<div class="mhead"><span class="mface" data-face="${m.id}"></span><div><h2 class="disp" data-card="${MENTOR_ASK}">${nm}</h2><i>${m.who}</i></div></div>
+    <p>${m.story}</p><p class="mline">${LEG[m.id].line}</p><h4>What you start with</h4><ul>${m.get.map(g=>`<li>${g}</li>`).join('')}</ul>
+    <div class="acts"><button id="bNope">◀ Back</button><button class="opt go" data-enter data-pick>${nm} got me into poker</button></div>`;
+  fillFaces(mb); mb.scrollTop=0; SFX.pick(); $('bNope').onclick=()=>mentorPick(i);
+  mb.querySelector('[data-pick]').onclick=()=>{ $('modal').hidden=true; mb.className='box'; mb.onkeydown=null; setMentor(m.id); m.fx(); save(); refresh(); loanStory(); }; }
 function loanStory(){ if(state.owed)return; state.owed={bal:CREW.LOAN,rate:CREW.LOAN_RATE,from:CREW.LOAN_FROM,grace:state.month+CREW.LOAN_GRACE,paid:0,lastPay:state.month};
   offer({title:'ABOUT THE APARTMENT',text:[`The deposit, the first month and the card table did not come out of nowhere. ${CREW.LOAN_FROM} covered you: ${money$(CREW.LOAN)}, "pay me back when the game pays."`,`She is family, so it is ${CREW.LOAN_RATE*100}% a month and nothing for the first two months. Nobody is breaking any legs. She will just bring it up at every holiday.`],
     note:`What you owe sits next to your money at the top. Pay it down from the Week planner. Get it under ${money$(CREW.MOVE_GATE)} and a bigger room becomes possible (that part comes in a later build).`,opts:[{label:`"I will pay you back, ${CREW.LOAN_FROM}."`}]}); }
@@ -2433,8 +2549,8 @@ function crewFloor(c){ const n=night; if(!n||!n.ch||!n.chairs||n.phase==='arrive
     else if(i%3===1){ c.save(); c.translate(p.x,p.y); c.rotate(a*3); c.fillStyle='#9fc4d8'; c.fillRect(-2,-.8,4,1.6); c.fillStyle='#5a7a8a'; c.fillRect(1.6,-.8,.5,1.6); c.restore(); }
     else { c.fillStyle='rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(p.x,p.y,1.8,1,a*2,0,7); c.fill(); c.fillStyle='#c99a2a'; c.fillRect(p.x-.6,p.y-.4,1.2,.8); } c.restore(); } }
 function crewLabels(ctx,font){ const n=night; if(!n)return;
-  if(n.staffQ&&n.phase!=='leave'){ const q=n.staffQ, p=iso(q.x,q.y,36), nm='Waitress: '+q.L.name; ctx.font=font(5.5); ctx.fillStyle='rgba(90,20,60,.8)'; const w=ctx.measureText(nm).width+4; ctx.fillRect(p.x-w/2,p.y-3.6,w,7); ctx.fillStyle='#ff9ac0'; ctx.textAlign='center'; ctx.fillText(nm,p.x,p.y+2); }
-  for(const q of n.guests){ if(q.alpha<=0||!LEG[q.L.id])continue; const p=iso(q.x,q.y,q.sat?40:36); ctx.font=font(5.5); const w=ctx.measureText(q.L.name).width+4; ctx.fillStyle=TIERS[LEG[q.L.id].tier].col; ctx.fillRect(p.x-w/2,p.y+3.4,w,1.2); } }
+  if(n.staffQ&&n.phase!=='leave'){ const q=n.staffQ, p=iso(q.x,q.y,36), nm='Waitress: '+q.L.name; const tk=tagK(); ctx.font=font(5.5*tk); ctx.fillStyle='rgba(90,20,60,.8)'; const w=ctx.measureText(nm).width+4; ctx.fillRect(p.x-w/2,p.y-3.6*tk,w,7*tk); ctx.fillStyle='#ff9ac0'; ctx.textAlign='center'; ctx.fillText(nm,p.x,p.y+2); }
+  for(const q of n.guests){ if(q.alpha<=0||!LEG[q.L.id])continue; const p=iso(q.x,q.y,q.sat?40:36); const tk=tagK(); ctx.font=font(5.5*tk); const w=ctx.measureText(q.L.name).width+4; ctx.fillStyle=TIERS[LEG[q.L.id].tier].col; ctx.fillRect(p.x-w/2,p.y+3.4*tk,w,1.2*tk); } }
 // ---- 5. chips: free dice chips, the ladder up, counterfeit nights, custom colors ----
 function chipCol(i){ const c=state.chipCol||['#ffd166','#ff4f8b','#ffd166']; return c[i%c.length]; }
 const CHIP_LADDER=['dice_set','plastic_chips','clay_chips','vintage_chips','custom_chips'];
@@ -2455,7 +2571,7 @@ function openChipColors(){ $('menu').hidden=true; const pal=['#ffd166','#ff4f8b'
     $('bNope').onclick=()=>{ $('modal').hidden=true; }; };
   draw(); SFX.pick(); $('modal').hidden=false; }
 { const b=document.createElement('button'); b.id='bChipCol'; b.textContent='🎨 Chip colors'; b.title='Pick the colors on your custom chips'; b.hidden=true; b.onclick=openChipColors; $('menu').insertBefore(b,$('bNew')); }
-{ const o=document.createElement('div'); o.className='pill'; o.id='owed'; o.hidden=true; o.title='Family loan. Pay it down from the Week planner.'; o.style.cssText='font-size:11px;padding:4px 8px;color:#ffb0b0;cursor:pointer'; o.onclick=()=>{ if(!night&&!prep&&$('modal').hidden)openPlanner(); }; $('money').after(o); }
+{ const o=document.createElement('div'); o.className='pill'; o.id='owed'; o.hidden=true; o.title='Family loan. Pay it down from the Week planner.'; o.style.cssText='font-size:calc(11px + var(--fu));padding:4px 8px;color:#ffb0b0;cursor:pointer'; o.onclick=()=>{ if(!night&&!prep&&$('modal').hidden)openPlanner(); }; $('money').after(o); }
 // ---- 6. the family loan and the setbacks deck ----
 function loanBlock(){ const o=state.owed; if(!o||o.bal<=0)return ''; const pays=[100,500].filter(a=>a<o.bal);
   return `<div class="q" style="text-align:center">Family loan: you owe ${o.from} <b>${money$(o.bal)}</b> at ${Math.round(o.rate*100)}% a month${state.month<o.grace?' (no interest yet)':''}. Under ${money$(CREW.MOVE_GATE)}, a bigger room opens up (coming in a later build).<br><span class="opts" style="display:inline-flex;gap:6px;margin-top:6px">${pays.map(a=>`<button data-pay="${a}" ${state.money<a?'disabled':''}>Pay $${a}</button>`).join('')}<button data-pay="all" ${state.money<o.bal?'disabled':''}>Pay it all (${money$(o.bal)})</button></span></div>`; }
@@ -2563,29 +2679,29 @@ const PHONE={open:false,app:null};
 { const st=document.createElement('style'); st.textContent=`
 #stage.phoneui #clock,#stage.phoneui #bWeek,#stage.phoneui #bMenu,#stage.phoneui #side,#stage.phoneui #menu{display:none!important}
 #bPhone{position:relative;pointer-events:auto;display:flex;align-items:center;gap:6px}
-#bPhone .pt{font-size:12px;color:var(--cream)}#bPhone.late .pt{color:var(--gold)}
-#bPhone .bd,#phone .ic .bd{position:absolute;top:-6px;right:-6px;background:var(--pink);color:#fff;border-radius:9px;font-size:10px;min-width:17px;height:17px;line-height:17px;text-align:center;padding:0 4px;box-shadow:0 0 6px #ff4f8b}
+#bPhone .pt{font-size:calc(12px + var(--fu));color:var(--cream)}#bPhone.late .pt{color:var(--gold)}
+#bPhone .bd,#phone .ic .bd{position:absolute;top:-6px;right:-6px;background:var(--pink);color:#fff;border-radius:9px;font-size:calc(10px + var(--fu));min-width:17px;height:17px;line-height:17px;text-align:center;padding:0 4px;box-shadow:0 0 6px #ff4f8b}
 #bPhone.buzz{animation:buzz .5s ease-in-out 2}
 @keyframes buzz{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(5deg)}}
 @media (prefers-reduced-motion:reduce){#bPhone.buzz{animation:none}}
 #phone{position:absolute;right:16px;top:62px;width:300px;height:min(560px,calc(100% - 80px));z-index:7;background:#0d0914;border:3px solid #3a2c5e;border-radius:30px;box-shadow:0 10px 40px #000a,0 0 0 2px #140e1e inset;display:flex;flex-direction:column;overflow:hidden;transition:transform .22s ease,opacity .22s ease}
 #phone[hidden]{display:flex!important;transform:translateY(30px);opacity:0;pointer-events:none}
-#phone .sb{display:flex;justify-content:space-between;align-items:center;padding:9px 18px 4px;font-size:11px;color:var(--cream)}
+#phone .sb{display:flex;justify-content:space-between;align-items:center;padding:9px 18px 4px;font-size:calc(11px + var(--fu));color:var(--cream)}
 #phone .sb i{width:60px;height:14px;background:#000;border-radius:0 0 10px 10px;position:absolute;left:50%;top:0;transform:translateX(-50%)}
 #phone .scr{flex:1;overflow:auto;padding:6px 14px 10px;background:linear-gradient(#22183a,#120c20)}
 #phone .hb{height:30px;display:flex;align-items:center;justify-content:center;background:#0d0914}
 #phone .hb button{width:90px;height:7px;padding:0;border-radius:5px;background:#6a5a8e;border:0;box-shadow:none}
-#phone .lock{text-align:center;margin:10px 0 14px}#phone .lock b{display:block;font-size:34px;color:#fff;letter-spacing:1px}#phone .lock small{color:var(--dim);font-size:12px}
+#phone .lock{text-align:center;margin:10px 0 14px}#phone .lock b{display:block;font-size:34px;color:#fff;letter-spacing:1px}#phone .lock small{color:var(--dim);font-size:calc(12px + var(--fu))}
 #phone .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}
-#phone .ic{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;box-shadow:none;padding:2px;font-size:11px;color:var(--cream)}
+#phone .ic{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;box-shadow:none;padding:2px;font-size:calc(11px + var(--fu));color:var(--cream)}
 #phone .ic span{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 3px 0 #0006}
 #phone .ic.off{opacity:.4}
-#phone h3{margin:2px 0 8px;font-size:15px;color:var(--gold);display:flex;align-items:center;gap:8px}#phone h3 button{font-size:11px;padding:2px 8px;box-shadow:none}
-#phone .msg{background:#2a2042;border-radius:12px 12px 12px 3px;padding:6px 9px;margin:0 0 7px;font-size:12px;line-height:1.4}#phone .msg b{color:var(--cyan);font-size:11px}#phone .msg small{float:right;color:var(--dim);font-size:10px}#phone .msg.new{border-left:3px solid var(--pink)}
-#phone .row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed #ffffff18}#phone .row b{color:#fff}
-#phone p{font-size:12px;color:var(--dim);line-height:1.45;margin:6px 0}
-#phone .acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#phone .acts button{font-size:12px;padding:5px 9px;box-shadow:none}
-#phone .set button{display:block;width:100%;text-align:left;margin:0 0 6px;font-size:13px;box-shadow:none}
+#phone h3{margin:2px 0 8px;font-size:calc(15px + var(--fu));color:var(--gold);display:flex;align-items:center;gap:8px}#phone h3 button{font-size:calc(11px + var(--fu));padding:2px 8px;box-shadow:none}
+#phone .msg{background:#2a2042;border-radius:12px 12px 12px 3px;padding:6px 9px;margin:0 0 7px;font-size:calc(12px + var(--fu));line-height:1.4}#phone .msg b{color:var(--cyan);font-size:calc(11px + var(--fu))}#phone .msg small{float:right;color:var(--dim);font-size:calc(10px + var(--fu))}#phone .msg.new{border-left:3px solid var(--pink)}
+#phone .row{display:flex;justify-content:space-between;font-size:calc(13px + var(--fu));padding:5px 0;border-bottom:1px dashed #ffffff18}#phone .row b{color:#fff}
+#phone p{font-size:calc(12px + var(--fu));color:var(--dim);line-height:1.45;margin:6px 0}
+#phone .acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#phone .acts button{font-size:calc(12px + var(--fu));padding:5px 9px;box-shadow:none}
+#phone .set button{display:block;width:100%;text-align:left;margin:0 0 6px;font-size:calc(13px + var(--fu));box-shadow:none}
 #stage.cmp #phone{top:8px;height:calc(100% - 16px);right:auto;left:50%;transform:translateX(-50%)}
 #stage.cmp #phone[hidden]{transform:translate(-50%,30px)}
 `; document.head.appendChild(st); }
@@ -2680,7 +2796,7 @@ const RUNLOG=(()=>{ const URL='https://five-spot.onrender.com/hit', BUILD='2026-
   W('checkStages',{pre:()=>state.stage,post(r,p){ if(state.stage!==p)ev('stage',{stage:state.stage}); }});
   W('newGame',{post(){},pre(){ ev('newgame',{}); flush(); }});
   // every choice made on a card: which card, which button
-  document.addEventListener('click',e=>{ const b=e.target.closest('#mbox button, #mbox .opt'); if(!b||/^(bNext|bNope|bClose|bX)$/.test(b.id))return; const h=$('mbox').querySelector('h2'); ev('pick',{card:(h?h.textContent:'').slice(0,50),pick:(b.textContent||'').replace(/\s+/g,' ').trim().slice(0,70)}); },true);
+  document.addEventListener('click',e=>{ const b=e.target.closest('#mbox button, #mbox .opt'); if(!b||b.dataset.nav!=null||/^(bNext|bNope|bClose|bX)$/.test(b.id))return; const h=$('mbox').querySelector('h2'); ev('pick',{card:(h?h.dataset.card||h.textContent:'').slice(0,50),pick:(b.textContent||'').replace(/\s+/g,' ').trim().slice(0,70)}); },true);
   $('bStart').onclick=window.start;
   return {ev,flush,get queued(){return q.length;},off};
 })();
